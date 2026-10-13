@@ -117,60 +117,67 @@ export const EventInfoForm = ({ eventData: data, isLoading, readOnly }) => {
     <CardContent>
       <form onSubmit={handleSubmit(handleSave)}>
         <Grid container flexDirection='row' spacing={2}>
-          <Grid container size={isMobile ? 12 : 4} justifyContent='flex-start' direction='column'>
-            <Controller
-              name='event_name'
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  variant='outlined'
-                  label='Название'
-                  fullWidth
-                  error={errors[field.name]}
-                  helperText={errors[field.name]?.message}
-                  disabled={readOnly}
-                />
-              )}
-            />
-            <Controller
-              name='event_start'
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  disabled={readOnly}
-                  label='Дата начала'
-                  {...field}
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                      error: errors[field.name],
-                      helperText: errors[field.name]?.message,
-                    },
-                  }}
-                />
-              )}
-            />
-            <Controller
-              name='event_finish'
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  disabled={readOnly}
-                  label='Дата окончания'
-                  {...field}
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                      error: errors[field.name],
-                      helperText: errors[field.name]?.message,
-                    },
-                  }}
-                />
-              )}
-            />
+          <Grid container size={12} direction={'row'}>
+            <Grid size={isMobile ? 12 : 4}>
+              <Controller
+                name='event_name'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    variant='outlined'
+                    label='Название'
+                    fullWidth
+                    error={errors[field.name]}
+                    helperText={errors[field.name]?.message}
+                    disabled={readOnly}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={isMobile ? 12 : 4}>
+              <Controller
+                name='event_start'
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    disabled={readOnly}
+                    label='Дата начала'
+                    {...field}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        error: errors[field.name],
+                        helperText: errors[field.name]?.message,
+                      },
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+
+            <Grid size={isMobile ? 12 : 4}>
+              <Controller
+                name='event_finish'
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    disabled={readOnly}
+                    label='Дата окончания'
+                    {...field}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        error: errors[field.name],
+                        helperText: errors[field.name]?.message,
+                      },
+                    }}
+                  />
+                )}
+              />
+            </Grid>
           </Grid>
-          <Grid size={isMobile ? 12 : 8}>
+          <Grid size={12}>
             <Controller
               name='event_desc'
               control={control}

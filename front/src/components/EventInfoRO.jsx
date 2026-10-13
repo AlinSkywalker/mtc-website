@@ -65,7 +65,7 @@ export const EventInfoRO = ({ eventData: data, isLoading }) => {
   return (
     <CardContent>
       <Grid container flexDirection='row' spacing={2}>
-        <Grid size={isMobile ? 12 : 4}>
+        <Grid size={12}>
           <Typography sx={{ fontWeight: 'bold' }}>Описание</Typography>
           <Typography sx={{ whiteSpace: 'pre-wrap' }}>{data.event_full_desc}</Typography>
         </Grid>
@@ -77,26 +77,32 @@ export const EventInfoRO = ({ eventData: data, isLoading }) => {
           <Typography sx={{ fontWeight: 'bold' }}>Дата окончания</Typography>
           <Typography>{format(data.event_finish, 'dd.MM.yyyy')}</Typography>
         </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Старший тренер</Typography>
-          <Typography sx={dashedTextStyle} onClick={(e) => handleClickMember(data.st.id, e)}>
-            {data.st.fio}
-          </Typography>
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Ответственный за безопасность</Typography>
-          <Typography sx={dashedTextStyle} onClick={(e) => handleClickMember(data.ob.id, e)}>
-            {data.ob.fio}
-          </Typography>
-        </Grid>
-        {data.doctor.fio && (
+        <Grid container size={12}>
           <Grid size={isMobile ? 12 : 4}>
-            <Typography sx={{ fontWeight: 'bold' }}>Врач</Typography>
-            <Typography sx={dashedTextStyle} onClick={(e) => handleClickMember(data.doctor.id, e)}>
-              {data.doctor.fio}
+            <Typography sx={{ fontWeight: 'bold' }}>Старший тренер</Typography>
+            <Typography sx={dashedTextStyle} onClick={(e) => handleClickMember(data.st.id, e)}>
+              {data.st.fio}
             </Typography>
           </Grid>
-        )}
+          <Grid size={isMobile ? 12 : 4}>
+            <Typography sx={{ fontWeight: 'bold' }}>Ответственный за безопасность</Typography>
+            <Typography sx={dashedTextStyle} onClick={(e) => handleClickMember(data.ob.id, e)}>
+              {data.ob.fio}
+            </Typography>
+          </Grid>
+          {data.doctor.fio && (
+            <Grid size={isMobile ? 12 : 4}>
+              <Typography sx={{ fontWeight: 'bold' }}>Врач</Typography>
+              <Typography
+                sx={dashedTextStyle}
+                onClick={(e) => handleClickMember(data.doctor.id, e)}
+              >
+                {data.doctor.fio}
+              </Typography>
+            </Grid>
+          )}
+        </Grid>
+
         <Grid size={12}>
           <Typography sx={{ fontWeight: 'bold' }}>Район проведения</Typography>
           {data?.raion_name_list?.map((baseItem, index) => (
