@@ -15,8 +15,9 @@ import CloseIcon from '@mui/icons-material/Close'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
-import { useFetchMemberList } from '../../queries/member'
-import apiClient from '../../api/api'
+import { useFetchMemberList } from '../../../queries/member'
+import apiClient from '../../../api/api'
+import { useQueryClient } from '@tanstack/react-query'
 
 const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
@@ -53,6 +54,8 @@ const defaultValues = {
 
 export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
   const isEdit = !!editingItem
+
+  const queryClient = useQueryClient()
 
   const {
     handleSubmit,
@@ -126,6 +129,7 @@ export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
       headers: { 'Content-Type': 'multipart/form-data' },
     }).then(() => {
       handleClose()
+      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
     })
   }
 

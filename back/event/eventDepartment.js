@@ -120,6 +120,7 @@ const eventDepartmentRouter = (app, passport) => {
       depart_inst=${depart_inst},
       updated_date=CURRENT_TIMESTAMP WHERE id=${departmentId}`,
         (error, result) => {
+          console.log('post /eventList/:eventId/department/:departmentId')
           if (error) {
             console.log(error);
             res.status(500).json({ success: false, message: error });
@@ -147,6 +148,9 @@ const eventDepartmentRouter = (app, passport) => {
             else {
               res.send(result);
             }
+          }
+          else {
+            res.send(result);
           }
         }
       );

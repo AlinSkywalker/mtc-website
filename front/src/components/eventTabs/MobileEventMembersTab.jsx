@@ -33,7 +33,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
-import { EventMemberDialog } from './EventMemberDialog'
+import { EventMemberDialog } from './dialogs/EventMemberDialog'
 
 export const MobileEventMembersTab = ({ eventId }) => {
   const { isLoading, data } = useFetchEventMemberList(eventId)

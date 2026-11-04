@@ -240,7 +240,7 @@ const eventMemberRouter = (app, passport) => {
       eventmemb_datef='${eventmemb_datef}',
       eventmemb_gen=${eventmemb_gen},
       eventmemb_pred=${eventmemb_pred},
-      eventmemb_opl=${eventmemb_opl},
+      eventmemb_opl=${eventmemb_opl || 0},
       eventmemb_role='${eventmemb_role}',
       ${medFileUpdateStatement}
       ${strahFileUpdateStatement}    
@@ -273,6 +273,9 @@ const eventMemberRouter = (app, passport) => {
             else {
               res.send(result);
             }
+          }
+          else {
+            res.send(result);
           }
         }
       );
