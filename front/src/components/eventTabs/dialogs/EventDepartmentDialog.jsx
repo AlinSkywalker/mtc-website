@@ -63,6 +63,7 @@ const defaultValues = {
 export const EventDepartmentDialog = ({ eventId, open, onClose, editingItem }) => {
   const isEdit = !!editingItem
   const queryClient = useQueryClient()
+  const originalDatesRef = React.useRef(null)
 
   const {
     handleSubmit,
@@ -85,6 +86,10 @@ export const EventDepartmentDialog = ({ eventId, open, onClose, editingItem }) =
   React.useEffect(() => {
     if (open) {
       if (isEdit && editingItem) {
+        originalDatesRef.current = {
+          depart_dates: editingItem.depart_dates || '',
+          depart_datef: editingItem.depart_datef || '',
+        }
         reset({
           depart_tip: editingItem.depart_tip || '',
           depart_name: editingItem.depart_name || '',
@@ -94,6 +99,7 @@ export const EventDepartmentDialog = ({ eventId, open, onClose, editingItem }) =
           depart_inst: editingItem.depart_inst || '',
         })
       } else {
+        originalDatesRef.current = null
         reset({ ...defaultValues })
       }
     } else {
@@ -107,12 +113,19 @@ export const EventDepartmentDialog = ({ eventId, open, onClose, editingItem }) =
   }
 
   const onSubmit = (data) => {
+    const original = originalDatesRef.current
+    const isDatesChanged = isEdit
+      ? original &&
+      (data.depart_dates !== original.depart_dates || data.depart_datef !== original.depart_datef)
+      : false
+
     const postData = {
       ...data,
       id: isEdit ? editingItem.id : undefined,
       isNew: !isEdit,
       event_start: editingItem?.event_start || '',
       event_finish: editingItem?.event_finish || '',
+      isDatesChanged,
     }
 
     const url = isEdit

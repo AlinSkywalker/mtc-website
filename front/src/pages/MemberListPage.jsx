@@ -1,12 +1,7 @@
 import React from 'react'
-import { EventListTable } from '../components/eventTabs/tables/EventListTable'
-import { MobileEventListTable } from '../components/eventTabs/tables/MobileEventListTable'
-import { useIsMobile } from '../hooks/useIsMobile'
+
 import { MemberListTable } from '../components/memberTabs/tables/MemberListTable'
 
 export const MemberListPage = () => {
-  const isMobile = useIsMobile()
-  // if (isMobile) return <MobileEventListTable readOnly={false} />
-
   return <MemberListTable />
 }

@@ -139,12 +139,22 @@ export function useExternalFetchMember(id) {
 
 /**
  * @param {string} id
+ * @param {object} [params]
+ * @param {string} [params.dateFrom]
+ * @param {string} [params.dateTo]
  */
-export function useFetchMemberAscentChartList(id) {
+export function useFetchMemberAscentChartList(id, params) {
+  let queryUrl = `/api/memberList/${id}/ascentChart`
+  if (params?.dateFrom || params?.dateTo) {
+    const searchParams = new URLSearchParams()
+    if (params.dateFrom) searchParams.set('date_from', params.dateFrom)
+    if (params.dateTo) searchParams.set('date_to', params.dateTo)
+    queryUrl += `?${searchParams.toString()}`
+  }
   return useQuery({
-    queryKey: ['member', id, 'ascentChart'],
+    queryKey: ['member', id, 'ascentChart', params],
     queryFn: async () => {
-      const { data } = await apiClient.get(`/api/memberList/${id}/ascentChart`)
+      const { data } = await apiClient.get(queryUrl)
       return data
     },
     staleTime: 5 * 60 * 1000,

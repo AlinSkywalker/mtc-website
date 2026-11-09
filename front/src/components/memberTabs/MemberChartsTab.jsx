@@ -1,11 +1,21 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useFetchMemberAscentChartList } from '../../queries/member'
 import ReactECharts from 'echarts-for-react'
-import { Grid } from '@mui/material'
+import { DatePicker } from '@mui/x-date-pickers'
+import { format } from 'date-fns'
 import { ROUTE_COMP_ARRAY, ROUTE_COMP_ARRAY_COLORS } from '../../constants'
+import { Grid } from '@mui/material'
 
 export const MemberChartsTab = ({ memberId }) => {
-  const { isLoading, data } = useFetchMemberAscentChartList(memberId)
+  const [dateFrom, setDateFrom] = useState(null)
+  const [dateTo, setDateTo] = useState(null)
+
+  const dateParams = {
+    dateFrom: dateFrom ? format(dateFrom, 'yyyy-MM-dd') : null,
+    dateTo: dateTo ? format(dateTo, 'yyyy-MM-dd') : null,
+  }
+
+  const { isLoading, data } = useFetchMemberAscentChartList(memberId, dateParams)
 
   // const echartsRef = useRef(null)
 
@@ -23,18 +33,42 @@ export const MemberChartsTab = ({ memberId }) => {
       ROUTE_COMP_ARRAY.findIndex((item) => item === route_comp) + 1,
     ]) || []
 
+  const RU_MONTHS = [
+    'янв',
+    'фев',
+    'мар',
+    'апр',
+    'май',
+    'июн',
+    'июл',
+    'авг',
+    'сен',
+    'окт',
+    'ноя',
+    'дек',
+  ]
+
   const ascentChartOption = {
     xAxis: {
       type: 'time',
       name: 'Дата',
-      // min: '2025-09-01',
-      // max: '2025-09-30',
+      axisLabel: {
+        formatter: (value) => {
+          const date = new Date(value)
+          const day = date.getDate()
+          const month = RU_MONTHS[date.getMonth()]
+          const year = date.getFullYear()
+          return `${day} ${month} ${year}`
+        },
+      },
       // nameLocation: 'center',
     },
     yAxis: {
       // type: 'category',
       // data: ROUTE_COMP_ARRAY,
       name: 'Категория',
+      axisLabel: { show: false },
+      axisTick: { show: false },
     },
     visualMap: {
       type: 'piecewise',
@@ -62,7 +96,7 @@ export const MemberChartsTab = ({ memberId }) => {
         // Красивый вывод при наведении
         const date = new Date(params.value[0]).toLocaleDateString('ru-RU')
         const category = params.value[1]
-        return `Дата: ${date}<br/>Категория: ${ROUTE_COMP_ARRAY[category]}`
+        return `Дата: ${date}<br/>Категория: ${ROUTE_COMP_ARRAY[category - 1]}`
       },
     },
     series: [
@@ -76,8 +110,24 @@ export const MemberChartsTab = ({ memberId }) => {
   if (!memberId) return null
 
   return (
-    <Grid sx={{ backgroundColor: '#fff', height: 400 }}>
-      <ReactECharts option={ascentChartOption} style={{ height: '400px' }} />
+    <Grid container direction='column' sx={{ backgroundColor: '#fff', height: 400 }}>
+      <Grid sx={{ p: 1, display: 'flex', gap: 2 }}>
+        <DatePicker
+          label='Дата от'
+          value={dateFrom}
+          onChange={(newValue) => setDateFrom(newValue)}
+          sx={{ width: 180 }}
+        />
+        <DatePicker
+          label='Дата до'
+          value={dateTo}
+          onChange={(newValue) => setDateTo(newValue)}
+          sx={{ width: 180 }}
+        />
+      </Grid>
+      <Grid sx={{ flex: 1 }}>
+        <ReactECharts option={ascentChartOption} style={{ height: '100%' }} />
+      </Grid>
     </Grid>
   )
 }

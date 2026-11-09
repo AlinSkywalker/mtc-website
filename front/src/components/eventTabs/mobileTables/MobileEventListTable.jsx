@@ -4,7 +4,7 @@ import { Card, Grid, Typography, ToggleButtonGroup, ToggleButton } from '@mui/ma
 import { useNavigate } from 'react-router-dom'
 
 import { format, parseISO } from 'date-fns'
-import { MobileTableItem } from '../../../components/MobileTableItem'
+import { MobileTableItem } from '../../MobileTableItem'
 
 export const MobileEventListTable = () => {
   const [show, setShow] = useState('future')

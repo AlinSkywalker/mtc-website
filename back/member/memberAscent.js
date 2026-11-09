@@ -99,21 +99,34 @@ const memberAscentRouter = (app, passport) => {
     passport.authenticate('jwt', { session: false }),
     (req, res) => {
       const id = req.params.memberId;
-      pool.query(`SELECT a.*, r.rout_comp
-                  FROM ascent a
-                  LEFT JOIN route r on r.id=a.asc_route
-                  WHERE a.asc_memb=${id}
-                  ORDER BY a.asc_date ASC`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return
-          }
-          const data = result.map((item) => ([item.asc_date, item.rout_comp]))
-          // const data = result.map((item) => (item.rout_comp))
-          res.send(data);
-        });
+      const { date_from, date_to } = req.query;
+
+      let query = `SELECT a.*, r.rout_comp
+                   FROM ascent a
+                   LEFT JOIN route r on r.id=a.asc_route
+                   WHERE a.asc_memb=${id}`;
+      const params = [];
+
+      if (date_from) {
+        query += ` AND a.asc_date >= ?`;
+        params.push(date_from);
+      }
+      if (date_to) {
+        query += ` AND a.asc_date <= ?`;
+        params.push(date_to);
+      }
+
+      query += ` ORDER BY a.asc_date ASC`;
+
+      pool.query(query, params.length > 0 ? params : undefined, (error, result) => {
+        if (error) {
+          console.log(error);
+          res.status(500).json({ success: false, message: error });
+          return
+        }
+        const data = result.map((item) => ([item.asc_date, item.rout_comp]))
+        res.send(data);
+      });
     })
 
 }

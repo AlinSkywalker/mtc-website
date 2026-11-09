@@ -10,7 +10,7 @@ import {
   Button,
   IconButton,
 } from '@mui/material'
-import React from 'react'
+import React, { useRef } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -54,6 +54,7 @@ const defaultValues = {
 
 export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
   const isEdit = !!editingItem
+  const originalDatesRef = useRef({ dates: '', datef: '' })
 
   const queryClient = useQueryClient()
 
@@ -63,7 +64,6 @@ export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
     setValue,
     formState: { errors },
     reset,
-    watch,
   } = useForm({
     defaultValues,
     resolver: yupResolver(validationSchema),
@@ -74,6 +74,10 @@ export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
   React.useEffect(() => {
     if (open) {
       if (isEdit && editingItem) {
+        originalDatesRef.current = {
+          dates: editingItem.eventmemb_dates || '',
+          datef: editingItem.eventmemb_datef || '',
+        }
         reset({
           fio: editingItem.fio || '',
           eventmemb_memb: editingItem.eventmemb_memb || '',
@@ -88,6 +92,7 @@ export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
           med_file: null,
         })
       } else {
+        originalDatesRef.current = { dates: '', datef: '' }
         reset({ ...defaultValues })
       }
     } else {
@@ -102,12 +107,16 @@ export const EventMemberDialog = ({ eventId, open, onClose, editingItem }) => {
 
   const onSubmit = (data) => {
     const { fio, eventmemb_memb, ...restData } = data
+    const original = originalDatesRef.current
+    const isDatesChanged =
+      isEdit && (data.eventmemb_dates !== original.dates || data.eventmemb_datef !== original.datef)
     const postedData = {
       ...restData,
       fio,
       eventmemb_memb: eventmemb_memb || editingItem?.eventmemb_memb,
       id: isEdit ? editingItem.id : undefined,
       isNew: !isEdit,
+      isDatesChanged,
     }
 
     const formData = new FormData()

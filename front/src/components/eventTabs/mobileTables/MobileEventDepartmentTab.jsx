@@ -25,7 +25,7 @@ import EditIcon from '@mui/icons-material/Edit'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
-import { EventDepartmentDialog } from './EventDepartmentDialog'
+import { EventDepartmentDialog } from '../dialogs/EventDepartmentDialog'
 
 export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId }) => {
   const queryClient = useQueryClient()
