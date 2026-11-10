@@ -251,6 +251,7 @@ export interface EventItem {
   // Joined fields
   ob_fio?: string
   st_fio?: string
+  doctor_fio?: string
   base_name?: string
   [key: string]: unknown
 }

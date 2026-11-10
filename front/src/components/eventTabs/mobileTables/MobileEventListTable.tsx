@@ -1,24 +1,24 @@
 import React, { useState } from 'react'
 import { useFetchEventList } from '../../../queries/event'
-import { Card, Grid, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
+import { Grid, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-
+import { EventItem } from '../../../types/api'
 import { format, parseISO } from 'date-fns'
 import { MobileTableItem } from '../../MobileTableItem'
 
-export const MobileEventListTable = () => {
-  const [show, setShow] = useState('future')
-  const { isLoading, data } = useFetchEventList(show)
+export const MobileEventListTable: React.FC = () => {
+  const [show, setShow] = useState<string>('future')
+  const { data } = useFetchEventList(show)
 
   const navigate = useNavigate()
 
-  const handleItemClickName = (id) => {
+  const handleItemClickName = (id: number) => {
     navigate(`/crm/event/${id}/`)
   }
 
-  const handleChangeShow = (event, show) => {
-    if (show) {
-      setShow(show)
+  const handleChangeShow = (event: React.MouseEvent<HTMLElement>, newValue: string) => {
+    if (newValue) {
+      setShow(newValue)
     }
   }
 
@@ -28,20 +28,20 @@ export const MobileEventListTable = () => {
         value={show}
         exclusive
         onChange={handleChangeShow}
-        aria-label='text alignment'
+        aria-label='events filter'
         sx={{ width: '100%' }}
       >
-        <ToggleButton value='future' aria-label='left aligned' sx={{ width: '50%' }}>
+        <ToggleButton value='future' aria-label='future events' sx={{ width: '50%' }}>
           Будущие
         </ToggleButton>
-        <ToggleButton value='past' aria-label='centered' sx={{ width: '50%' }}>
+        <ToggleButton value='past' aria-label='past events' sx={{ width: '50%' }}>
           Прошедшие
         </ToggleButton>
       </ToggleButtonGroup>
     </>
   )
 
-  const renderEventItem = (eventItem) => {
+  const renderEventItem = (eventItem: EventItem) => {
     const eventStart = format(parseISO(eventItem.event_start || ''), 'dd.MM.yyyy')
     const eventFinish = format(parseISO(eventItem.event_finish || ''), 'dd.MM.yyyy')
     const cardSx = eventItem.background_color ? { backgroundColor: eventItem.background_color } : {}
@@ -60,6 +60,7 @@ export const MobileEventListTable = () => {
       </MobileTableItem>
     )
   }
+
   return (
     <Grid>
       {rightPanel}

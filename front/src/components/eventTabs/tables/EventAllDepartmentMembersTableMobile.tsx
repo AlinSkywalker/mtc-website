@@ -11,19 +11,30 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { Typography } from '@mui/material'
 import './EventAllDepartmentMembersTableMobile.css'
+import { DepartmentItem, DepartmentMemberItem } from '../../../types/api'
 
-export const EventAllDepartmentMembersTableMobile = ({ eventId, eventStart, eventFinish }) => {
-  const { isLoading, data } = useFetchEventAllDepartmentMembersList(eventId)
-  const { data: departmentData } = useFetchEventDepartmentList(eventId)
+interface EventAllDepartmentMembersTableMobileProps {
+  eventId: number | undefined | null
+  eventStart: string
+  eventFinish: string
+}
+
+export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMembersTableMobileProps> = ({
+  eventId,
+  eventStart,
+  eventFinish,
+}) => {
+  const { data } = useFetchEventAllDepartmentMembersList(eventId)
+  const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
-  const [collapsedDates, setCollapsedDates] = useState(new Set())
+  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(new Set())
 
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
   }
 
-  const toggleDate = useCallback((dateStr) => {
+  const toggleDate = useCallback((dateStr: string) => {
     setCollapsedDates((prev) => {
       const next = new Set(prev)
       if (next.has(dateStr)) {
@@ -36,24 +47,25 @@ export const EventAllDepartmentMembersTableMobile = ({ eventId, eventStart, even
   }, [])
 
   // Build a map: "YYYY-MM-DD" -> { departmentId -> [members] }
-  const membersByDateAndDept = useMemo(() => {
-    const map = {}
+  const membersByDateAndDept = useMemo<Record<string, Record<number, string[]>>>(() => {
+    const map: Record<string, Record<number, string[]>> = {}
     if (!data) return map
-    for (const dateKey of Object.keys(data)) {
-      map[dateKey] = {}
-      const depts = data[dateKey]
-      for (const deptId of Object.keys(depts)) {
-        map[dateKey][deptId] = depts[deptId] || []
-      }
+    for (const item of data as DepartmentMemberItem[]) {
+      const dateKey = item.membd_date ?? ''
+      const deptId = item.membd_dep ?? 0
+      const fio = item.fio ?? ''
+      if (!map[dateKey]) map[dateKey] = {}
+      if (!map[dateKey][deptId]) map[dateKey][deptId] = []
+      map[dateKey][deptId].push(fio)
     }
     return map
   }, [data])
 
   // Generate array of dates in range
-  const datesInRange = useMemo(() => {
+  const datesInRange = useMemo<Date[]>(() => {
     const start = new Date(eventStart)
     const end = new Date(eventFinish)
-    const result = []
+    const result: Date[] = []
     const current = new Date(start)
     while (current <= end) {
       result.push(new Date(current))
@@ -115,7 +127,7 @@ export const EventAllDepartmentMembersTableMobile = ({ eventId, eventStart, even
               </div>
               {!collapsedDates.has(dateStr) && (
                 <>
-                  {departmentData.map((department) => {
+                  {departmentData.map((department: DepartmentItem) => {
                     const members = membersForDate[department.id] || []
 
                     return (

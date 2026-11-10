@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useFetchEventList } from '../../../queries/event'
 import { useFetchMemberList } from '../../../queries/member'
 import { Link, ToggleButtonGroup, ToggleButton } from '@mui/material'
@@ -12,6 +12,18 @@ import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { MultiValueSelecWithGroupingtEditInputCell } from '../../dataGridCell/MultiValueSelecWithGroupingtEditInputCell'
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import { multilineColumnType } from '../../../components/dataGridCell/GridEditMultilineCell'
+import { EventItem } from '../../../types/api'
+import { GridRowModesModel, GridRowId, GridCellParams, GridColDef, GridRenderCellParams } from '@mui/x-data-grid'
+
+interface EventListTableProps {
+  rightPanel?: React.ReactNode
+}
+
+interface ExtendedEventItem extends Omit<EventItem, 'id'> {
+  id: GridRowId
+  isNew?: boolean
+  [key: string]: unknown
+}
 
 const defaultItem = {
   event_name: '',
@@ -41,43 +53,47 @@ const validationSchema = Yup.object({
   st_fio: Yup.string()
     .required('Поле обязательно для заполнения')
     .notOneOf([Yup.ref('ob_fio'), null], 'ОБ не может быть СТ'),
-  // rai_name: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventListTable = () => {
+export const EventListTable: React.FC<EventListTableProps> = () => {
   const [show, setShow] = useState('future')
   const readOnly = !useIsAdmin()
   const { isLoading, data } = useFetchEventList(show)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const handleClickName = (id) => () => {
+  const handleClickName = (id: number) => () => {
     navigate(`/crm/event/${id}/`)
   }
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+
+  const [rows, setRows] = useState<ExtendedEventItem[]>((data ?? []) as unknown as ExtendedEventItem[])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data)
+    setRows((data ?? []) as unknown as ExtendedEventItem[])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveNewItem = (item: ExtendedEventItem) => {
+    const { id, isNew, ...postedData } = item
     return apiClient.put('/api/eventList', postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${id}`).then((res) => {
+  const handleDeleteItem = (id: GridRowId) => () => {
+    apiClient.delete(`/api/eventList/${id}`).then(() => {
       queryClient.invalidateQueries({ queryKey: ['eventList'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (item: ExtendedEventItem) => {
+      const { id, isNew, ...postedData } = item
+      return apiClient.post(`/api/eventList/${id}`, postedData)
+    },
+    [],
+  )
 
-  const renderRaionSelectEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderRaionSelectEditCell = (params: any) => {
     return (
       <MultiValueSelecWithGroupingtEditInputCell
         {...params}
@@ -87,54 +103,62 @@ export const EventListTable = () => {
         displayNameField='raion_name'
         groupByField='region_name'
         labelField='rai_name'
+        colDef={{}}
       />
     )
   }
 
-  const renderSTSelectEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderSTSelectEditCell = (params: any) => {
     const hookParams = { possibleRole: 'st' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_st'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         hookParams={hookParams}
       />
     )
   }
-  const renderOBSelectEditCell = (params) => {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderOBSelectEditCell = (params: any) => {
     const hookParams = { possibleRole: 'ob' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_ob'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         hookParams={hookParams}
       />
     )
   }
-  const renderOrganizerSelectEditCell = (params) => {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderOrganizerSelectEditCell = (params: any) => {
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_organizer'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
       />
     )
   }
 
-  const renderLink = (params) => {
-    const link = params.value ?? ''
+  const renderLink = ({ row, value }: GridRenderCellParams) => {
+    const link = value ?? ''
+    const r = row as ExtendedEventItem
 
     return (
-      <Link onClick={handleClickName(params.row.id)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickName(Number(r.id))} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
   }
+
   const columns = [
     {
       field: 'event_name',
@@ -143,35 +167,10 @@ export const EventListTable = () => {
       renderCell: renderLink,
       editable: !readOnly,
     },
-    {
-      field: 'event_desc',
-      headerName: 'Анонс',
-      width: 350,
-      editable: !readOnly,
-      ...multilineColumnType,
-    },
-    {
-      field: 'event_full_desc',
-      headerName: 'Описание',
-      width: 350,
-      editable: !readOnly,
-      ...multilineColumnType,
-    },
-    {
-      field: 'event_start',
-      ...dateColumnType,
-      headerName: 'Дата начала',
-      width: 150,
-      editable: !readOnly,
-    },
-    {
-      field: 'event_finish',
-      ...dateColumnType,
-      headerName: 'Дата окончания',
-      width: 150,
-      editable: !readOnly,
-      minDate: 'event_start',
-    },
+    { ...multilineColumnType, field: 'event_desc', headerName: 'Анонс', width: 350, editable: !readOnly },
+    { ...multilineColumnType, field: 'event_full_desc', headerName: 'Описание', width: 350, editable: !readOnly },
+    { ...dateColumnType, field: 'event_start', headerName: 'Дата начала', width: 150, editable: !readOnly },
+    { ...dateColumnType, field: 'event_finish', headerName: 'Дата окончания', width: 150, editable: !readOnly, minDate: 'event_start' },
     {
       field: 'raion_name',
       headerName: 'Район проведения',
@@ -235,7 +234,7 @@ export const EventListTable = () => {
     { field: 'raion_id_list', headerName: 'raion_id_list', width: 0, editable: !readOnly },
     { field: 'raion_name_list', headerName: 'raion_name_list', width: 0, editable: !readOnly },
   ]
-  const fieldToFocus = 'event_name'
+
   const columnVisibilityModel = {
     event_raion: false,
     event_st: false,
@@ -245,21 +244,25 @@ export const EventListTable = () => {
     raion_name_list: false,
   }
 
-  const processRowUpdate = async (newRow, oldRow) => {
+  const processRowUpdate = async (newRow: ExtendedEventItem, oldRow: ExtendedEventItem) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     if (
       oldRow?.event_start !== newRow.event_start ||
       oldRow?.event_finish !== newRow.event_finish
     ) {
-      newRow = { ...newRow, isDatesChanged: true }
+      const updatedRow = { ...newRow, isDatesChanged: true }
+      await handleSave(updatedRow)
+      queryClient.invalidateQueries({ queryKey: ['eventList'] })
+      return
     }
     await handleSave(newRow)
     queryClient.invalidateQueries({ queryKey: ['eventList'] })
   }
-  const handleChangeShow = (event, show) => {
-    if (show) {
-      setShow(show)
+
+  const handleChangeShow = (event: React.MouseEvent<HTMLElement>, newValue: string | null) => {
+    if (newValue) {
+      setShow(newValue)
     }
   }
 
@@ -282,21 +285,20 @@ export const EventListTable = () => {
   )
 
   return (
-    <EditableTable
+    <EditableTable<ExtendedEventItem>
       rows={rows}
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns}
+      columns={columns as GridColDef[]}
       processRowUpdate={processRowUpdate}
-      fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params) =>
+      isCellEditable={(params: GridCellParams) =>
         (params.field !== 'st_fio' && params.field !== 'ob_fio') ||
-        (params.row.isNew && (params.field == 'st_fio' || params.field == 'ob_fio'))
+        (params.row.isNew && (params.field === 'st_fio' || params.field === 'ob_fio'))
       }
       readOnly={readOnly}
       rightPanel={rightPanel}

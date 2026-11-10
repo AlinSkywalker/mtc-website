@@ -14,22 +14,30 @@ import ScheduleIcon from '@mui/icons-material/Schedule'
 import Tooltip from '@mui/material/Tooltip'
 import { formatISO } from 'date-fns'
 import { EventDepartmentPlanDialog } from '../dialogs/EventDepartmentPlanDialog'
+import { DepartPlanItem, DepartmentItem } from '../../../types/api'
 
-export const EventAllDepartmentPlansTable = ({
+interface EventAllDepartmentPlansTableProps {
+  eventId: number | undefined | null
+  eventStart: string
+  eventFinish: string
+  eventDistrict?: string
+}
+
+export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTableProps> = ({
   eventId,
   eventStart,
   eventFinish,
   eventDistrict,
 }) => {
-  const { isLoading, data } = useFetchEventAllDepartmentPlanList(eventId)
-  const { data: departmentData } = useFetchEventDepartmentList(eventId)
+  const { data } = useFetchEventAllDepartmentPlanList(eventId)
+  const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const dates = getDatesInRange(new Date(eventStart), new Date(eventFinish))
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState(null)
-  const [selectedDate, setSelectedDate] = useState(null)
-  const [selectedPlan, setSelectedPlan] = useState(null)
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<number | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem | null>(null)
   const isAdmin = useIsAdmin()
 
   const handleShowPast = () => {
@@ -37,18 +45,20 @@ export const EventAllDepartmentPlansTable = ({
   }
 
   const handleOpenDialog =
-    (departmentId, date, plan = null) =>
-      () => {
-        setSelectedDepartmentId(departmentId)
-        setSelectedDate(date)
-        setSelectedPlan(plan)
-        setDialogOpen(true)
-      }
+    (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
+    () => {
+      setSelectedDepartmentId(departmentId)
+      setSelectedDate(date)
+      setSelectedPlan(plan)
+      setDialogOpen(true)
+    }
 
-  const renderCell = (department, date) => {
-    const plans = data.filter((plan) => plan.department === department.id && plan.start === date)
+  const renderCell = (department: DepartmentItem, date: string) => {
+    const plans = data?.filter(
+      (plan) => plan.department === department.id && plan.start === date,
+    )
 
-    const renderPlanPlace = (plan) => {
+    const renderPlanPlace = (plan: DepartPlanItem) => {
       if (plan?.type === 'Занятие' || plan?.type === 'Отдых' || plan?.type === 'Подход/отход') {
         return plan.laba_name
       } else if (plan?.type === 'Восхождение') {
@@ -59,7 +69,7 @@ export const EventAllDepartmentPlansTable = ({
 
     return (
       <Grid key={department.id} className={'depPlanCell depPlanCell-inner'}>
-        {plans.length > 0 ? (
+        {plans && plans.length > 0 ? (
           plans.map((plan, index) => (
             <Grid
               key={index}
@@ -105,7 +115,7 @@ export const EventAllDepartmentPlansTable = ({
     )
   }
 
-  if (!data || !departmentData) return
+  if (!data || !departmentData) return null
 
   return (
     <Grid container sx={{ width: '100%', overflow: 'scroll', height: 'calc(100vh - 150px)' }}>
@@ -136,13 +146,16 @@ export const EventAllDepartmentPlansTable = ({
       </Grid>
       {dates.map((item) => {
         const parts = item.date.match(/(\d+)/g)
-        const itemDate = new Date(parts[2], parts[1] - 1, parts[0])
+        const day = parseInt(parts?.[0] ?? '0', 10)
+        const month = parseInt(parts?.[1] ?? '0', 10) - 1
+        const year = parseInt(parts?.[2] ?? '0', 10)
+        const itemDate = new Date(year, month, day)
         const currentDate = new Date()
         currentDate.setHours(0, 0, 0, 0)
         const isPastDate = currentDate > itemDate
         let rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
 
-        if (!isShowPast && isPastDate) return
+        if (!isShowPast && isPastDate) return null
 
         return (
           <Grid
@@ -163,9 +176,9 @@ export const EventAllDepartmentPlansTable = ({
       <EventDepartmentPlanDialog
         eventId={eventId}
         departmentId={selectedDepartmentId}
-        date={selectedDate}
+        date={selectedDate ?? ''}
         plan={selectedPlan}
-        fixedDistrict={eventDistrict}
+        fixedDistrict={eventDistrict ? [eventDistrict] : undefined}
         open={dialogOpen}
         setOpen={setDialogOpen}
       />

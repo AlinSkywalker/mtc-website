@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useCallback } from 'react'
 import {
   useFetchEventBaseHouseRoomMemberList,
   useFetchMemberForEventRoom,
@@ -7,57 +7,70 @@ import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
-import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
+import { EventMemberInRoomItem } from '../../../types/api'
+import { GridRowModesModel, GridRowId } from '@mui/x-data-grid'
 
-const defaultItem = {
-  basenom_name: '',
-  date_st: '',
-  date_f: '',
+interface EventBaseHouseRoomMemberTableProps {
+  eventId: number | undefined | null
+  selectedBaseRoom: number | undefined | null
+}
+
+interface ExtendedMemberInRoomItem extends Omit<EventMemberInRoomItem, 'id'> {
+  id: GridRowId
+  isNew?: boolean
+  [key: string]: unknown
 }
 
 const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventBaseHouseRoomMemberTable = ({ eventId, selectedBaseRoom }) => {
+export const EventBaseHouseRoomMemberTable: React.FC<EventBaseHouseRoomMemberTableProps> = ({
+  eventId,
+  selectedBaseRoom,
+}) => {
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventBaseHouseRoomMemberList(eventId, selectedBaseRoom)
+  const { data } = useFetchEventBaseHouseRoomMemberList(eventId, selectedBaseRoom)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ExtendedMemberInRoomItem[]>((data ?? []) as unknown as ExtendedMemberInRoomItem[])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data)
+    setRows((data ?? []) as unknown as ExtendedMemberInRoomItem[])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveNewItem = (item: ExtendedMemberInRoomItem) => {
+    const { id, isNew, ...postedData } = item
     return apiClient.put(`/api/eventList/${eventId}/baseHouseRoom/${selectedBaseRoom}/member`, {
       ...postedData,
       base_per: selectedBaseRoom,
     })
   }
 
-  const handleDeleteItem = (id) => () => {
+  const handleDeleteItem = (id: GridRowId) => () => {
     apiClient
       .delete(`/api/eventList/${eventId}/baseHouseRoom/${selectedBaseRoom}/member/${id}`)
-      .then((res) => {
+      .then(() => {
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'baseHouseRoomMember', selectedBaseRoom],
         })
       })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(
-      `/api/eventList/${eventId}/baseHouseRoom/${selectedBaseRoom}/member/${id}`,
-      postedData,
-    )
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (item: ExtendedMemberInRoomItem) => {
+      const { id, isNew, ...postedData } = item
+      return apiClient.post(
+        `/api/eventList/${eventId}/baseHouseRoom/${selectedBaseRoom}/member/${id}`,
+        postedData,
+      )
+    },
+    [],
+  )
 
-  const renderSelectEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderSelectEditCell = (params: any) => {
     const hookParams = {
       eventId,
       selectedBaseRoom,
@@ -67,9 +80,8 @@ export const EventBaseHouseRoomMemberTable = ({ eventId, selectedBaseRoom }) => 
         {...params}
         dictionaryName='members'
         nameField='event_per'
-        hook={useFetchMemberForEventRoom}
+        hook={useFetchMemberForEventRoom as any}
         hookParams={hookParams}
-      // secondarySource='basefd_name'
       />
     )
   }
@@ -86,12 +98,11 @@ export const EventBaseHouseRoomMemberTable = ({ eventId, selectedBaseRoom }) => 
     { field: 'event_per', headerName: 'event_per', width: 0, editable: true },
   ]
 
-  const fieldToFocus = 'fio'
   const columnVisibilityModel = {
     event_per: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: ExtendedMemberInRoomItem, oldRow: ExtendedMemberInRoomItem) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
@@ -99,19 +110,18 @@ export const EventBaseHouseRoomMemberTable = ({ eventId, selectedBaseRoom }) => 
       queryKey: ['event', eventId, 'baseHouseRoomMember', selectedBaseRoom],
     })
   }
+
   if (!eventId) return null
   return (
-    <EditableTable
+    <EditableTable<ExtendedMemberInRoomItem>
       rows={rows}
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
       columns={columns}
       processRowUpdate={processRowUpdate}
-      fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
-      defaultItem={defaultItem}
-      isLoading={isLoading}
+      defaultItem={{ fio: '', per_desk: '' }}
       handleDeleteItem={handleDeleteItem}
       addButtonDisabled={!selectedBaseRoom}
     />

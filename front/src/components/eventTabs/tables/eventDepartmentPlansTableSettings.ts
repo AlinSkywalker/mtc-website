@@ -1,4 +1,6 @@
-export const plansTableHiddenColumns = [
+import { GridColDef } from '@mui/x-data-grid'
+
+export const plansTableHiddenColumns: GridColDef[] = [
   { field: 'progp', headerName: 'progp', width: 0, editable: true },
   { field: 'laba', headerName: 'laba', width: 0, editable: true },
   { field: 'route', headerName: 'route', width: 0, editable: true },
@@ -15,7 +17,7 @@ export const plansTableHiddenColumns = [
   { field: 'ascent_head', headerName: 'ascent_head', width: 0, editable: true },
 ]
 
-export const plansTableColumnVisibilityModel = {
+export const plansTableColumnVisibilityModel: Record<string, boolean> = {
   rout_mount: false,
   region_name: false,
   rai_reg: false,

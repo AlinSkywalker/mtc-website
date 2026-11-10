@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useCallback, useRef } from 'react'
 import {
   useFetchEventDepartmentPlanList,
   useFetchEventDepartmentMemberList,
@@ -12,7 +12,6 @@ import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { EditCascadeSelectMenu } from '../../dataGridCell/EditCascadeSelectMenu'
 import { Button } from '@mui/material'
 import { PlanAscentAcceptDayDialog } from '../dialogs/PlanAscentAcceptDayDialog'
-import { MultiValueSelecWithGroupingtEditInputCell } from '../../dataGridCell/MultiValueSelecWithGroupingtEditInputCell'
 import { eventDepartmentPlanValidationSchema } from '../../../validations/eventDepartmentPlanValidation'
 import {
   plansTableHiddenColumns,
@@ -21,8 +20,24 @@ import {
 import { PlanLabaAcceptDayDialog } from '../dialogs/PlanLabaAcceptDayDialog'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 import { DEPARTMENT_PLAN_TYPES } from '../../../constants'
+import { DepartPlanItem } from '../../../types/api'
+import { GridRowModesModel, GridRowId, GridColDef } from '@mui/x-data-grid'
 
-export const EventDepartmentPlansTable = ({
+interface EventDepartmentPlansTableProps {
+  eventId: number | undefined | null
+  departmentId: number | undefined | null
+  eventDistrict?: string
+  departmentStartDate?: string
+  departmentEndDate?: string
+}
+
+interface ExtendedDepartPlanItem extends Omit<DepartPlanItem, 'id'> {
+  id: GridRowId
+  isNew?: boolean
+  [key: string]: unknown
+}
+
+export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps> = ({
   eventId,
   departmentId,
   eventDistrict,
@@ -31,59 +46,51 @@ export const EventDepartmentPlansTable = ({
 }) => {
   const queryClient = useQueryClient()
 
-  const defaultItem = {
-    route: '',
-    start: '',
-    ob_agreement: 0,
-    type: '',
-    laba: '',
-    departmentStartDate,
-    departmentEndDate,
-    progp: '',
-    prog_tem: '',
-    place: '',
-  }
-  const [open, setOpen] = React.useState(false)
-  const [selectedDate, setSelectedDate] = React.useState()
-  const [selectedPlan, setSelectedPlan] = React.useState({})
+  const [open, setOpen] = useState(false)
+  const [selectedDate, setSelectedDate] = useState<string | undefined>()
+  const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem>({} as DepartPlanItem)
 
   const { isLoading, data } = useFetchEventDepartmentPlanList(eventId, departmentId)
   const { data: lecturesLabaData } = useFetchLaboratoryByName('Лекторий')
   const { data: practiceLabaData } = useFetchLaboratoryByName('Практорий')
-  const lecturesLabaId = lecturesLabaData?.id
-  const practiceLabaId = practiceLabaData?.id
+  const lecturesLabaId = (lecturesLabaData as { id?: number } | undefined)?.id
+  const practiceLabaId = (practiceLabaData as { id?: number } | undefined)?.id
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ExtendedDepartPlanItem[]>((data ?? []) as unknown as ExtendedDepartPlanItem[])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data)
+    setRows((data ?? []) as unknown as ExtendedDepartPlanItem[])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveNewItem = (item: ExtendedDepartPlanItem) => {
+    const { id, isNew, ...postedData } = item
     return apiClient.put(`/api/eventList/${eventId}/department/${departmentId}/plan/`, postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
+  const handleDeleteItem = (id: GridRowId) => () => {
     apiClient
       .delete(`/api/eventList/${eventId}/department/${departmentId}/plan/${id}`)
-      .then((res) => {
+      .then(() => {
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
         })
       })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(
-      `/api/eventList/${eventId}/department/${departmentId}/plan/${id}`,
-      postedData,
-    )
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (item: ExtendedDepartPlanItem) => {
+      const { id, isNew, ...postedData } = item
+      return apiClient.post(
+        `/api/eventList/${eventId}/department/${departmentId}/plan/${id}`,
+        postedData,
+      )
+    },
+    [],
+  )
 
-  const renderRouteSelectEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderRouteSelectEditCell = (params: any) => {
     return (
       <EditCascadeSelectMenu
         {...params}
@@ -94,7 +101,9 @@ export const EventDepartmentPlansTable = ({
       />
     )
   }
-  const renderLabaSelectEditCell = (params) => {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderLabaSelectEditCell = (params: any) => {
     const hookParams = {
       eventId,
     }
@@ -103,80 +112,31 @@ export const EventDepartmentPlansTable = ({
         {...params}
         dictionaryName='laboratoryDictionary'
         nameField='laba'
-        hook={useFetchLaboratoryForEvent}
+        hook={useFetchLaboratoryForEvent as any}
         hookParams={hookParams}
       />
     )
   }
 
-  const renderAscentHeadSelectEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderAscentHeadSelectEditCell = (params: any) => {
     const hookParams = {
       eventId,
       departmentId: departmentId,
-      selectedDate: params.row.start,
+      selectedDate: (params.row as ExtendedDepartPlanItem).start ?? null,
     }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='departMembers'
         nameField='ascent_head'
-        hook={useFetchEventDepartmentMemberList}
+        hook={useFetchEventDepartmentMemberList as any}
         hookParams={hookParams}
       />
     )
   }
 
-  const renderAcceptButtonCell = (params) => {
-    const buttonElement = React.useRef(null)
-    const isAscent = params.row.type === 'Восхождение'
-    const isLaba = ['Занятие', 'Лекция', 'Практика'].includes(params.row.type)
-    if (!(isAscent || isLaba)) {
-      return <></>
-    }
-    if (!params.row.start) {
-      return <></>
-    }
-    const itemDate = new Date(params.row.start)
-    const isFutureDate = new Date() < itemDate
-    const isPrevAcceptedRouteEqualsRoute =
-      params.row.route === params.row.prev_accepted_route || !params.row.prev_accepted_route
-    if (isAscent) {
-      return (
-        <Button
-          size='small'
-          variant='contained'
-          onClick={handleClickOpen(params.row.start, params.row)}
-          ref={buttonElement}
-          disabled={
-            (!!params.row.accepted && isPrevAcceptedRouteEqualsRoute) ||
-            isFutureDate ||
-            !params.row.route
-          }
-        >
-          Результат
-        </Button>
-      )
-    }
-    if (isLaba) {
-      return (
-        <Button
-          size='small'
-          variant='contained'
-          onClick={handleClickOpen(params.row.start, params.row)}
-          ref={buttonElement}
-          disabled={
-            isFutureDate ||
-            (params.row.type === 'Занятие' && !params.row.laba) ||
-            !!params.row.accepted
-          }
-        >
-          Результат
-        </Button>
-      )
-    }
-  }
-
-  const handleClickOpen = (clickDate, clickPlan) => () => {
+  const handleClickOpen = (clickDate: string, clickPlan: DepartPlanItem) => () => {
     setOpen(true)
     setSelectedDate(clickDate)
     setSelectedPlan(clickPlan)
@@ -184,8 +144,8 @@ export const EventDepartmentPlansTable = ({
 
   const columns = [
     {
-      field: 'start',
       ...dateColumnType,
+      field: 'start',
       headerName: 'Дата',
       width: 120,
       editable: true,
@@ -206,8 +166,8 @@ export const EventDepartmentPlansTable = ({
       width: 200,
       renderEditCell: renderRouteSelectEditCell,
       editable: true,
-      valueGetter: (value, row) => {
-        if (value) return `${row.mount_name}, ${value} (${row.rout_comp})`
+      valueGetter: (value: unknown, row: ExtendedDepartPlanItem) => {
+        if (value) return `${(row as DepartPlanItem).mount_name}, ${value} (${(row as DepartPlanItem).rout_comp})`
         else return value
       },
     },
@@ -233,17 +193,67 @@ export const EventDepartmentPlansTable = ({
       type: 'string',
     },
     {
+      ...multilineColumnType,
       field: 'comment',
       headerName: 'Комментарий',
       width: 350,
       editable: true,
-      ...multilineColumnType,
     },
     {
       field: 'accept_day',
       headerName: '',
       width: 125,
-      renderCell: renderAcceptButtonCell,
+      renderCell: (params: { row: unknown; [key: string]: unknown }) => {
+        const buttonElement = useRef<HTMLButtonElement>(null)
+        const r = params.row as ExtendedDepartPlanItem
+        const isAscent = (r.type as string) === 'Восхождение'
+        const isLaba = ['Занятие', 'Лекция', 'Практика'].includes(r.type as string)
+        if (!(isAscent || isLaba)) {
+          return <></>
+        }
+        if (!r.start) {
+          return <></>
+        }
+        const itemDate = new Date(r.start as string)
+        const isFutureDate = new Date() < itemDate
+        const isPrevAcceptedRouteEqualsRoute =
+          r.route === r.prev_accepted_route || !r.prev_accepted_route
+        if (isAscent) {
+          return (
+            <Button
+              size='small'
+              variant='contained'
+              onClick={handleClickOpen(r.start as string, r as DepartPlanItem)}
+              ref={buttonElement}
+              disabled={
+                (!!r.accepted && isPrevAcceptedRouteEqualsRoute) ||
+                isFutureDate ||
+                !r.route
+              }
+            >
+              Результат
+            </Button>
+          )
+        }
+        if (isLaba) {
+          return (
+            <Button
+              size='small'
+              variant='contained'
+              onClick={handleClickOpen(r.start as string, r as DepartPlanItem)}
+              ref={buttonElement}
+              disabled={
+                isFutureDate ||
+                (r.type === 'Занятие' && !r.laba) ||
+                !!r.accepted
+              }
+            >
+              Результат
+            </Button>
+          )
+        }
+        return <></>
+      },
     },
     {
       field: 'accepted',
@@ -253,10 +263,9 @@ export const EventDepartmentPlansTable = ({
     ...plansTableHiddenColumns,
   ]
 
-  const fieldToFocus = 'start'
   const columnVisibilityModel = plansTableColumnVisibilityModel
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: ExtendedDepartPlanItem, oldRow: ExtendedDepartPlanItem) => {
     eventDepartmentPlanValidationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
@@ -264,19 +273,30 @@ export const EventDepartmentPlansTable = ({
       queryKey: ['event', eventId, 'department', departmentId, 'plan'],
     })
   }
+
   if (!eventId || !departmentId) return null
   return (
     <>
-      <EditableTable
+      <EditableTable<ExtendedDepartPlanItem>
         rows={rows}
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
-        columns={columns}
+        columns={columns as GridColDef[]}
         processRowUpdate={processRowUpdate}
-        fieldToFocus={fieldToFocus}
         columnVisibilityModel={columnVisibilityModel}
-        defaultItem={defaultItem}
+        defaultItem={{
+          route: '',
+          start: '',
+          ob_agreement: 0,
+          type: '',
+          laba: '',
+          departmentStartDate,
+          departmentEndDate,
+          progp: '',
+          prog_tem: '',
+          place: '',
+        }}
         isLoading={isLoading}
         handleDeleteItem={handleDeleteItem}
         height='calc(100vh - 150px)'
@@ -290,10 +310,10 @@ export const EventDepartmentPlansTable = ({
           selectedPlan={selectedPlan}
           open={open}
           setOpen={setOpen}
-          setSelectedDate={setSelectedDate}
+          setSelectedDate={(date: string | null | undefined) => setSelectedDate(date ?? undefined)}
         />
       )}
-      {selectedDate && ['Занятие', 'Лекция', 'Практика'].includes(selectedPlan.type) && (
+      {selectedDate && ['Занятие', 'Лекция', 'Практика'].includes(selectedPlan.type ?? '') && (
         <PlanLabaAcceptDayDialog
           departmentId={departmentId}
           eventId={eventId}
@@ -301,7 +321,7 @@ export const EventDepartmentPlansTable = ({
           selectedPlan={selectedPlan}
           open={open}
           setOpen={setOpen}
-          setSelectedDate={setSelectedDate}
+          setSelectedDate={(date: string | null | undefined) => setSelectedDate(date ?? undefined)}
           lecturesLabaId={lecturesLabaId}
           practiceLabaId={practiceLabaId}
         />

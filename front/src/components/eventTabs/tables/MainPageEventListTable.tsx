@@ -1,9 +1,8 @@
-import React, { useContext, useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { useFetchMainPageEventList } from '../../../queries/event'
 import { Grid, IconButton, Tooltip, Typography } from '@mui/material'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
-
 import { format, parseISO } from 'date-fns'
 import { MobileTableItem } from '../../../components/MobileTableItem'
 import { useIsMobile } from '../../../hooks/useIsMobile'
@@ -13,30 +12,38 @@ import { EventBasePopover } from '../../../components/EventBasePopover'
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
 import { AuthContext } from '../../AuthContext'
 import { useNavigate } from 'react-router-dom'
+import { EventItem } from '../../../types/api'
 
-const dashedTextStyle = { textDecoration: 'underline dashed #1976d2', cursor: 'pointer' }
+interface PriceDescState {
+  [key: number]: boolean
+}
 
-export const MainPageEventListTable = () => {
-  const { isAuthenticated } = useContext(AuthContext)
+const dashedTextStyle = { textDecoration: 'underline dashed #1976d2', cursor: 'pointer' as const }
+
+export const MainPageEventListTable: React.FC = () => {
+  const authContext = useContext(AuthContext)
+  const isAuthenticated = authContext?.isAuthenticated ?? false
   const navigate = useNavigate()
   const { data } = useFetchMainPageEventList()
   const isMobile = useIsMobile()
 
-  const [memberData, setMemberData] = useState(null)
-  const [baseData, setBaseData] = useState(null)
-  const [anchorEl, setAnchorEl] = React.useState(null)
-  const [anchorElBase, setAnchorElBase] = React.useState(null)
+  const [memberData, setMemberData] = useState<number | null>(null)
+  const [baseData, setBaseData] = useState<number | null>(null)
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+  const [anchorElBase, setAnchorElBase] = useState<HTMLElement | null>(null)
   const open = Boolean(anchorEl)
   const openBase = Boolean(anchorElBase)
 
-  const [expandedItemId, setExpandedItemId] = useState('')
-  const [priceDescOpen, setPriceDescOpen] = useState({})
-  const [priceSportDescOpen, setPriceSportDescOpen] = useState({})
-  const [priceTouristDescOpen, setPriceTouristDescOpen] = useState({})
-  const handleItemClick = (id) => {
+  const [expandedItemId, setExpandedItemId] = useState<number | null>(null)
+  const [priceDescOpen, setPriceDescOpen] = useState<PriceDescState>({})
+  const [priceSportDescOpen, setPriceSportDescOpen] = useState<PriceDescState>({})
+  const [priceTouristDescOpen, setPriceTouristDescOpen] = useState<PriceDescState>({})
+
+  const handleItemClick = (id: number) => {
     navigate(`/crm/event/${id}`)
   }
-  const renderEventItem = (eventItem) => {
+
+  const renderEventItem = (eventItem: EventItem) => {
     const eventStart = eventItem.event_start
       ? format(parseISO(eventItem.event_start), 'dd.MM.yyyy')
       : ''
@@ -48,25 +55,20 @@ export const MainPageEventListTable = () => {
     const price_sport = getFormattedNumber(eventItem.price_sport)
     const price_tourist = getFormattedNumber(eventItem.price_tourist)
 
-    const togglePriceDesc = (field, setId) => {
+    const togglePriceDesc = (setId: React.Dispatch<React.SetStateAction<PriceDescState>>) => {
       setId((prev) => ({ ...prev, [eventItem.id]: !prev[eventItem.id] }))
     }
 
-    const handleClickMember = async (memberId, event) => {
+    const handleClickMember = (memberId: number, event: React.MouseEvent<HTMLElement>) => {
       event.stopPropagation()
-      try {
-        setAnchorEl(event.currentTarget)
-
-        setMemberData(memberId)
-      } catch (error) { }
+      setAnchorEl(event.currentTarget)
+      setMemberData(memberId)
     }
 
-    const handleClickBase = async (baseId, event) => {
+    const handleClickBase = (baseId: number, event: React.MouseEvent<HTMLElement>) => {
       event.stopPropagation()
-      try {
-        setAnchorElBase(event.currentTarget)
-        setBaseData(baseId)
-      } catch (error) { }
+      setAnchorElBase(event.currentTarget)
+      setBaseData(baseId)
     }
 
     const expandedData = (
@@ -90,7 +92,7 @@ export const MainPageEventListTable = () => {
         </Grid>
         <Grid size={isMobile ? 12 : 4}>
           <Typography sx={{ fontWeight: 'bold' }}>Район проведения</Typography>
-          {eventItem?.raion_name_list?.map((baseItem, index) => (
+          {(eventItem?.raion_name_list as string[])?.map((baseItem, index) => (
             <Typography key={index}>{baseItem}</Typography>
           ))}
         </Grid>
@@ -113,7 +115,7 @@ export const MainPageEventListTable = () => {
                 size='small'
                 onClick={(e) => {
                   e.stopPropagation()
-                  togglePriceDesc('price', setPriceDescOpen)
+                  togglePriceDesc(setPriceDescOpen)
                 }}
               >
                 {priceDescOpen[eventItem.id] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
@@ -144,7 +146,7 @@ export const MainPageEventListTable = () => {
                 size='small'
                 onClick={(e) => {
                   e.stopPropagation()
-                  togglePriceDesc('price_sport', setPriceSportDescOpen)
+                  togglePriceDesc(setPriceSportDescOpen)
                 }}
               >
                 {priceSportDescOpen[eventItem.id] ? (
@@ -179,7 +181,7 @@ export const MainPageEventListTable = () => {
                 size='small'
                 onClick={(e) => {
                   e.stopPropagation()
-                  togglePriceDesc('price_tourist', setPriceTouristDescOpen)
+                  togglePriceDesc(setPriceTouristDescOpen)
                 }}
               >
                 {priceTouristDescOpen[eventItem.id] ? (
@@ -200,14 +202,19 @@ export const MainPageEventListTable = () => {
         </Grid>
         <Grid size={isMobile ? 12 : 4}>
           <Typography sx={{ fontWeight: 'bold' }}>Отделения</Typography>
-          {eventItem.depart_types_list?.map((departItem, index) => {
-            const start = eventItem.depart_start_dates_list[index]
-              ? format(parseISO(eventItem.depart_start_dates_list[index]), 'dd.MM.yyyy')
+          {(eventItem.depart_types_list as string[])?.map((departItem, index) => {
+            const startDates = eventItem.depart_start_dates_list as string[] | undefined
+            const finishDates = eventItem.depart_finish_dates_list as string[] | undefined
+            const start = startDates?.[index]
+              ? format(parseISO(startDates[index]), 'dd.MM.yyyy')
               : ''
-            const finish = eventItem.depart_finish_dates_list[index]
-              ? format(parseISO(eventItem.depart_finish_dates_list[index]), 'dd.MM.yyyy')
+            const finish = finishDates?.[index]
+              ? format(parseISO(finishDates[index]), 'dd.MM.yyyy')
               : ''
             const instructorType = ['СО', 'НП', 'УТ'].includes(departItem) ? 'Инструктор' : 'Тренер'
+            const instructorsIdList = eventItem.depart_instructors_id_list as (number | null)[] | undefined
+            const instructorsFioList = eventItem.depart_instructors_fio_list as (string | null)[] | undefined
+            const instructorId = instructorsIdList?.[index] ?? 0
             return (
               <div key={index}>
                 <Typography component='span'>
@@ -215,10 +222,10 @@ export const MainPageEventListTable = () => {
                 </Typography>
                 <Typography
                   sx={dashedTextStyle}
-                  onClick={(e) => handleClickMember(eventItem.depart_instructors_id_list[index], e)}
+                  onClick={(e) => handleClickMember(instructorId, e)}
                   component='span'
                 >
-                  {eventItem.depart_instructors_fio_list[index]}
+                  {instructorsFioList?.[index]}
                 </Typography>
               </div>
             )
@@ -226,19 +233,23 @@ export const MainPageEventListTable = () => {
         </Grid>
         <Grid size={12}>
           <Typography sx={{ fontWeight: 'bold' }}>Проживание</Typography>
-          {eventItem?.base_names_list?.map((baseItem, index) => (
-            <Typography
-              key={index}
-              sx={dashedTextStyle}
-              onClick={(e) => handleClickBase(eventItem?.base_id_list[index], e)}
-            >
-              {baseItem}
-            </Typography>
-          ))}
+          {(eventItem?.base_names_list as string[])?.map((baseItem, index) => {
+            const baseIdList = eventItem.base_id_list as (number | null)[] | undefined
+            const baseId = baseIdList?.[index] ?? 0
+            return (
+              <Typography
+                key={index}
+                sx={dashedTextStyle}
+                onClick={(e) => handleClickBase(baseId, e)}
+              >
+                {baseItem}
+              </Typography>
+            )
+          })}
         </Grid>
         {open && (
           <EventMemberPopover
-            memberId={memberData}
+            memberId={memberData ?? 0}
             anchorEl={anchorEl}
             setAnchorEl={setAnchorEl}
             open={open}
@@ -246,7 +257,7 @@ export const MainPageEventListTable = () => {
         )}
         {openBase && (
           <EventBasePopover
-            baseId={baseData}
+            baseId={String(baseData ?? 0)}
             anchorEl={anchorElBase}
             setAnchorEl={setAnchorElBase}
             open={openBase}
@@ -263,8 +274,8 @@ export const MainPageEventListTable = () => {
         id={eventItem.id}
         expandedData={expandedData}
         expandedItemId={expandedItemId}
-        setExpandedItemId={isAuthenticated ? null : setExpandedItemId}
-        handleItemClick={isAuthenticated ? handleItemClick : null}
+        setExpandedItemId={isAuthenticated ? setExpandedItemId : undefined}
+        handleItemClick={isAuthenticated ? handleItemClick : undefined}
         sx={cardSx}
       >
         <Typography variant='h5'>{eventItem.event_name}</Typography>
@@ -275,6 +286,7 @@ export const MainPageEventListTable = () => {
       </MobileTableItem>
     )
   }
+
   if (!data) return null
   return (
     <Grid>

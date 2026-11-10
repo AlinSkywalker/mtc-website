@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-
 import {
   Card,
   CircularProgress,
@@ -26,16 +25,29 @@ import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
 import { EventDepartmentDialog } from '../dialogs/EventDepartmentDialog'
+import { DepartmentItem } from '../../../types/api'
 
-export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId }) => {
+interface MobileEventDepartmentTabProps {
+  isLoading: boolean
+  data?: DepartmentItem[]
+  readOnly?: boolean
+  eventId: number | undefined | null
+}
+
+export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> = ({
+  isLoading,
+  data,
+  readOnly = false,
+  eventId,
+}) => {
   const queryClient = useQueryClient()
   const { enqueueSnackbar } = useSnackbar()
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState(null)
-  const [menuAnchorEl, setMenuAnchorEl] = useState(null)
-  const [menuItem, setMenuItem] = useState(null)
+  const [editingItem, setEditingItem] = useState<DepartmentItem | null>(null)
+  const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null)
+  const [menuItem, setMenuItem] = useState<DepartmentItem | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const [deleteItemId, setDeleteItemId] = useState(null)
+  const [deleteItemId, setDeleteItemId] = useState<number | null>(null)
 
   if (isLoading)
     return (
@@ -47,7 +59,7 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
       </Container>
     )
 
-  const handleDeleteClick = (id) => () => {
+  const handleDeleteClick = (id: number) => () => {
     setMenuAnchorEl(null)
     setDeleteItemId(id)
     setDeleteConfirmOpen(true)
@@ -56,6 +68,7 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
   const handleDeleteConfirm = () => {
     setDeleteConfirmOpen(false)
     const id = deleteItemId
+    if (id === null || !eventId) return
     apiClient.delete(`/api/eventList/${eventId}/department/${id}`).then(() => {
       queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
       enqueueSnackbar('Подразделение удалено', { variant: 'success' })
@@ -67,14 +80,14 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
     setDeleteItemId(null)
   }
 
-  const handleEdit = (item) => (event) => {
+  const handleEdit = (item: DepartmentItem) => (event: React.MouseEvent) => {
     event.stopPropagation()
     setMenuAnchorEl(null)
     setEditingItem(item)
     setDialogOpen(true)
   }
 
-  const handleOpenMenu = (event, item) => {
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>, item: DepartmentItem) => {
     event.stopPropagation()
     setMenuItem(item)
     setMenuAnchorEl(event.currentTarget)
@@ -85,8 +98,9 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
     setMenuItem(null)
   }
 
-  const renderItem = (item) => {
-    const { depart_tip, depart_name, depart_dates, depart_datef, inst_fio } = item
+  const renderItem = (item: DepartmentItem) => {
+    const { depart_tip, depart_name, depart_dates, depart_datef, inst_fio, instructor_fio } = item
+    const fio = (inst_fio ?? instructor_fio) as string | undefined
 
     return (
       <Card sx={{ margin: '12px 0', padding: 1.5, position: 'relative' }} key={item.id}>
@@ -101,9 +115,9 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
             <Typography>
               <b>Финиш:</b> {depart_datef}
             </Typography>
-            {inst_fio && (
+            {fio && (
               <Typography>
-                <b>Инструктор:</b> {inst_fio}
+                <b>Инструктор:</b> {fio}
               </Typography>
             )}
           </Box>
@@ -138,13 +152,13 @@ export const MobileEventDepartmentTab = ({ isLoading, data, readOnly, eventId })
       </Grid>
 
       <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
-        <MenuItem onClick={handleEdit(menuItem)}>
+        <MenuItem onClick={handleEdit(menuItem!)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Редактировать</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleDeleteClick(menuItem?.id)}>
+        <MenuItem onClick={handleDeleteClick(menuItem!.id)}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
           </ListItemIcon>

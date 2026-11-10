@@ -74,7 +74,6 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
   const { enqueueSnackbar } = useSnackbar()
   const isEdit = !!plan
   const isMobile = useIsMobile()
-  console.log('plan', plan)
 
   const {
     handleSubmit,

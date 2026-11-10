@@ -14,29 +14,37 @@ import ScheduleIcon from '@mui/icons-material/Schedule'
 import Tooltip from '@mui/material/Tooltip'
 import './EventAllDepartmentPlansTableMobile.css'
 import { Typography } from '@mui/material'
+import { DepartPlanItem, DepartmentItem } from '../../../types/api'
 
-export const EventAllDepartmentPlansTableMobile = ({
+interface EventAllDepartmentPlansTableMobileProps {
+  eventId: number | undefined | null
+  eventStart: string
+  eventFinish: string
+  eventDistrict?: string
+}
+
+export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlansTableMobileProps> = ({
   eventId,
   eventStart,
   eventFinish,
   eventDistrict,
 }) => {
-  const { isLoading, data } = useFetchEventAllDepartmentPlanList(eventId)
-  const { data: departmentData } = useFetchEventDepartmentList(eventId)
+  const { data } = useFetchEventAllDepartmentPlanList(eventId)
+  const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
-  const [collapsedDates, setCollapsedDates] = useState(new Set())
+  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(new Set())
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState(null)
-  const [selectedDate, setSelectedDate] = useState(null)
-  const [selectedPlan, setSelectedPlan] = useState(null)
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<number | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem | null>(null)
   const isAdmin = useIsAdmin()
 
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
   }
 
-  const toggleDate = useCallback((dateStr) => {
+  const toggleDate = useCallback((dateStr: string) => {
     setCollapsedDates((prev) => {
       const next = new Set(prev)
       if (next.has(dateStr)) {
@@ -49,32 +57,33 @@ export const EventAllDepartmentPlansTableMobile = ({
   }, [])
 
   const handleOpenDialog =
-    (departmentId, date, plan = null) =>
-      () => {
-        setSelectedDepartmentId(departmentId)
-        setSelectedDate(date)
-        setSelectedPlan(plan)
-        setDialogOpen(true)
-      }
+    (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
+    () => {
+      setSelectedDepartmentId(departmentId)
+      setSelectedDate(date)
+      setSelectedPlan(plan)
+      setDialogOpen(true)
+    }
 
   // Build a map: "YYYY-MM-DD" -> { departmentId -> [plans] }
-  const plansByDateAndDept = useMemo(() => {
-    const map = {}
+  const plansByDateAndDept = useMemo<Record<string, Record<number, DepartPlanItem[]>>>(() => {
+    const map: Record<string, Record<number, DepartPlanItem[]>> = {}
     if (!data) return map
     for (const plan of data) {
-      const dateKey = plan.start
+      const dateKey = plan.start ?? ''
       if (!map[dateKey]) map[dateKey] = {}
-      if (!map[dateKey][plan.department]) map[dateKey][plan.department] = []
-      map[dateKey][plan.department].push(plan)
+      const deptId = plan.department ?? 0
+      if (!map[dateKey][deptId]) map[dateKey][deptId] = []
+      map[dateKey][deptId].push(plan)
     }
     return map
   }, [data])
 
   // Generate array of dates in range
-  const datesInRange = useMemo(() => {
+  const datesInRange = useMemo<Date[]>(() => {
     const start = new Date(eventStart)
     const end = new Date(eventFinish)
-    const result = []
+    const result: Date[] = []
     const current = new Date(start)
     while (current <= end) {
       result.push(new Date(current))
@@ -83,7 +92,7 @@ export const EventAllDepartmentPlansTableMobile = ({
     return result
   }, [eventStart, eventFinish])
 
-  const renderPlanText = (plan) => {
+  const renderPlanText = (plan: DepartPlanItem) => {
     const typeBold = <strong>{plan.type}</strong>
 
     if (plan?.type === 'Занятие' || plan?.type === 'Отдых' || plan?.type === 'Подход/отход') {
@@ -153,7 +162,7 @@ export const EventAllDepartmentPlansTableMobile = ({
               </div>
               {!collapsedDates.has(dateStr) && (
                 <>
-                  {departmentData.map((department) => {
+                  {departmentData.map((department: DepartmentItem) => {
                     const plans = plansForDate[department.id] || []
 
                     return (
@@ -201,9 +210,9 @@ export const EventAllDepartmentPlansTableMobile = ({
       <EventDepartmentPlanDialog
         eventId={eventId}
         departmentId={selectedDepartmentId}
-        date={selectedDate}
+        date={selectedDate ?? ''}
         plan={selectedPlan}
-        fixedDistrict={eventDistrict}
+        fixedDistrict={eventDistrict ? [eventDistrict] : undefined}
         open={dialogOpen}
         setOpen={setDialogOpen}
       />

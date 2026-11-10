@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useState, useMemo } from 'react'
 import {
   useFetchEventAllDepartmentMembersList,
   useFetchEventDepartmentList,
@@ -11,18 +11,47 @@ import ScheduleIcon from '@mui/icons-material/Schedule'
 import Tooltip from '@mui/material/Tooltip'
 import { formatISO } from 'date-fns'
 import { Typography } from '@mui/material'
+import { DepartmentItem } from '../../../types/api'
 
-export const EventAllDepartmentMembersTable = ({ eventId, eventStart, eventFinish }) => {
-  const { isLoading, data } = useFetchEventAllDepartmentMembersList(eventId)
-  const { data: departmentData } = useFetchEventDepartmentList(eventId)
+interface EventAllDepartmentMembersTableProps {
+  eventId: number | undefined | null
+  eventStart: string
+  eventFinish: string
+}
+
+export const EventAllDepartmentMembersTable: React.FC<EventAllDepartmentMembersTableProps> = ({
+  eventId,
+  eventStart,
+  eventFinish,
+}) => {
+  const { data } = useFetchEventAllDepartmentMembersList(eventId)
+  const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const dates = getDatesInRange(new Date(eventStart), new Date(eventFinish))
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
+
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
   }
-  const renderCell = (department, date) => {
-    const depMembers = data[date]?.[department.id] || []
+
+  // Transform DepartmentMemberItem[] into Record<string, Record<number, string[]>>
+  const membersByDateAndDept = useMemo<Record<string, Record<number, string[]>>>(() => {
+    const map: Record<string, Record<number, string[]>> = {}
+    if (!data || !Array.isArray(data)) return map
+
+    for (const item of data) {
+      const date = item.membd_date ?? ''
+      const deptId = item.membd_dep ?? 0
+      const fio = item.fio ?? ''
+      if (!map[date]) map[date] = {}
+      if (!map[date][deptId]) map[date][deptId] = []
+      map[date][deptId].push(fio)
+    }
+    return map
+  }, [data])
+
+  const renderCell = (department: DepartmentItem, date: string) => {
+    const depMembers = membersByDateAndDept[date]?.[department.id] || []
 
     return (
       <Grid key={department.id} className={'depPlanCell depPlanCell-inner depMembersCell'}>
@@ -36,7 +65,9 @@ export const EventAllDepartmentMembersTable = ({ eventId, eventStart, eventFinis
       </Grid>
     )
   }
-  if (!data || !departmentData) return
+
+  if (!data || !departmentData) return <Typography>Загрузка...</Typography>
+
   return (
     <Grid container sx={{ width: '100%', overflow: 'scroll', height: 'calc(100vh - 150px)' }}>
       <Grid>
@@ -54,7 +85,7 @@ export const EventAllDepartmentMembersTable = ({ eventId, eventStart, eventFinis
               </IconButton>
             </Tooltip>
           </Grid>
-          {departmentData.map((department) => {
+          {departmentData.map((department: DepartmentItem) => {
             return (
               <Grid
                 key={department.id}
@@ -65,12 +96,15 @@ export const EventAllDepartmentMembersTable = ({ eventId, eventStart, eventFinis
         </Grid>
         {dates.map((item) => {
           const parts = item.date.match(/(\d+)/g)
-          const itemDate = new Date(parts[2], parts[1] - 1, parts[0])
+          const day = parseInt(parts?.[0] ?? '0', 10)
+          const month = parseInt(parts?.[1] ?? '0', 10) - 1
+          const year = parseInt(parts?.[2] ?? '0', 10)
+          const itemDate = new Date(year, month, day)
           const currentDate = new Date()
           currentDate.setHours(0, 0, 0, 0)
           const isPastDate = currentDate > itemDate
           let rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
-          if (!isShowPast && isPastDate) return
+          if (!isShowPast && isPastDate) return null
           return (
             <Grid
               key={item.id}
@@ -83,7 +117,7 @@ export const EventAllDepartmentMembersTable = ({ eventId, eventStart, eventFinis
               <Grid className={'depPlanCell depPlanDateCell depMembersCell'}>
                 {item.date.substring(0, 5)}
               </Grid>
-              {departmentData.map((department) =>
+              {departmentData.map((department: DepartmentItem) =>
                 renderCell(department, formatISO(itemDate, { representation: 'date' })),
               )}
             </Grid>

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useCallback } from 'react'
 import {
   useFetchEventBaseHouseRoomList,
   useFetchBaseHouseRoomForEvent,
@@ -10,12 +10,20 @@ import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
-import { GridEditInputCell } from '@mui/x-data-grid'
+import { EventBaseHouseRoomItem } from '../../../types/api'
+import { GridRowModesModel, GridRowId, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid'
 
-const defaultItem = {
-  basenom_name: '',
-  date_st: '',
-  date_f: '',
+interface EventBaseHouseRoomTableProps {
+  eventId: number | undefined | null
+  onRowSelectionModelChange?: (selectionModel: GridRowSelectionModel) => void
+}
+
+interface ExtendedBaseHouseRoomItem extends Omit<EventBaseHouseRoomItem, 'id'> {
+  id: GridRowId
+  basehouse_id?: number
+  base_name?: string
+  isNew?: boolean
+  [key: string]: unknown
 }
 
 const validationSchema = Yup.object({
@@ -24,34 +32,41 @@ const validationSchema = Yup.object({
   date_f: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventBaseHouseRoomTable = ({ eventId, onRowSelectionModelChange }) => {
+export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = ({
+  eventId,
+  onRowSelectionModelChange,
+}) => {
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventBaseHouseRoomList(eventId)
+  const { data } = useFetchEventBaseHouseRoomList(eventId)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ExtendedBaseHouseRoomItem[]>((data ?? []) as unknown as ExtendedBaseHouseRoomItem[])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data)
+    setRows((data ?? []) as unknown as ExtendedBaseHouseRoomItem[])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveNewItem = (item: ExtendedBaseHouseRoomItem) => {
+    const { id, isNew, ...postedData } = item
     return apiClient.put(`/api/eventList/${eventId}/baseHouseRoom`, postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/baseHouseRoom/${id}`).then((res) => {
+  const handleDeleteItem = (id: GridRowId) => () => {
+    apiClient.delete(`/api/eventList/${eventId}/baseHouseRoom/${id}`).then(() => {
       queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/baseHouseRoom/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (item: ExtendedBaseHouseRoomItem) => {
+      const { id, isNew, ...postedData } = item
+      return apiClient.post(`/api/eventList/${eventId}/baseHouseRoom/${id}`, postedData)
+    },
+    [],
+  )
 
-  const renderSelectHouseEditCell = (params) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderSelectHouseEditCell = (params: any) => {
     const hookParams = {
       eventId,
     }
@@ -60,29 +75,28 @@ export const EventBaseHouseRoomTable = ({ eventId, onRowSelectionModelChange }) 
         {...params}
         dictionaryName='baseHouseDictionary'
         nameField='basehouse_id'
-        hook={useFetchBaseHouseForEvent}
+        hook={useFetchBaseHouseForEvent as any}
         hookParams={hookParams}
         secondarySource='base_name'
-      // secondarySourceArray={['base_name', 'basefd_name']}
-      // pickMap={pickMap}
       />
     )
   }
-  const renderSelectEditCell = (params) => {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderSelectEditCell = (params: any) => {
     const hookParams = {
       eventId,
-      houseId: params.row.basehouse_id,
+      houseId: (params.row as ExtendedBaseHouseRoomItem).basehouse_id,
     }
     const pickMap = {
       basenom_mest: 'basenom_mest',
-      // basefd_name: 'basefd_name',
     }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='baseHouseRoomDictionary'
         nameField='basefd'
-        hook={useFetchBaseHouseRoomForEvent}
+        hook={useFetchBaseHouseRoomForEvent as any}
         hookParams={hookParams}
         secondarySource='basefd_name'
         secondarySourceArray={['base_name', 'basefd_name']}
@@ -98,9 +112,9 @@ export const EventBaseHouseRoomTable = ({ eventId, onRowSelectionModelChange }) 
       width: 250,
       editable: true,
       renderEditCell: renderSelectHouseEditCell,
-      valueGetter: (value, row) => {
-        return value ? `${value}, ${row.base_name}` : ''
-      }
+      valueGetter: (value: unknown, row: ExtendedBaseHouseRoomItem) => {
+        return value ? `${value}, ${(row as ExtendedBaseHouseRoomItem).base_name}` : ''
+      },
     },
     {
       field: 'basenom_name',
@@ -110,56 +124,50 @@ export const EventBaseHouseRoomTable = ({ eventId, onRowSelectionModelChange }) 
       editable: true,
     },
     {
+      ...dateColumnType,
       field: 'basenom_mest',
       headerName: 'Мест',
       width: 80,
       editable: true,
-      renderEditCell: (props) => (
-        <GridEditInputCell {...props} disabled className={'roTableInput'} />
-      ),
     },
-    { field: 'date_st', ...dateColumnType, headerName: 'Начало', width: 120, editable: true },
+    { ...dateColumnType, field: 'date_st', headerName: 'Начало', width: 120, editable: true },
     {
-      field: 'date_f',
       ...dateColumnType,
+      field: 'date_f',
       headerName: 'Конец',
       width: 120,
       editable: true,
       minDate: 'date_st',
     },
-
     { field: 'basefd', headerName: 'basefd', width: 0, editable: true },
     { field: 'basehouse_id', headerName: 'basehouse_id', width: 0, editable: true },
   ]
 
-  const fieldToFocus = 'basefd_name'
   const columnVisibilityModel = {
     basefd: false,
     basehouse_id: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: ExtendedBaseHouseRoomItem, oldRow: ExtendedBaseHouseRoomItem) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
     queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] })
   }
+
   if (!eventId) return null
   return (
-    <EditableTable
+    <EditableTable<ExtendedBaseHouseRoomItem>
       rows={rows}
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns}
+      columns={columns as GridColDef[]}
       processRowUpdate={processRowUpdate}
-      fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
-      defaultItem={defaultItem}
-      isLoading={isLoading}
+      defaultItem={{ basenom_name: '', date_st: '', date_f: '' }}
       handleDeleteItem={handleDeleteItem}
       onRowSelectionModelChange={onRowSelectionModelChange}
-    // isCellEditable={(params) => params.field !== 'basenom_mest'}
     />
   )
 }

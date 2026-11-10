@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useCallback } from 'react'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -10,6 +10,21 @@ import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
 import { useIsMobile } from '../../../hooks/useIsMobile'
 import { MobileEventDepartmentTab } from '../mobileTables/MobileEventDepartmentTab'
+import { DepartmentItem } from '../../../types/api'
+import { GridRowModesModel, GridRowId, GridColDef } from '@mui/x-data-grid'
+
+interface EventDepartmentTableProps {
+  eventId: number | undefined | null
+  eventStart?: string
+  eventFinish?: string
+  readOnly?: boolean
+}
+
+interface ExtendedDepartmentItem extends Omit<DepartmentItem, 'id'> {
+  id: GridRowId
+  isNew?: boolean
+  [key: string]: unknown
+}
 
 const validationSchema = Yup.object({
   depart_tip: Yup.string().required('Поле обязательно для заполнения'),
@@ -34,49 +49,48 @@ const validationSchema = Yup.object({
     }),
 })
 
-export const EventDepartmentTable = ({ eventId, eventStart, eventFinish, readOnly }) => {
+export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
+  eventId,
+  eventStart,
+  eventFinish,
+  readOnly = false,
+}) => {
   const isMobile = useIsMobile()
-  const defaultItem = {
-    depart_tip: '',
-    depart_name: '',
-    depart_dates: '',
-    depart_datef: '',
-    depart_inst: '',
-    inst_fio: '',
-    event_start: eventStart,
-    event_finish: eventFinish,
-  }
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventDepartmentList(eventId)
+  const { isLoading, data } = useFetchEventDepartmentList(eventId ?? 0)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ExtendedDepartmentItem[]>((data ?? []) as unknown as ExtendedDepartmentItem[])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data)
+    setRows((data ?? []) as unknown as ExtendedDepartmentItem[])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveNewItem = (item: ExtendedDepartmentItem) => {
+    const { id, isNew, ...postedData } = item
     return apiClient.put(`/api/eventList/${eventId}/department`, postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/department/${id}`).then((res) => {
+  const handleDeleteItem = (id: GridRowId) => () => {
+    apiClient.delete(`/api/eventList/${eventId}/department/${id}`).then(() => {
       queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/department/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (item: ExtendedDepartmentItem) => {
+      const { id, isNew, ...postedData } = item
+      return apiClient.post(`/api/eventList/${eventId}/department/${id}`, postedData)
+    },
+    [],
+  )
 
-  const renderInstructorSelectEditCell = (params) => {
-    const hookParams = ['НП', 'УТ'].includes(params.row.depart_tip)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const renderInstructorSelectEditCell = (params: any) => {
+    const hookParams = ['НП', 'УТ'].includes(params.row.depart_tip ?? '')
       ? {
-        possibleRole: 'instructor',
-      }
+          possibleRole: 'instructor',
+        }
       : {}
 
     return (
@@ -84,7 +98,7 @@ export const EventDepartmentTable = ({ eventId, eventStart, eventFinish, readOnl
         {...params}
         dictionaryName='members'
         nameField='depart_inst'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         hookParams={hookParams}
         secondarySource='alpinstr'
       />
@@ -101,22 +115,8 @@ export const EventDepartmentTable = ({ eventId, eventStart, eventFinish, readOnl
       valueOptions: [...DEPARTMENT_TYPE_ARRAY, 'ХЗ'],
     },
     { field: 'depart_name', headerName: 'Позывной', width: 150, editable: true },
-    {
-      field: 'depart_dates',
-      ...dateColumnType,
-      headerName: 'Старт',
-      width: 120,
-      editable: true,
-      minDate: 'event_start',
-    },
-    {
-      field: 'depart_datef',
-      ...dateColumnType,
-      headerName: 'Финиш',
-      width: 120,
-      editable: true,
-      minDate: 'depart_dates',
-    },
+    { ...dateColumnType, field: 'depart_dates', headerName: 'Старт', width: 120, editable: true, minDate: 'event_start' },
+    { ...dateColumnType, field: 'depart_datef', headerName: 'Финиш', width: 120, editable: true, minDate: 'depart_dates' },
     {
       field: 'inst_fio',
       headerName: 'Инструктор/Тренер',
@@ -127,28 +127,31 @@ export const EventDepartmentTable = ({ eventId, eventStart, eventFinish, readOnl
     { field: 'depart_inst', headerName: 'depart_inst', width: 0, editable: true },
   ]
 
-  const fieldToFocus = 'depart_tip'
   const columnVisibilityModel = {
     depart_inst: false,
   }
 
-  const processRowUpdate = async (newRow, oldRow) => {
+  const processRowUpdate = async (newRow: ExtendedDepartmentItem, oldRow: ExtendedDepartmentItem) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     if (
       oldRow?.depart_dates !== newRow.depart_dates ||
       oldRow?.depart_datef !== newRow.depart_datef
     ) {
-      newRow = {
+      const updatedRow = {
         ...newRow,
         isDatesChanged: true,
         depart_dates_old: oldRow?.depart_dates,
         depart_datef_old: oldRow?.depart_datef,
       }
+      await handleSave(updatedRow)
+      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
+      return
     }
     await handleSave(newRow)
     queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
   }
+
   if (!eventId) return null
   if (isMobile)
     return (
@@ -161,16 +164,24 @@ export const EventDepartmentTable = ({ eventId, eventStart, eventFinish, readOnl
     )
 
   return (
-    <EditableTable
+    <EditableTable<ExtendedDepartmentItem>
       rows={rows}
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns}
+      columns={columns as GridColDef[]}
       processRowUpdate={processRowUpdate}
-      fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
-      defaultItem={defaultItem}
+      defaultItem={{
+        depart_tip: '',
+        depart_name: '',
+        depart_dates: '',
+        depart_datef: '',
+        depart_inst: '',
+        inst_fio: '',
+        event_start: eventStart ?? '',
+        event_finish: eventFinish ?? '',
+      }}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
       height='calc(100vh - 150px)'
