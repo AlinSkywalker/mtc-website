@@ -1,9 +1,5 @@
-import React, { useContext } from 'react'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Grid from '@mui/material/Grid'
+import React from 'react'
 import Container from '@mui/material/Container'
-import { AuthContext } from '../components/AuthContext'
 import apiClient from '../api/api'
 import { useFetchProfile } from '../queries/profile'
 import { SERVER_REQUEST_ERROR } from '../constants'
@@ -18,10 +14,11 @@ import { useSnackbar } from 'notistack'
 import { useQueryClient } from '@tanstack/react-query'
 import { useGetProfileTabs } from '../hooks/useGetProfileTabs'
 import { ProfileForm } from '../components/forms/ProfileForm'
+import { useAuth } from '../hooks/useAuth'
 
 export const ProfilePage = () => {
   const queryClient = useQueryClient()
-  const { userInfo } = useContext(AuthContext)
+  const { userInfo } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
   const { data } = useFetchProfile(userInfo.id)
   const fetchAllCities = () => apiClient.get(`/api/cityDictionary`)

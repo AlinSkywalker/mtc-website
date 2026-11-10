@@ -1,5 +1,5 @@
 import React from 'react'
-import { useFetchEventEqipmentList } from '../../queries/event'
+import { useFetchEventEquipmentList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../EditableTable'
@@ -32,7 +32,7 @@ export const EventEquipmentTab = ({ eventId }) => {
   const readOnly = !useIsAdmin()
   const isMobile = useIsMobile()
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventEqipmentList(eventId)
+  const { isLoading, data } = useFetchEventEquipmentList(eventId)
 
   const [rows, setRows] = React.useState(data)
   const [rowModesModel, setRowModesModel] = React.useState({})

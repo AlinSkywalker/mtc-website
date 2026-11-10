@@ -1,0 +1,112 @@
+import { useCallback, useEffect, useState } from 'react'
+import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
+import { useFetchCityDictionaryList } from '../../queries/dictionary'
+import apiClient from '../../api/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { EditableTable } from '../EditableTable'
+import * as Yup from 'yup'
+import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
+import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
+
+interface CityDictionaryRow {
+  name_city: string
+  desc_city: string
+  pred_city: string
+  tel_city: string
+  email: string
+  id?: GridRowId
+  isNew?: boolean
+}
+
+const defaultItem: Omit<CityDictionaryRow, 'id' | 'isNew'> = {
+  name_city: '',
+  desc_city: '',
+  pred_city: '',
+  tel_city: '',
+  email: '',
+}
+
+const validationSchema = Yup.object({
+  name_city: Yup.string().required('Поле обязательно для заполнения'),
+})
+
+export const CityDictionaryTab = () => {
+  const queryClient = useQueryClient()
+  const { isLoading, data } = useFetchCityDictionaryList()
+
+  const [rows, setRows] = useState<CityDictionaryRow[]>([] as any)
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
+
+  useEffect(() => {
+    setRows(data ?? ([] as any))
+  }, [data])
+
+  const handleSaveNewItem = (data: CityDictionaryRow) => {
+    const { id, isNew, ...postedData } = data
+    return apiClient.put('/api/cityDictionary', postedData)
+  }
+
+  const handleDeleteItem = (id: GridRowId) => () => {
+    apiClient.delete(`/api/cityDictionary/${id}`).then((res) => {
+      queryClient.invalidateQueries({ queryKey: ['cityDictionary'] })
+    })
+  }
+
+  const handleSaveEditedItem = useCallback((data: CityDictionaryRow) => {
+    const { id, isNew, ...postedData } = data
+    return apiClient.post(`/api/cityDictionary/${id}`, postedData)
+  }, [])
+
+  const renderSelectEditCell = (params: any) => {
+    return (
+      <SelectEditInputCell {...params} dictionaryName='subektDictionary' nameField='city_sub' />
+    )
+  }
+  const columns = [
+    { field: 'name_city', headerName: 'Название', width: 250, editable: true },
+    {
+      field: 'desc_city',
+      headerName: 'Описание',
+      width: 350,
+      editable: true,
+      ...multilineColumnType,
+    },
+    {
+      field: 'sub_name',
+      headerName: 'Регион',
+      width: 350,
+      editable: true,
+      renderEditCell: renderSelectEditCell,
+    },
+    { field: 'pred_city', headerName: 'Представитель', width: 350, editable: true },
+    { field: 'tel_city', headerName: 'Телефон', width: 150, editable: true },
+    { field: 'email', headerName: 'Email', width: 150, editable: true },
+    { field: 'city_sub', headerName: 'city_sub', width: 0, editable: true },
+  ]
+
+  const fieldToFocus = 'name_city'
+  const columnVisibilityModel = { city_sub: false }
+
+  const processRowUpdate = async (newRow: CityDictionaryRow) => {
+    validationSchema.validateSync(newRow, { abortEarly: false })
+    const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
+    await handleSave(newRow)
+    queryClient.invalidateQueries({ queryKey: ['cityDictionary'] })
+  }
+
+  return (
+    <EditableTable
+      rows={rows as any}
+      setRows={setRows as any}
+      rowModesModel={rowModesModel}
+      setRowModesModel={setRowModesModel}
+      columns={columns as any}
+      processRowUpdate={processRowUpdate as any}
+      fieldToFocus={fieldToFocus}
+      columnVisibilityModel={columnVisibilityModel}
+      defaultItem={defaultItem}
+      isLoading={isLoading}
+      handleDeleteItem={handleDeleteItem}
+    />
+  )
+}

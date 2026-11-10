@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useState } from 'react'
+import { GridRowId, GridRowModesModel, GridRowSelectionModel } from '@mui/x-data-grid'
+import apiClient from '../../../api/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { EditableTable } from '../../EditableTable'
+import * as Yup from 'yup'
+import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
+import { useFetchEquipmentTemplate } from '../../../queries/equipment'
+
+interface TemplateDictionaryRow {
+  template_name: string
+  template_desc: string
+  id?: GridRowId
+  isNew?: boolean
+}
+
+const defaultItem: Omit<TemplateDictionaryRow, 'id' | 'isNew'> = {
+  template_name: '',
+  template_desc: '',
+}
+
+const validationSchema = Yup.object({
+  template_name: Yup.string().required('Поле обязательно для заполнения'),
+})
+
+interface TemplateDictionaryTableProps {
+  onRowSelectionModelChange: (selectionModel: GridRowSelectionModel) => void
+}
+
+export const TemplateDictionaryTable = ({ onRowSelectionModelChange }: TemplateDictionaryTableProps) => {
+  const queryClient = useQueryClient()
+  const { isLoading, data } = useFetchEquipmentTemplate()
+
+  const [rows, setRows] = useState<TemplateDictionaryRow[]>([] as any)
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
+
+  useEffect(() => {
+    setRows(data as any)
+  }, [data])
+
+  const handleSaveNewItem = (data: TemplateDictionaryRow) => {
+    const { id, isNew, ...postedData } = data
+    return apiClient.put('/api/dictionary/equipmentTemplate', postedData)
+  }
+
+  const handleDeleteItem = (id: GridRowId) => () => {
+    apiClient.delete(`/api/dictionary/equipmentTemplate/${id}`).then(() => {
+      queryClient.invalidateQueries({ queryKey: ['equipmentTemplateDictionary'] })
+    })
+  }
+
+  const handleSaveEditedItem = useCallback((data: TemplateDictionaryRow) => {
+    const { id, isNew, ...postedData } = data
+    return apiClient.post(`/api/dictionary/equipmentTemplate/${id}`, postedData)
+  }, [])
+
+  const columns = [
+    { field: 'template_name', headerName: 'Название', width: 250, editable: true },
+    {
+      field: 'template_desc',
+      headerName: 'Описание',
+      width: 350,
+      editable: true,
+      ...multilineColumnType,
+    },
+  ]
+
+  const fieldToFocus = 'template_name'
+  const columnVisibilityModel = {}
+
+  const processRowUpdate = async (newRow: TemplateDictionaryRow) => {
+    validationSchema.validateSync(newRow, { abortEarly: false })
+    const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
+    await handleSave(newRow)
+    queryClient.invalidateQueries({ queryKey: ['equipmentTemplateDictionary'] })
+  }
+
+  return (
+    <EditableTable
+      rows={rows as any}
+      setRows={setRows as any}
+      rowModesModel={rowModesModel}
+      setRowModesModel={setRowModesModel}
+      columns={columns as any}
+      processRowUpdate={processRowUpdate as any}
+      fieldToFocus={fieldToFocus}
+      columnVisibilityModel={columnVisibilityModel}
+      defaultItem={defaultItem}
+      isLoading={isLoading}
+      handleDeleteItem={handleDeleteItem}
+      height="600"
+      onRowSelectionModelChange={onRowSelectionModelChange}
+    />
+  )
+}
