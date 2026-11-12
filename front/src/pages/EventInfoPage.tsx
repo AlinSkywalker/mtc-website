@@ -7,7 +7,7 @@ import { CircularProgress, Typography } from '@mui/material'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
 import { useGetUserEventPermisson } from '../hooks/useGetUserPermisson'
 import { useIsAdmin } from '../hooks/useIsAdmin'
 import { useGetEventTabs } from '../hooks/useGetEventTabs'
@@ -52,15 +52,16 @@ export const EventInfoPage = () => {
       </Container>
     )
   }
+  if (!data) return null
 
-  const eventData = data as EventItem | undefined
+  const eventData = data as EventItem
 
   return (
     <Container
       maxWidth={false}
       sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
     >
-      <Card sx={{}}>
+      <Card>
         <Grid
           container
           flexDirection='row'
@@ -69,14 +70,18 @@ export const EventInfoPage = () => {
         >
           <Grid size={12}>
             <Typography variant='h5' sx={{ paddingLeft: 2 }}>
-              {eventData?.event_name}
+              {eventData.event_name}
             </Typography>
           </Grid>
           <Grid size={12}>
             <Typography
               variant='h6'
               sx={{ paddingLeft: 2 }}
-            >{`${format(eventData?.event_start ? parseISO(String(eventData.event_start)) : new Date(), 'dd.MM.yyyy')} - ${format(eventData?.event_finish ? parseISO(String(eventData.event_finish)) : new Date(), 'dd.MM.yyyy')}`}</Typography>
+            >
+              {eventData.event_start && eventData.event_finish
+                ? `${format(eventData.event_start, 'dd.MM.yyyy')} - ${format(eventData.event_finish, 'dd.MM.yyyy')}`
+                : ''}
+            </Typography>
           </Grid>
         </Grid>
       </Card>

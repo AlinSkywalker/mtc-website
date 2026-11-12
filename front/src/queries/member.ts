@@ -76,11 +76,11 @@ export function useFetchMemberEvent(id: number | undefined | null) {
     queryFn: async (): Promise<EventItem[]> => {
       if (!id) return []
       const { data } = await apiClient.get(`/api/memberList/${id}/events`)
-      return {
-        ...data,
-        event_start: parseISO(data.event_start),
-        event_finish: parseISO(data.event_finish),
-      }
+      return data.map((item: EventItem) => ({
+        ...item,
+        event_start: parseISO(item.event_start),
+        event_finish: parseISO(item.event_finish),
+      }))
     },
   })
 }
