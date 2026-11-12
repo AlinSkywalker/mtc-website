@@ -78,15 +78,15 @@ export const MemberSportCategoryTab: React.FC<MemberSportCategoryTabProps> = ({ 
       editable: !readOnly,
     },
     {
-      field: 'date_completion',
       ...dateColumnType,
+      field: 'date_completion',
       headerName: 'Выполнен',
       width: 120,
       editable: !readOnly,
     },
     {
-      field: 'date_pr',
       ...dateColumnType,
+      field: 'date_pr',
       headerName: 'Присвоен',
       width: 120,
       editable: !readOnly,

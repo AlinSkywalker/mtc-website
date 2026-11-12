@@ -6,18 +6,31 @@ import { Grid } from '@mui/material'
 import { ROUTE_COMP_ARRAY, ROUTE_COMP_ARRAY_COLORS } from '../../constants'
 import { pluralizeWord } from '../../utils/pluralizeWord'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { wrap } from 'lodash-es'
+import type { ChartDataPoint } from '../../types/api'
 
-export const EventChartsTab = ({ eventId }) => {
+interface AscentChartSeriesItem {
+  value: number
+  itemStyle: {
+    color: string
+  }
+}
+
+interface TooltipParams {
+  value: number
+  name: string
+}
+
+export const EventChartsTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+  const numericEventId = eventId ? Number(eventId) : undefined
   const isMobile = useIsMobile()
-  const { isLoading, data: ascentChartData } = useFetchEventAscentChartData(eventId)
-  const { data: memberChartData } = useFetchEventMemberChartData(eventId)
+  const { data: ascentChartData } = useFetchEventAscentChartData(numericEventId)
+  const { data: memberChartData } = useFetchEventMemberChartData(numericEventId)
 
-  const ascentChartSeriesData = ROUTE_COMP_ARRAY.map((rout_comp, index) => {
+  const ascentChartSeriesData: AscentChartSeriesItem[] = ROUTE_COMP_ARRAY.map((rout_comp, index) => {
     return {
-      value: ascentChartData?.find((item) => item.rout_comp === rout_comp)?.count || 0,
+      value: (ascentChartData?.find((item) => item.rout_comp === rout_comp)?.count as number | undefined) ?? 0,
       itemStyle: {
-        color: ROUTE_COMP_ARRAY_COLORS[index], // Цвет для этой категории
+        color: ROUTE_COMP_ARRAY_COLORS[index],
       },
     }
   })
@@ -32,11 +45,9 @@ export const EventChartsTab = ({ eventId }) => {
     yAxis: {
       type: 'value',
     },
-
     tooltip: {
       trigger: 'item',
-      formatter: (params) => {
-        // Красивый вывод при наведении
+      formatter: (params: TooltipParams) => {
         return `${params.value} ${pluralizeWord(params.value, ['восхождение', 'восхождения', 'восхождений'])}`
       },
     },
@@ -51,20 +62,19 @@ export const EventChartsTab = ({ eventId }) => {
   const memberChartOption = {
     tooltip: {
       trigger: 'item',
-      formatter: (params) => {
-        // Красивый вывод при наведении
+      formatter: (params: TooltipParams) => {
         return `${params.value} ${pluralizeWord(params.value, ['участник', 'участника', 'участников'])}`
       },
     },
     series: [
       {
-        data: memberChartData,
+        data: memberChartData as ChartDataPoint[],
         type: 'pie',
       },
     ],
   }
 
-  if (!eventId) return null
+  if (!numericEventId) return null
 
   return (
     <Grid sx={{ backgroundColor: '#fff', height: 400 }} container flexWrap={'wrap'}>

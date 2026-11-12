@@ -6,36 +6,40 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { EventInfoRO } from '../EventInfoRO'
 import { EventInfoForm } from '../forms/EventInfoForm'
 import { EventApplicationDialog } from './dialogs/EventApplicationDialog'
+import type { EventItem } from '../../types/api'
 
-export const EventDescriptionTab = ({ eventId }) => {
+export const EventDescriptionTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
   const readOnly = !useIsAdmin()
   const params = useParams()
   const { id: currentId } = params
-  const { isLoading, data } = useFetchEvent(currentId)
+  const numericCurrentId = currentId ? Number(currentId) : undefined
+  const { isLoading, data } = useFetchEvent(numericCurrentId ?? 0)
   const [isApplicationDialogOpen, setIsApplicationDialogOpen] = useState(false)
 
   if (!eventId) return null
 
+  const eventData = data as EventItem | undefined
+
   return (
     <Card sx={{ minWidth: 275 }}>
       <Grid sx={{ padding: 2 }}>
-        {data.event_finish > new Date() && (
+        {eventData?.event_finish && new Date(eventData.event_finish) > new Date() && (
           <Button variant='contained' onClick={() => setIsApplicationDialogOpen(true)}>
             Подать заявку
           </Button>
         )}
       </Grid>
       {readOnly ? (
-        <EventInfoRO eventData={data} isLoading={isLoading} />
+        <EventInfoRO eventData={eventData as any} isLoading={isLoading} />
       ) : (
         <Grid container spacing={2}>
           <Card sx={{ minWidth: 275 }}>
-            <EventInfoForm eventData={data} isLoading={isLoading} readOnly={readOnly} />
+            <EventInfoForm eventData={eventData as any} isLoading={isLoading} readOnly={readOnly} />
           </Card>
         </Grid>
       )}
       <EventApplicationDialog
-        eventId={currentId}
+        eventId={numericCurrentId ?? 0}
         open={isApplicationDialogOpen}
         setOpen={setIsApplicationDialogOpen}
       />

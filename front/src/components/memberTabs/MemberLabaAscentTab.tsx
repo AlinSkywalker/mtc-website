@@ -101,8 +101,8 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
 
   const columns: GridColDef<LabaAscentRow>[] = [
     {
-      field: 'ascent_date',
       ...dateColumnType,
+      field: 'ascent_date',
       headerName: 'дата',
       width: 120,
       editable: !readOnly,

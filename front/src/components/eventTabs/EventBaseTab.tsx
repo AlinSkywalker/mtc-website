@@ -1,27 +1,35 @@
 import React from 'react'
-
+import { useParams, useLocation, Routes, Route, Link } from 'react-router-dom'
+import { Box, Tab, Tabs } from '@mui/material'
 import Grid from '@mui/material/Grid'
 
 import { useIsAdmin } from '../../hooks/useIsAdmin'
-import { useParams, useLocation, Routes, Route, Link } from 'react-router-dom'
 import { EventBaseSettlementTab } from './EventBaseSettlementTab'
 import { EventBaseTable } from '../tables/EventBaseTable'
-import { Box, Tab, Tabs } from '@mui/material'
 
-export const EventBaseTab = () => {
-  const { id: eventId } = useParams()
+interface TabItem {
+  name: string
+  path: string
+  label: string
+  component: React.ReactElement
+}
+
+export const EventBaseTab: React.FC = () => {
+  const { id: eventId } = useParams<{ id: string }>()
 
   const readOnly = !useIsAdmin()
 
   const location = useLocation()
   const basePath = `/crm/event/${eventId}/base`
 
-  const tabs = [
+  const numericEventId = eventId ? Number(eventId) : undefined
+
+  const tabs: TabItem[] = [
     {
       name: 'baseList',
       path: '/',
       label: 'Базы',
-      component: <EventBaseTable eventId={eventId} readOnly={readOnly} />,
+      component: <EventBaseTable eventId={numericEventId} readOnly={readOnly} />,
     },
     {
       name: 'settlement',

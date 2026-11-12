@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventManagementStaff } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,11 +9,18 @@ import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import { useParams } from 'react-router-dom'
 import { useFetchMemberList } from '../../queries/member'
 import { Toolbar } from '@mui/x-data-grid'
-import {
-  Button,
-  Grid,
-} from '@mui/material'
+import { Button, Grid } from '@mui/material'
 import { SetAllDayManagementStaffDialog } from './dialogs/SetAllDayManagementStaffDialog'
+import type { EventManagementStaffItem } from '../../types/api'
+import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
+
+interface ManagementStaffRow extends EventManagementStaffItem {
+  st_fio?: string
+  ob_fio?: string
+  doctor_fio?: string
+  [key: string]: unknown
+}
+
 const defaultItem = {}
 
 const validationSchema = Yup.object({
@@ -21,68 +28,69 @@ const validationSchema = Yup.object({
   st_fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventManagementStuffTab = () => {
-  const { id: eventId } = useParams()
+export const EventManagementStuffTab: React.FC = () => {
+  const { id: eventId } = useParams<{ id: string }>()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventManagementStaff(eventId)
-  const [open, setOpen] = React.useState(false)
+  const { isLoading, data } = useFetchEventManagementStaff(numericEventId ?? 0)
+  const [open, setOpen] = useState(false)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ManagementStaffRow[]>(data as ManagementStaffRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as ManagementStaffRow[] | undefined ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: ManagementStaffRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.put(`/api/eventList/${eventId}/eventManagementStuff`, postedData)
+    return apiClient.put(`/api/eventList/${numericEventId}/eventManagementStuff`, postedData)
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: ManagementStaffRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/eventManagementStuff/${data.date}`, postedData)
+    return apiClient.post(`/api/eventList/${numericEventId}/eventManagementStuff/${data.date}`, postedData)
   }, [])
 
-  const renderSTSelectEditCell = (params) => {
+  const renderSTSelectEditCell = (params: GridCellParams) => {
     const hookParams = { possibleRole: 'st' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='st'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         hookParams={hookParams}
       />
     )
   }
-  const renderOBSelectEditCell = (params) => {
+  const renderOBSelectEditCell = (params: GridCellParams) => {
     const hookParams = { possibleRole: 'ob' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='ob'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         hookParams={hookParams}
       />
     )
   }
-  const renderDoctorSelectEditCell = (params) => {
+  const renderDoctorSelectEditCell = (params: GridCellParams) => {
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='ob'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
       />
     )
   }
 
-  const columns = [
+  const columns: any = [
     {
-      field: 'date',
       ...dateColumnType,
+      field: 'date',
       headerName: 'Дата',
       width: 120,
       editable: false,
@@ -119,11 +127,11 @@ export const EventManagementStuffTab = () => {
     doctor: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: ManagementStaffRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventManagementStuff'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventManagementStuff'] })
   }
 
   const toolbar = (
@@ -136,7 +144,7 @@ export const EventManagementStuffTab = () => {
     </Toolbar>
   )
 
-  if (!eventId) return null
+  if (!numericEventId) return null
 
   return (
     <>
@@ -154,7 +162,7 @@ export const EventManagementStuffTab = () => {
         addButtonDisabled
         toolbar={toolbar}
       />
-      <SetAllDayManagementStaffDialog open={open} setOpen={setOpen} eventId={eventId} />
+      <SetAllDayManagementStaffDialog open={open} setOpen={setOpen} eventId={numericEventId} />
     </>
   )
 }

@@ -1,5 +1,4 @@
 import React, { useContext, useMemo, useState } from 'react'
-
 import Grid from '@mui/material/Grid'
 import { useFetchEventDepartmentList } from '../../queries/eventDepartment'
 import { EventDepartmentPlansTable } from './tables/EventDepartmentPlansTable'
@@ -12,29 +11,38 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useGetUserEventPermisson } from '../../hooks/useGetUserPermisson'
 import { AuthContext } from '../AuthContext'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import type { DepartmentItem } from '../../types/api'
 
-export const EventDepartmentPlansTab = ({ eventId, eventDistrict, eventStart, eventFinish }) => {
+export const EventDepartmentPlansTab: React.FC<{
+  eventId: number | string | undefined
+  eventDistrict: string[] | undefined
+  eventStart: string
+  eventFinish: string
+}> = ({ eventId, eventDistrict, eventStart, eventFinish }) => {
+  const numericEventId = eventId ? Number(eventId) : undefined
   const isAdmin = useIsAdmin()
   const isMobile = useIsMobile()
-  const [selectedDepartment, setSelectedDepartment] = useState('all')
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('all')
 
-  const { isLoading, data } = useFetchEventDepartmentList(eventId)
-  const { isCurrentMemberST } = useGetUserEventPermisson(eventId)
-  const {
-    userInfo: { memberId: currentUserId },
-  } = useContext(AuthContext)
+  const { data } = useFetchEventDepartmentList(numericEventId ?? 0)
+  const { isCurrentMemberST } = useGetUserEventPermisson(numericEventId ?? 0)
+  const authContext = useContext(AuthContext)
+  const currentUserId = authContext?.userInfo?.memberId ?? 0
 
   const selectedDepartmentStartDate = useMemo(() => {
-    return data?.find((item) => item.id === selectedDepartment)?.depart_dates
+    return (data as DepartmentItem[] | undefined)?.find((item) => String(item.id) === selectedDepartment)?.depart_dates
   }, [selectedDepartment, data])
   const selectedDepartmentEndDate = useMemo(() => {
-    return data?.find((item) => item.id === selectedDepartment)?.depart_datef
+    return (data as DepartmentItem[] | undefined)?.find((item) => String(item.id) === selectedDepartment)?.depart_datef
   }, [selectedDepartment, data])
-  const handleSelectDepartment = (event, newValue) => {
-    setSelectedDepartment(newValue)
+  const handleSelectDepartment = (event: React.MouseEvent<HTMLElement>, newValue: string | null) => {
+    if (newValue) {
+      setSelectedDepartment(newValue)
+    }
   }
-  if (!data || data?.lenght == 0) return
-  const visibleDepartments = data.filter(
+  const typedData = data as DepartmentItem[] | undefined
+  if (!typedData || typedData.length == 0) return
+  const visibleDepartments = typedData.filter(
     (item) => isCurrentMemberST || item.depart_inst === currentUserId || isAdmin,
   )
 
@@ -50,13 +58,11 @@ export const EventDepartmentPlansTab = ({ eventId, eventDistrict, eventStart, ev
           aria-label='text alignment'
           sx={{
             overflowX: 'auto',
-            // Прячем скроллбар для красоты
             scrollbarWidth: 'none',
             '&::-webkit-scrollbar': { display: 'none' },
-            // Настройки для самих кнопок
             '& .MuiToggleButton-root': {
-              whiteSpace: 'nowrap', // Запрещаем перенос текста
-              flexShrink: 0, // Запрещаем сжатие кнопок
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
             },
           }}
         >
@@ -65,7 +71,7 @@ export const EventDepartmentPlansTab = ({ eventId, eventDistrict, eventStart, ev
           </ToggleButton>
           {visibleDepartments.map((item) => (
             <ToggleButton value={item.id} aria-label='left aligned' key={item.id}>
-              {`${item.depart_tip} ${item.depart_name} (${format(parseISO(item.depart_dates), 'dd.MM')} - ${format(parseISO(item.depart_datef), 'dd.MM')})`}
+              {`${item.depart_tip} ${item.depart_name} (${format(parseISO(item.depart_dates || ''), 'dd.MM')} - ${format(parseISO(item.depart_datef || ''), 'dd.MM')})`}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
@@ -73,9 +79,9 @@ export const EventDepartmentPlansTab = ({ eventId, eventDistrict, eventStart, ev
       {selectedDepartment && selectedDepartment !== 'all' && (
         <Grid size={12}>
           <EventDepartmentPlansTable
-            eventId={eventId}
-            departmentId={selectedDepartment}
-            eventDistrict={eventDistrict}
+            eventId={numericEventId}
+            departmentId={Number(selectedDepartment)}
+            eventDistrict={eventDistrict?.[0] ?? undefined}
             departmentStartDate={selectedDepartmentStartDate}
             departmentEndDate={selectedDepartmentEndDate}
           />
@@ -85,17 +91,17 @@ export const EventDepartmentPlansTab = ({ eventId, eventDistrict, eventStart, ev
         <Grid size={12}>
           {isMobile ? (
             <EventAllDepartmentPlansTableMobile
-              eventId={eventId}
+              eventId={numericEventId}
               eventStart={eventStart}
               eventFinish={eventFinish}
-              eventDistrict={eventDistrict}
+              eventDistrict={eventDistrict?.[0] ?? undefined}
             />
           ) : (
             <EventAllDepartmentPlansTable
-              eventId={eventId}
+              eventId={numericEventId}
               eventStart={eventStart}
               eventFinish={eventFinish}
-              eventDistrict={eventDistrict}
+              eventDistrict={eventDistrict?.[0] ?? undefined}
             />
           )}
         </Grid>

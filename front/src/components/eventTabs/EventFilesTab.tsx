@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventFileList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -8,6 +8,13 @@ import { fileColumnType } from '../dataGridCell/GridEditFileCell'
 import { useParams } from 'react-router-dom'
 import { useGetUserEventPermisson } from '../../hooks/useGetUserPermisson'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
+import type { EventFileItem } from '../../types/api'
+import type { GridRowModesModel } from '@mui/x-data-grid'
+
+interface FileRow extends EventFileItem {
+  file?: FileList
+  [key: string]: unknown
+}
 
 const defaultItem = {
   event_file: '',
@@ -18,51 +25,52 @@ const validationSchema = Yup.object({
   // event_file: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventFilesTab = () => {
-  const { id: eventId } = useParams()
+export const EventFilesTab: React.FC = () => {
+  const { id: eventId } = useParams<{ id: string }>()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventFileList(eventId)
+  const { isLoading, data } = useFetchEventFileList(numericEventId || 0)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<FileRow[]>(data as FileRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  const { isCurrentMemberST } = useGetUserEventPermisson(eventId)
+  const { isCurrentMemberST } = useGetUserEventPermisson(numericEventId ?? 0)
   const isAdmin = useIsAdmin()
   const readOnly = !isAdmin && !isCurrentMemberST
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as FileRow[] | undefined ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: FileRow) => {
     const formData = new FormData()
-    formData.append('event_file', data.file?.[0])
-    formData.append('file_desc', data.file_desc)
-    return apiClient.put(`/api/eventList/${eventId}/files`, formData, {
+    formData.append('event_file', (data.file as FileList | undefined)?.[0] as unknown as string)
+    formData.append('file_desc', data.file_desc ?? '')
+    return apiClient.put(`/api/eventList/${numericEventId}/files`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/files/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'files'] })
+  const handleDeleteItem = (id: unknown) => () => {
+    apiClient.delete(`/api/eventList/${numericEventId}/files/${id}`).then((res) => {
+      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: FileRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/files/${id}`, postedData)
+    return apiClient.post(`/api/eventList/${numericEventId}/files/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: any = [
     {
+      ...fileColumnType,
       field: 'file_name',
       headerName: 'Файл',
       width: 250,
       editable: true,
-      downloadApiPath: `/api/eventList/${eventId}/files`,
+      downloadApiPath: `/api/eventList/${numericEventId}/files`,
       fileCol: 'file',
-      ...fileColumnType,
     },
     {
       field: 'file',
@@ -82,19 +90,19 @@ export const EventFilesTab = () => {
     file: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: FileRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'files'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] })
   }
 
-  const isRowEditable = (row) => {
+  const isRowEditable = (row: FileRow) => {
     if (row?.isNew) return true
     return false
   }
 
-  if (!eventId) return null
+  if (!numericEventId) return null
   return (
     <EditableTable
       rows={rows}

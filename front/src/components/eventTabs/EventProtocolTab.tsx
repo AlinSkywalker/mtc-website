@@ -1,19 +1,19 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useFetchEventProtocol } from '../../queries/event'
 import Grid from '@mui/material/Grid'
 import { DataGrid, ExportCsv, Toolbar, ToolbarButton } from '@mui/x-data-grid'
 import { useParams } from 'react-router-dom'
 import Tooltip from '@mui/material/Tooltip'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
+import type { EventProtocolItem } from '../../types/api'
 
+export const EventProtocolTab: React.FC<{ eventName?: string }> = ({ eventName }) => {
+  const { id: eventId } = useParams<{ id: string }>()
+  const numericEventId = eventId ? Number(eventId) : undefined
+  const { isLoading, data } = useFetchEventProtocol(numericEventId ?? 0)
 
-
-export const EventProtocolTab = ({ eventName }) => {
-  const { id: eventId } = useParams()
-  const { isLoading, data } = useFetchEventProtocol(eventId)
-
-  const [rows, setRows] = React.useState(data)
-  const csvOptions = { utf8WithBom: true, fileName: `Протокол ${eventName}`, delimiter: ';' }
+  const [rows, setRows] = useState<EventProtocolItem[]>(data as EventProtocolItem[] | undefined ?? [])
+  const csvOptions = { utf8WithBom: true, fileName: `Протокол ${eventName ?? ''}`, delimiter: ';' }
   const CustomToolbar = () => {
     return (
       <Toolbar>
@@ -26,8 +26,8 @@ export const EventProtocolTab = ({ eventName }) => {
     )
   }
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as EventProtocolItem[] | undefined ?? [])
   }, [data])
 
   const columns = [
@@ -48,7 +48,7 @@ export const EventProtocolTab = ({ eventName }) => {
     { field: 'start', headerName: 'дата', width: 100 },
   ]
 
-  if (!eventId) return null
+  if (!numericEventId) return null
   return (
     <Grid size={12} sx={{ height: `calc(100vh - 150px)` }}>
       <DataGrid

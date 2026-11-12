@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   useFetchEventMemberDepartmentList,
   useFetchEventDepartmentListForMember,
@@ -153,9 +153,9 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   const columns = [
     {
+      ...dateColumnType,
       headerName: 'Дата',
       width: 150,
-      ...dateColumnType,
       field: 'membd_date',
     },
     {

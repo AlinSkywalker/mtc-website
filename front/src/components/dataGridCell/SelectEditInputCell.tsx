@@ -5,7 +5,7 @@ import ListItemText from '@mui/material/ListItemText'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import { useFetchDictionaryByName } from '../../queries/dictionary'
-import { useGridApiContext, type GridRowId } from '@mui/x-data-grid'
+import { GridCellParams, useGridApiContext, type GridRowId } from '@mui/x-data-grid'
 import { format } from 'date-fns'
 
 interface DictionaryMappedItem {
@@ -15,20 +15,16 @@ interface DictionaryMappedItem {
   secondary: string
 }
 
-interface SelectEditInputCellProps {
+interface SelectEditInputCellProps extends Partial<GridCellParams> {
   id: GridRowId
-  value: string
-  field: string
-  hasFocus: boolean
-  dictionaryName: string
-  nameField: string
+  dictionaryName?: string
+  nameField?: string
   hook?: (params: { dictionaryName: string; returnType: string }) => { isLoading: boolean; data: unknown }
   hookParams?: Record<string, unknown>
   pickMap?: Record<string, string>
   secondarySource?: string
   secondarySourceArray?: string[]
   selectCallback?: (id: GridRowId, row: Record<string, unknown>, apiRef: any, newValue: DictionaryMappedItem | null) => void
-  row: Record<string, unknown>
 }
 
 function mapDictionaryData(
@@ -137,15 +133,15 @@ export function SelectEditInputCell({
   const { data } = queryHook(queryHookParams as { dictionaryName: string; returnType: string })
 
   const [autocompleteValue, setAutocompleteValue] = useState<DictionaryMappedItem>({
-    id: String(row[nameField] ?? ''),
-    name: value || '',
+    id: String(row[nameField || ''] ?? ''),
+    name: value as string,
     item: {},
     secondary: '',
   })
   const [inputValue, setInputValue] = React.useState(value)
 
   const dictionaryData = mapDictionaryData(
-    dictionaryName,
+    dictionaryName || '',
     data as unknown[],
     secondarySource,
     secondarySourceArray,
@@ -156,7 +152,7 @@ export function SelectEditInputCell({
   const handleChange = (newValue: DictionaryMappedItem | null) => {
     setAutocompleteValue(newValue ?? autocompleteValue)
     apiRef.current.setEditCellValue({ id, field, value: newValue?.name || '' })
-    apiRef.current.setEditCellValue({ id, field: nameField, value: newValue?.id || '' })
+    apiRef.current.setEditCellValue({ id, field: nameField || '', value: newValue?.id || '' })
     if (pickMap) {
       Object.keys(pickMap).forEach((pickMapItem) => {
         apiRef.current.setEditCellValue({
@@ -181,7 +177,7 @@ export function SelectEditInputCell({
     <Autocomplete
       id='demo-simple-select'
       value={autocompleteValue}
-      inputValue={inputValue}
+      inputValue={inputValue as string}
       size='small'
       renderInput={(params) => <TextField {...params} sx={{ height: 36, fontSize: 14 }} />}
       options={dictionaryData}

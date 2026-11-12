@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventInstructionLog } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,12 @@ import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { useParams } from 'react-router-dom'
 import { Button } from '@mui/material'
+import type { EventInstructionLogItem } from '../../types/api'
+import type { GridRowModesModel } from '@mui/x-data-grid'
+
+interface InstructionLogRow extends EventInstructionLogItem {
+  [key: string]: unknown
+}
 
 const defaultItem = {}
 
@@ -15,32 +21,33 @@ const validationSchema = Yup.object({
   st_fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventInstructionLogTab = () => {
-  const { id: eventId } = useParams()
+export const EventInstructionLogTab: React.FC = () => {
+  const { id: eventId } = useParams<{ id: string }>()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventInstructionLog(eventId)
+  const { isLoading, data } = useFetchEventInstructionLog(numericEventId ?? 0)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<InstructionLogRow[]>(data as InstructionLogRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as InstructionLogRow[] | undefined ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: InstructionLogRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.put(`/api/eventList/${eventId}/evenInstructionLog`, postedData)
+    return apiClient.put(`/api/eventList/${numericEventId}/evenInstructionLog`, postedData)
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: InstructionLogRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/eventInstructionLog/${id}`, postedData)
+    return apiClient.post(`/api/eventList/${numericEventId}/eventInstructionLog/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: any = [
     {
-      field: 'date',
       ...dateColumnType,
+      field: 'date',
       headerName: 'Дата',
       width: 120,
       editable: false,
@@ -58,22 +65,22 @@ export const EventInstructionLogTab = () => {
     ob: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: InstructionLogRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventInstructionLog'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventInstructionLog'] })
   }
 
   const handleGenerateLog = async () => {
-    await apiClient.put(`/api/eventList/${eventId}/generateEventInstructionLog/`)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventInstructionLog'] })
+    await apiClient.put(`/api/eventList/${numericEventId}/generateEventInstructionLog/`)
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventInstructionLog'] })
   }
   const generateLogButton = (
     <Button onClick={handleGenerateLog}>Сформировать книгу распоряжений</Button>
   )
 
-  if (!eventId) return null
+  if (!numericEventId) return null
   return (
     <EditableTable
       rows={rows}

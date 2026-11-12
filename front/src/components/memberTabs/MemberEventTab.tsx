@@ -46,16 +46,16 @@ export const MemberEventTab: React.FC<MemberEventTabProps> = ({ memberId }) => {
     },
     { field: 'event_desc', headerName: 'Описание', width: 350, editable: true },
     {
+      ...dateColumnType,
       field: 'event_start',
       headerName: 'Дата начала',
       width: 150,
-      ...dateColumnType,
     },
     {
+      ...dateColumnType,
       field: 'event_finish',
       headerName: 'Дата окончания',
       width: 150,
-      ...dateColumnType,
     },
   ]
 

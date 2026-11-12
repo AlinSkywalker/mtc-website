@@ -126,8 +126,8 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
       ),
     },
     {
-      field: 'asc_date',
       ...dateColumnType,
+      field: 'asc_date',
       headerName: 'Дата восх.',
       width: 120,
       editable: !readOnly,
@@ -155,15 +155,15 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
       type: 'number',
     },
     {
-      field: 'asc_times',
       ...dateTimeColumnType,
+      field: 'asc_times',
       headerName: 'Старт',
       width: 150,
       editable: !readOnly,
     },
     {
-      field: 'asc_timesf',
       ...dateTimeColumnType,
+      field: 'asc_timesf',
       headerName: 'На вершине',
       width: 150,
       editable: !readOnly,

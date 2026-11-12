@@ -1,9 +1,7 @@
-import React, { useState } from 'react'
-
+import React from 'react'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
-
 import { EventDepartmentTable } from './tables/EventDepartmentTable'
 import { EventDepartmentPlansTab } from './EventDepartmentPlansTab'
 import { EventAllDepartmentMembersTable } from './tables/EventAllDepartmentMembersTable'
@@ -13,15 +11,23 @@ import { useLocation, Route, Routes, Link } from 'react-router-dom'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { EventMemberDepartmentMobile } from './components/EventMemberDepartmentMobile'
+import type { EventItem } from '../../types/api'
 
-export const EventDepartmentTab = ({ event }) => {
+interface TabItem {
+  name: string
+  path: string
+  label: string
+  component: React.ReactElement
+}
+
+export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) => {
   const location = useLocation()
   const readOnly = !useIsAdmin()
   const isMobile = useIsMobile()
-  if (!event) return
+  if (!event) return null
   const basePath = `/crm/event/${event.id}/department`
 
-  const tabs = [
+  const tabs: TabItem[] = [
     {
       name: 'list',
       path: `/`,
@@ -70,7 +76,7 @@ export const EventDepartmentTab = ({ event }) => {
       component: (
         <EventDepartmentPlansTab
           eventId={event.id}
-          eventDistrict={event.raion_id_list}
+          eventDistrict={event.raion_id_list as string[] | undefined}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
         />

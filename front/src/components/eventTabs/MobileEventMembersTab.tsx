@@ -34,23 +34,25 @@ import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
 import { EventMemberDialog } from './dialogs/EventMemberDialog'
+import type { EventMemberItem } from '../../types/api'
 
-export const MobileEventMembersTab = ({ eventId }) => {
-  const { isLoading, data } = useFetchEventMemberList(eventId)
+export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+  const numericEventId = eventId ? Number(eventId) : undefined
+  const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
   const isAdmin = useIsAdmin()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { enqueueSnackbar } = useSnackbar()
 
-  const [expandedItemId, setExpandedItemId] = useState('')
+  const [expandedItemId, setExpandedItemId] = useState<number | ''>( '')
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState(null)
-  const [menuAnchorEl, setMenuAnchorEl] = useState(null)
-  const [menuItem, setMenuItem] = useState(null)
+  const [editingItem, setEditingItem] = useState<EventMemberItem | null>(null)
+  const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null)
+  const [menuItem, setMenuItem] = useState<EventMemberItem | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const [deleteItemId, setDeleteItemId] = useState(null)
+  const [deleteItemId, setDeleteItemId] = useState<number | null>(null)
 
-  const renderAlerts = (value) => {
+  const renderAlerts = (value: string[] | undefined) => {
     const alerts = value ?? []
     if (alerts.length !== 0) {
       const tooltipText = alerts.join(';\r\n')
@@ -66,11 +68,11 @@ export const MobileEventMembersTab = ({ eventId }) => {
     }
   }
 
-  const handleClickName = (id) => () => {
+  const handleClickName = (id: number) => () => {
     navigate(`/crm/member/${id}`)
   }
 
-  const handleDeleteClick = (id) => () => {
+  const handleDeleteClick = (id: number) => () => {
     setMenuAnchorEl(null)
     setDeleteItemId(id)
     setDeleteConfirmOpen(true)
@@ -79,8 +81,9 @@ export const MobileEventMembersTab = ({ eventId }) => {
   const handleDeleteConfirm = () => {
     setDeleteConfirmOpen(false)
     const id = deleteItemId
-    apiClient.delete(`/api/eventList/${eventId}/member/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
+    if (!id) return
+    apiClient.delete(`/api/eventList/${numericEventId}/member/${id}`).then(() => {
+      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
       enqueueSnackbar('Участник удален', { variant: 'success' })
     })
   }
@@ -90,14 +93,14 @@ export const MobileEventMembersTab = ({ eventId }) => {
     setDeleteItemId(null)
   }
 
-  const handleEdit = (item) => (event) => {
+  const handleEdit = (item: EventMemberItem) => (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation()
     setMenuAnchorEl(null)
     setEditingItem(item)
     setDialogOpen(true)
   }
 
-  const handleOpenMenu = (event, item) => {
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>, item: EventMemberItem) => {
     event.stopPropagation()
     setMenuItem(item)
     setMenuAnchorEl(event.currentTarget)
@@ -108,18 +111,18 @@ export const MobileEventMembersTab = ({ eventId }) => {
     setMenuItem(null)
   }
 
-  const getBoolText = (value) => {
+  const getBoolText = (value: string | number | undefined) => {
     return value ? 'Да' : 'Нет'
   }
 
-  const renderMemberItem = (memberItem) => {
+  const renderMemberItem = (memberItem: EventMemberItem) => {
     const memberStart = format(parseISO(memberItem.eventmemb_dates || ''), 'dd.MM.yyyy')
     const memberFinish = format(parseISO(memberItem.eventmemb_datef || ''), 'dd.MM.yyyy')
     const isExpanded = memberItem.id === expandedItemId
 
     const memberFio = (
       <Typography variant='h5' sx={{ fontSize: '19px' }}>
-        {isAdmin && renderAlerts(memberItem.alerts)}
+        {isAdmin && renderAlerts((memberItem as unknown as { alerts?: string[] }).alerts)}
         {memberItem.fio}
       </Typography>
     )
@@ -127,7 +130,7 @@ export const MobileEventMembersTab = ({ eventId }) => {
     return (
       <Card
         sx={{ margin: '12px 0', padding: 1.5, position: 'relative' }}
-        onClick={() => setExpandedItemId(isExpanded ? '' : memberItem.id)}
+        onClick={() => setExpandedItemId(isExpanded ? '' : memberItem.id as unknown as '')}
         key={memberItem.id}
       >
         {isAdmin && (
@@ -140,13 +143,13 @@ export const MobileEventMembersTab = ({ eventId }) => {
           </IconButton>
         )}
         {isAdmin ? (
-          <Link onClick={handleClickName(memberItem.eventmemb_memb)}>{memberFio}</Link>
+          <Link onClick={handleClickName(memberItem.eventmemb_memb ?? 0)}>{memberFio}</Link>
         ) : (
           memberFio
         )}
 
         <Typography>
-          {memberItem.eventmemb_role} (Разряд: {memberItem.ball})
+          {memberItem.eventmemb_role} (Разряд: {(memberItem as unknown as { ball?: number }).ball})
         </Typography>
         <Typography>
           {memberStart} - {memberFinish}
@@ -163,10 +166,10 @@ export const MobileEventMembersTab = ({ eventId }) => {
               <b>Справка:</b> {getBoolText(memberItem.eventmemb_nmed)}
             </Typography>
             <Typography>
-              <b>Email:</b> {memberItem.memb_email}
+              <b>Email:</b> {(memberItem as unknown as { memb_email?: string }).memb_email}
             </Typography>
             <Typography>
-              <b>Телефон:</b> {memberItem.tel_1}
+              <b>Телефон:</b> {(memberItem as unknown as { tel_1?: string }).tel_1}
             </Typography>
           </>
         )}
@@ -174,7 +177,7 @@ export const MobileEventMembersTab = ({ eventId }) => {
     )
   }
 
-  if (!eventId) return null
+  if (!numericEventId) return null
   if (isLoading)
     return (
       <Container
@@ -202,26 +205,30 @@ export const MobileEventMembersTab = ({ eventId }) => {
         )}
       </Box>
       <Grid container sx={{ position: 'relative', minHeight: '100px', backgroundColor: '#fff' }}>
-        <Grid size={12}>{data?.map(renderMemberItem)}</Grid>
+        <Grid size={12}>{(data as EventMemberItem[] | undefined)?.map(renderMemberItem)}</Grid>
       </Grid>
 
       <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
-        <MenuItem onClick={handleEdit(menuItem)}>
-          <ListItemIcon>
-            <EditIcon fontSize='small' />
-          </ListItemIcon>
-          <ListItemText>Редактировать</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleDeleteClick(menuItem?.id)}>
-          <ListItemIcon>
-            <DeleteIcon fontSize='small' />
-          </ListItemIcon>
-          <ListItemText>Удалить</ListItemText>
-        </MenuItem>
+        {menuItem && (
+          <>
+            <MenuItem onClick={handleEdit(menuItem)}>
+              <ListItemIcon>
+                <EditIcon fontSize='small' />
+              </ListItemIcon>
+              <ListItemText>Редактировать</ListItemText>
+            </MenuItem>
+            <MenuItem onClick={handleDeleteClick(menuItem.id ?? 0)}>
+              <ListItemIcon>
+                <DeleteIcon fontSize='small' />
+              </ListItemIcon>
+              <ListItemText>Удалить</ListItemText>
+            </MenuItem>
+          </>
+        )}
       </Menu>
 
       <EventMemberDialog
-        eventId={eventId}
+        eventId={numericEventId}
         open={dialogOpen}
         onClose={() => {
           setDialogOpen(false)

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventMemberList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -17,6 +17,15 @@ import Tooltip from '@mui/material/Tooltip'
 import { red } from '@mui/material/colors'
 import { fileColumnType } from '../dataGridCell/GridEditFileCell'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
+import type { EventMemberItem } from '../../types/api'
+import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
+
+interface EventMemberRow extends EventMemberItem {
+  alerts?: string[]
+  [key: string]: unknown
+}
+
+
 
 const defaultItem = {
   eventmemb_memb: '',
@@ -30,59 +39,60 @@ const defaultItem = {
   ventmemb_pred: '',
   eventmemb_opl: '',
   eventmemb_role: 'Участник',
-  alerts: [],
+  alerts: [] as string[],
 }
 
 const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventMembersTab = ({ eventId }) => {
+export const EventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
   const readOnly = !useIsAdmin()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventMemberList(eventId)
+  const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<EventMemberRow[]>(data as EventMemberRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   const navigate = useNavigate()
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as EventMemberRow[] | undefined ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: EventMemberRow) => {
     const { id, isNew, med_file, strah_file, ...postedData } = data
     const formData = new FormData()
     formData.append('data', JSON.stringify(postedData))
 
-    formData.append('med_file', data.med_file?.[0])
-    formData.append('strah_file', data.strah_file?.[0])
-    return apiClient.put(`/api/eventList/${eventId}/member`, formData, {
+    formData.append('med_file', (data.med_file as FileList | undefined)?.[0] as unknown as string)
+    formData.append('strah_file', (data.strah_file as FileList | undefined)?.[0] as unknown as string)
+    return apiClient.put(`/api/eventList/${numericEventId}/member`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/member/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
+  const handleDeleteItem = (id: unknown) => () => {
+    apiClient.delete(`/api/eventList/${numericEventId}/member/${id}`).then((res) => {
+      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: EventMemberRow) => {
     const { id, isNew, ...postedData } = data
 
     const formData = new FormData()
     formData.append('data', JSON.stringify({ ...postedData, id }))
-    formData.append('med_file', data.med_file?.[0])
-    formData.append('strah_file', data.strah_file?.[0])
+    formData.append('med_file', (data.med_file as FileList | undefined)?.[0] as unknown as string)
+    formData.append('strah_file', (data.strah_file as FileList | undefined)?.[0] as unknown as string)
 
-    return apiClient.post(`/api/eventList/${eventId}/member/${id}`, formData, {
+    return apiClient.post(`/api/eventList/${numericEventId}/member/${id}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   }, [])
 
-  const renderSelectEditCell = (params) => {
+  const renderSelectEditCell = (params: GridCellParams) => {
     const pickMap = {
       gender: 'gender',
       tel_1: 'tel_1',
@@ -96,26 +106,26 @@ export const EventMembersTab = ({ eventId }) => {
         {...params}
         dictionaryName='members'
         nameField='eventmemb_memb'
-        hook={useFetchMemberList}
+        hook={useFetchMemberList as any}
         pickMap={pickMap}
         secondarySource='alprazr'
         secondarySourceArray={['alprazr', 'skali', 'ledu']}
       />
     )
   }
-  const handleClickName = (id) => () => {
+  const handleClickName = (id: number) => () => {
     navigate(`/crm/member/${id}`)
   }
-  const renderLink = (params) => {
+  const renderLink = (params: { value: string; row: { eventmemb_memb?: number } }) => {
     const link = params.value ?? ''
     if (readOnly) return link
     return (
-      <Link onClick={handleClickName(params.row.eventmemb_memb)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickName(params.row.eventmemb_memb ?? 0)} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
   }
-  const renderAlerts = (params) => {
+  const renderAlerts = (params: { value: string[] }) => {
     const alerts = params.value ?? []
     if (alerts.length !== 0) {
       const tooltipText = alerts.join(';\r\n')
@@ -131,7 +141,7 @@ export const EventMembersTab = ({ eventId }) => {
     }
   }
 
-  const columns = [
+  const columns: any = [
     {
       field: 'alerts',
       renderCell: renderAlerts,
@@ -147,15 +157,15 @@ export const EventMembersTab = ({ eventId }) => {
       editable: !readOnly,
     },
     {
-      field: 'eventmemb_dates',
       ...dateColumnType,
+      field: 'eventmemb_dates',
       headerName: 'Дата заезда',
       width: 120,
       editable: !readOnly,
     },
     {
-      field: 'eventmemb_datef',
       ...dateColumnType,
+      field: 'eventmemb_datef',
       headerName: 'Дата выезда',
       width: 120,
       editable: !readOnly,
@@ -163,13 +173,15 @@ export const EventMembersTab = ({ eventId }) => {
     },
     { field: 'eventmemb_memb', headerName: 'eventmemb_memb', width: 0, editable: !readOnly },
     {
+      ...checkboxColumnType,
       field: 'eventmemb_nstrah',
       headerName: 'Страховка',
       width: 100,
       editable: !readOnly,
-      ...checkboxColumnType,
+
     },
     {
+      ...fileColumnType,
       field: 'strah_file_name',
       headerName: 'Страховка',
       width: 200,
@@ -178,16 +190,18 @@ export const EventMembersTab = ({ eventId }) => {
       filePathField: 'strah_file_path',
       fileNameField: 'strah_file_name',
       fileCol: 'strah_file',
-      ...fileColumnType,
+
     },
     {
+      ...checkboxColumnType,
       field: 'eventmemb_nmed',
       headerName: 'Справка',
       width: 100,
       editable: !readOnly,
-      ...checkboxColumnType,
+
     },
     {
+      ...fileColumnType,
       field: 'med_file_name',
       headerName: 'Справка',
       width: 200,
@@ -196,7 +210,7 @@ export const EventMembersTab = ({ eventId }) => {
       filePathField: 'med_file_path',
       fileNameField: 'med_file_name',
       fileCol: 'med_file',
-      ...fileColumnType,
+
     },
     {
       field: 'eventmemb_role',
@@ -214,18 +228,19 @@ export const EventMembersTab = ({ eventId }) => {
       type: 'number',
     },
     {
+      ...checkboxColumnType,
       field: 'eventmemb_gen',
       headerName: 'Проживание по полу',
       width: 100,
       editable: !readOnly,
-      ...checkboxColumnType,
+
     },
     {
       field: 'gender',
       headerName: 'Пол',
       width: 80,
       editable: !readOnly,
-      renderEditCell: (props) => (
+      renderEditCell: (props: GridCellParams) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -234,7 +249,7 @@ export const EventMembersTab = ({ eventId }) => {
       headerName: 'Телефон',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props) => (
+      renderEditCell: (props: GridCellParams) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -243,7 +258,7 @@ export const EventMembersTab = ({ eventId }) => {
       headerName: 'email',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props) => (
+      renderEditCell: (props: GridCellParams) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -252,13 +267,10 @@ export const EventMembersTab = ({ eventId }) => {
       headerName: 'Разряд',
       width: 80,
       editable: false,
-      renderEditCell: (props) => (
+      renderEditCell: (props: GridCellParams) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
-    // { field: 'size_cloth', headerName: 'Размер одежды', width: 150 },
-    // { field: 'size_shoe', headerName: 'Размер обуви', width: 150 },
-    // { field: 'name_city', headerName: 'Город', width: 150 },
     {
       field: 'med_file',
       headerName: 'Файл',
@@ -285,7 +297,7 @@ export const EventMembersTab = ({ eventId }) => {
     },
   ]
   const fieldToFocus = 'fio'
-  const columnVisibilityModel = readOnly
+  const columnVisibilityModel: any = readOnly
     ? {
       eventmemb_memb: false,
       med_file: false,
@@ -308,7 +320,7 @@ export const EventMembersTab = ({ eventId }) => {
       strah_file: false,
     }
 
-  const processRowUpdate = async (newRow, oldRow) => {
+  const processRowUpdate = async (newRow: EventMemberRow, oldRow?: EventMemberRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     if (
@@ -323,10 +335,10 @@ export const EventMembersTab = ({ eventId }) => {
       }
     }
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
   }
 
-  if (!eventId) return null
+  if (!numericEventId) return null
 
   return (
     <EditableTable

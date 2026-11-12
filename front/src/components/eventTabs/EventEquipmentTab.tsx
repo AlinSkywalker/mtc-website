@@ -1,20 +1,28 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventEquipmentList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
-import { Button, MenuItem, Select } from '@mui/material'
-import IconButton from '@mui/material/IconButton'
-import Tooltip from '@mui/material/Tooltip'
-import { red } from '@mui/material/colors'
+import { Button, MenuItem, Select, IconButton, Tooltip } from '@mui/material'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useFetchEquipmentTemplate, useFetchEquipmentTypeList } from '../../queries/equipment'
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
 import { GridEditInputCell } from '@mui/x-data-grid'
 import { MobileEventEquipmentTab } from './MobileEventEquipmentTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import type { EventEquipmentItem, EquipmentTemplateItem } from '../../types/api'
+import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
+
+interface EquipmentRow extends EventEquipmentItem {
+  equip_name: string
+  equip_desc?: string
+  event_desc?: string
+  [key: string]: unknown
+}
+
+
 
 const defaultItem = {
   type: '',
@@ -28,40 +36,41 @@ const validationSchema = Yup.object({
   type: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventEquipmentTab = ({ eventId }) => {
+export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
   const readOnly = !useIsAdmin()
   const isMobile = useIsMobile()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventEquipmentList(eventId)
+  const { isLoading, data } = useFetchEventEquipmentList(numericEventId ?? 0)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<EquipmentRow[]>(data as EquipmentRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as EquipmentRow[] | undefined ?? [])
   }, [data])
 
   const { data: templateData } = useFetchEquipmentTemplate()
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: EquipmentRow) => {
     const { id, isNew, ...postedData } = data
 
-    return apiClient.put(`/api/eventList/${eventId}/equipment`, postedData)
+    return apiClient.put(`/api/eventList/${numericEventId}/equipment`, postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/equipment/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'equipment'] })
+  const handleDeleteItem = (id: unknown) => () => {
+    apiClient.delete(`/api/eventList/${numericEventId}/equipment/${id}`).then((res) => {
+      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: EquipmentRow) => {
     const { id, isNew, ...postedData } = data
 
-    return apiClient.post(`/api/eventList/${eventId}/equipment/${id}`, postedData)
+    return apiClient.post(`/api/eventList/${numericEventId}/equipment/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params) => {
+  const renderSelectEditCell = (params: GridCellParams) => {
     const pickMap = {
       equip_type: 'equip_type',
     }
@@ -72,13 +81,12 @@ export const EventEquipmentTab = ({ eventId }) => {
         nameField='equip_id'
         hook={useFetchEquipmentTypeList}
         pickMap={pickMap}
-      // secondarySource='equip_desc'
       />
     )
   }
 
-  const renderEquipNameCell = (params) => {
-    const value = `${params.row.equip_name}`
+  const renderEquipNameCell = (params: { row: EquipmentRow }) => {
+    const value = `${params.row.equip_name ?? ''}`
     if (params.row.equip_desc) {
       return (
         <>
@@ -94,7 +102,7 @@ export const EventEquipmentTab = ({ eventId }) => {
     return value
   }
 
-  const columns = [
+  const columns: any = [
     {
       field: 'type',
       headerName: 'Тип',
@@ -108,7 +116,7 @@ export const EventEquipmentTab = ({ eventId }) => {
       headerName: 'Тип',
       width: 120,
       editable: !readOnly,
-      renderEditCell: (props) => (
+      renderEditCell: (props: GridCellParams) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -134,36 +142,36 @@ export const EventEquipmentTab = ({ eventId }) => {
     },
   ]
   const fieldToFocus = 'type'
-  const columnVisibilityModel = {
+  const columnVisibilityModel: Record<string, boolean> = {
     equip_id: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: EquipmentRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
 
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'equipment'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
   }
 
-  const [seleсtedTemplate, setSelectedTemplate] = React.useState('')
-  const handleChangeTemplateSelect = (event) => {
+  const [selectedTemplate, setSelectedTemplate] = useState('')
+  const handleChangeTemplateSelect = (event: { target: { value: string } }) => {
     setSelectedTemplate(event.target.value)
   }
 
   const handelClickCopyTemplate = () => {
     apiClient
-      .post(`/api/eventList/${eventId}/copyEquipmentTemplate`, {
-        templateId: seleсtedTemplate,
+      .post(`/api/eventList/${numericEventId}/copyEquipmentTemplate`, {
+        templateId: selectedTemplate,
       })
       .then((res) => {
-        queryClient.invalidateQueries({ queryKey: ['event', eventId, 'equipment'] })
+        queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
       })
   }
   const additionalButton = readOnly ? null : (
     <>
-      <Select sx={{ width: 300 }} onChange={handleChangeTemplateSelect} value={seleсtedTemplate}>
-        {templateData?.map((item, index) => (
+      <Select sx={{ width: 300 }} onChange={handleChangeTemplateSelect} value={selectedTemplate}>
+        {(templateData as EquipmentTemplateItem[] | undefined)?.map((item, index) => (
           <MenuItem
             key={index}
             value={item.id}
@@ -172,16 +180,15 @@ export const EventEquipmentTab = ({ eventId }) => {
       </Select>
       <Button
         color='primary'
-        // startIcon={seleсtedDepartment ? <AddIcon /> : <></>}
         onClick={handelClickCopyTemplate}
-        disabled={readOnly || !seleсtedTemplate}
+        disabled={readOnly || !selectedTemplate}
       >
         Скопировать шаблон
       </Button>
     </>
   )
-  if (!eventId) return null
-  if (isMobile) return <MobileEventEquipmentTab data={data} />
+  if (!numericEventId) return null
+  if (isMobile) return <MobileEventEquipmentTab data={rows as any} />
 
   return (
     <EditableTable

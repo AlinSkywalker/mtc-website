@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useFetchEventContractorList, useFetchContractorForEvent } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,8 @@ import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import { useParams } from 'react-router-dom'
+import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
+import type { EventContractorServiceItem } from '../../types/api'
 
 const defaultItem = {}
 
@@ -19,79 +21,73 @@ const validationSchema = Yup.object({
   service_type: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventContractorTab = () => {
-  const { id: eventId } = useParams()
+interface ContractorRow extends EventContractorServiceItem {
+  [key: string]: unknown
+}
+
+export const EventContractorTab: React.FC = () => {
+  const { id: eventId } = useParams<{ id: string }>()
+  const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEventContractorList(eventId)
+  const { isLoading, data } = useFetchEventContractorList(numericEventId)
 
-  const [rows, setRows] = React.useState(data)
-  const [rowModesModel, setRowModesModel] = React.useState({})
+  const [rows, setRows] = useState<ContractorRow[]>(data as ContractorRow[] | undefined ?? [])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  React.useEffect(() => {
-    setRows(data)
+  useEffect(() => {
+    setRows(data as ContractorRow[] | undefined ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data) => {
+  const handleSaveNewItem = (data: ContractorRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.put(`/api/eventList/${eventId}/contractor`, postedData)
+    return apiClient.put(`/api/eventList/${numericEventId}/contractor`, postedData)
   }
 
-  const handleDeleteItem = (id) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/contractor/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'contractor'] })
+  const handleDeleteItem = (id: unknown) => () => {
+    apiClient.delete(`/api/eventList/${numericEventId}/contractor/${id}`).then((res) => {
+      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] })
     })
   }
 
-  const handleSaveEditedItem = React.useCallback((data) => {
+  const handleSaveEditedItem = useCallback((data: ContractorRow) => {
     const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${eventId}/contractor/${id}`, postedData)
+    return apiClient.post(`/api/eventList/${numericEventId}/contractor/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params) => {
-    const pickMap = {
-      gender: 'gender',
-      tel_1: 'tel_1',
-      memb_email: 'memb_email',
-      size_cloth: 'size_cloth',
-      size_shoe: 'size_shoe',
-      name_city: 'name_city',
-    }
+  const renderSelectEditCell = (params: GridCellParams) => {
     const hookParams = {
-      eventId,
+      eventId: numericEventId,
     }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='contractorDictionary'
         nameField='contractor'
-        hook={useFetchContractorForEvent}
-        // pickMap={pickMap}
+        hook={useFetchContractorForEvent as any}
         secondarySource='cont_desc'
-        // secondarySourceArray={['alprazr', 'skali', 'ledu']}
         hookParams={hookParams}
       />
     )
   }
 
-  const columns = [
+  const columns: any = [
     {
       field: 'cont_fio',
       headerName: 'ФИО контрагента',
       width: 250,
-      // renderCell: renderLink,
       renderEditCell: renderSelectEditCell,
       editable: true,
     },
     {
-      field: 'date_start',
       ...dateColumnType,
+      field: 'date_start',
       headerName: 'Начало',
       width: 120,
       editable: true,
     },
     {
-      field: 'date_end',
       ...dateColumnType,
+      field: 'date_end',
       headerName: 'Окончание',
       width: 120,
       editable: true,
@@ -131,47 +127,20 @@ export const EventContractorTab = () => {
       editable: true,
       type: 'number',
     },
-    // {
-    //   field: 'gender',
-    //   headerName: 'Пол',
-    //   width: 80,
-    //   editable: true,
-    //   renderEditCell: (props) => (
-    //     <GridEditInputCell {...props} disabled className={'roTableInput'} />
-    //   ),
-    // },
-    // {
-    //   field: 'tel_1',
-    //   headerName: 'Телефон',
-    //   width: 150,
-    //   editable: true,
-    //   renderEditCell: (props) => (
-    //     <GridEditInputCell {...props} disabled className={'roTableInput'} />
-    //   ),
-    // },
-    // {
-    //   field: 'memb_email',
-    //   headerName: 'email',
-    //   width: 150,
-    //   editable: true,
-    //   renderEditCell: (props) => (
-    //     <GridEditInputCell {...props} disabled className={'roTableInput'} />
-    //   ),
-    // },
   ]
   const fieldToFocus = 'cont_fio'
   const columnVisibilityModel = {
     contractor: false,
   }
 
-  const processRowUpdate = async (newRow) => {
+  const processRowUpdate = async (newRow: ContractorRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'contractor'] })
+    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] })
   }
 
-  if (!eventId) return null
+  if (!numericEventId) return null
   return (
     <EditableTable
       rows={rows}

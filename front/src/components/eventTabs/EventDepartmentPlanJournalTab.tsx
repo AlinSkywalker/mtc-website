@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useFetchEventDepartmentWithPlanAtDateList } from '../../queries/event'
+import { useFetchEventDepartmentWithPlanAtDateList } from '../../queries/eventDepartment'
 import Grid from '@mui/material/Grid'
 import { getDatesInRange } from '../../utils/getDatesInRange'
 import './EventAllDepartmentPlansTableStyle.css'
@@ -15,34 +15,51 @@ import CardContent from '@mui/material/CardContent'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
 import { EventDepartmentPlanJournalCell } from './components/EventDepartmentPlanJournalCell'
 
-export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish }) => {
-  // в заголовке те отделения, у которых есть план на дату
-  const dates = getDatesInRange(new Date(eventStart), new Date(eventFinish))
 
-  const [selectedDate, setSelectedDate] = useState(new Date())
+interface JournalDataItem {
+  [key: string]: unknown
+}
 
-  const formatDateToServer = (date) => {
+interface JournalData {
+  [key: string]: JournalDataItem
+}
+
+interface DateRangeItem {
+  date: string
+}
+
+export const EventDepartmentPlanJournalTab: React.FC<{
+  eventId: number | string | undefined
+  eventStart: string
+  eventFinish: string
+}> = ({ eventId, eventStart, eventFinish }) => {
+  const numericEventId = eventId ? Number(eventId) : undefined
+  const dates: DateRangeItem[] = getDatesInRange(new Date(eventStart), new Date(eventFinish))
+
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date())
+
+  const formatDateToServer = (date: Date): string => {
     return formatISO(date, { representation: 'date' })
   }
-  const formatDateTimeToServer = (date) => {
+  const formatDateTimeToServer = (date: Date): string => {
     return format(date, 'yyyy-MM-dd HH:mm:ss')
   }
   const selectedDateServerFormat = useMemo(() => formatDateToServer(selectedDate), [selectedDate])
 
   const { data: departmentData } = useFetchEventDepartmentWithPlanAtDateList(
-    eventId,
+    numericEventId ?? 0,
     formatDateToServer(selectedDate),
   )
 
-  const [journalData, setJournalData] = useState({})
+  const [journalData, setJournalData] = useState<JournalData>({})
 
   const fetchJournalData = () => {
     apiClient
       .get(
-        `/api/eventList/${eventId}/departments/allDepartmentPlanJournal/${selectedDateServerFormat}`,
+        `/api/eventList/${numericEventId}/departments/allDepartmentPlanJournal/${selectedDateServerFormat}`,
       )
       .then((data) => {
-        setJournalData(data.data)
+        setJournalData(data.data as JournalData)
       })
   }
 
@@ -50,10 +67,10 @@ export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish
     fetchJournalData()
   }, [selectedDate])
 
-  const [newJournalTime, setNewJournalTime] = useState()
+  const [newJournalTime, setNewJournalTime] = useState<Date | null>()
 
-  const [anchorEl, setAnchorEl] = React.useState(null)
-  const handleClick = (event) => {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget)
   }
   const handleClose = () => {
@@ -61,31 +78,32 @@ export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish
   }
   const open = Boolean(anchorEl)
 
-  const renderCell = (department, journalItem, date) => {
+  const renderCell = (department: any, journalItem: any, date: string) => {
     return (
       <EventDepartmentPlanJournalCell
         department={department}
         journalItem={journalItem}
         date={date}
-        eventId={eventId}
+        eventId={numericEventId}
         fetchJournalData={fetchJournalData}
       />
     )
   }
 
   const handleAddJournalTime = () => {
+    if (!newJournalTime) return
     apiClient
       .post(
-        `/api/eventList/${eventId}/departments/allDepartmentPlanJournal/${selectedDateServerFormat}/addPlanJournalTime`,
+        `/api/eventList/${numericEventId}/departments/allDepartmentPlanJournal/${selectedDateServerFormat}/addPlanJournalTime`,
         { dateTime: formatDateTimeToServer(newJournalTime) },
       )
       .then((data) => {
         handleClose()
-        setNewJournalTime()
+        setNewJournalTime(null)
         fetchJournalData()
       })
   }
-  if (!journalData || !departmentData) return
+  if (!journalData || !departmentData) return null
 
   return (
     <Grid container sx={{ width: '100%', overflowX: 'scroll' }}>
@@ -96,7 +114,6 @@ export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish
               <Select
                 label=''
                 fullWidth
-                // onChange={(event) => setSelectedDate(event.target.value)}
                 value={format(selectedDate, 'dd.MM')}
               >
                 {dates.map((item, index) => (
@@ -111,7 +128,7 @@ export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish
               </Select>
             </FormControl>
           </Grid>
-          {departmentData.map((department) => {
+          {(departmentData as any[]).map((department) => {
             return (
               <Grid
                 key={department.id}
@@ -132,7 +149,7 @@ export const EventDepartmentPlanJournalTab = ({ eventId, eventStart, eventFinish
               <Grid className={'depPlanCell depPlanDateCell depPlanJournalCell'}>
                 {key.substring(11)}
               </Grid>
-              {departmentData.map((department) => renderCell(department, item, key))}
+              {(departmentData as any[]).map((department: any) => renderCell(department, item, key))}
             </Grid>
           )
         })}

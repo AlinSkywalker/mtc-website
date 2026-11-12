@@ -98,8 +98,8 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
       editable: !readOnly,
     },
     {
-      field: 'zach_date',
       ...dateColumnType,
+      field: 'zach_date',
       headerName: 'Дата зачета',
       width: 120,
       editable: !readOnly,
