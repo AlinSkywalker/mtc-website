@@ -240,7 +240,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Пол',
       width: 80,
       editable: !readOnly,
-      renderEditCell: (props: GridCellParams) => (
+      renderEditCell: (props: any) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -249,7 +249,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Телефон',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props: GridCellParams) => (
+      renderEditCell: (props: any) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -258,7 +258,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'email',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props: GridCellParams) => (
+      renderEditCell: (props: any) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -267,7 +267,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Разряд',
       width: 80,
       editable: false,
-      renderEditCell: (props: GridCellParams) => (
+      renderEditCell: (props: any) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },

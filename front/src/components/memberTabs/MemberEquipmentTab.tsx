@@ -1,4 +1,4 @@
-import React, { useContext, useCallback } from 'react'
+import React, { useCallback } from 'react'
 import { useFetchMemberEquipmentList } from '../../queries/member'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -6,25 +6,17 @@ import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { MobileMemberEquipmentTab } from './mobileTabs/MobileMemberEquipmentTab'
-import { AuthContext } from '../../components/AuthContext'
 import { useFetchEquipmentTypeList, useFetchStorageList } from '../../queries/equipment'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import { checkboxColumnType } from '../dataGridCell/GridEditCheckboxCell'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import type { GridColDef, GridRowId } from '@mui/x-data-grid'
+import { EquipmentItem } from '../../types/api'
+import { useAuth } from '../../hooks/useAuth'
 
-interface EquipmentItem {
-  id?: number
-  equip_member: number
-  equip_name: string
-  equip: number
-  equip_type: string
-  equip_storage: number
-  equip_storage_name: string
-  loss: boolean
-  quantity: number
-  stor_name?: string
+export interface EquipmentItemRow extends EquipmentItem {
   isNew?: boolean
+  [key: string]: unknown
 }
 
 interface MemberEquipmentTabProps {
@@ -48,21 +40,21 @@ const validationSchema = Yup.object({
 export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId }) => {
   const {
     userInfo: { memberId: currentMemberId },
-  } = useContext(AuthContext)
+  } = useAuth()
   const readOnly = memberId !== currentMemberId
   const queryClient = useQueryClient()
   const isMobile = useIsMobile()
   const isAdmin = useIsAdmin()
   const { isLoading, data } = useFetchMemberEquipmentList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<EquipmentItem[]>(data ?? [])
+  const [rows, setRows] = React.useState<EquipmentItemRow[]>(data as EquipmentItemRow[] ?? [])
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
 
   React.useEffect(() => {
-    setRows(data ?? [])
+    setRows(data as EquipmentItemRow[] ?? [])
   }, [data])
 
-  const handleSaveNewItem = (data: EquipmentItem) => {
+  const handleSaveNewItem = (data: EquipmentItemRow) => {
     const { id, isNew, ...postedData } = data
     return apiClient.put(`/api/memberList/${memberId}/equipment`, postedData)
   }
@@ -73,7 +65,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: EquipmentItem) => {
+  const handleSaveEditedItem = useCallback((data: EquipmentItemRow) => {
     const { id, isNew, ...postedData } = data
     return apiClient.post(`/api/memberList/${memberId}/equipment/${id}`, postedData)
   }, [])
@@ -99,7 +91,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     )
   }
 
-  const columns: GridColDef<EquipmentItem>[] = [
+  const columns: GridColDef<EquipmentItemRow>[] = [
     {
       field: 'stor_name',
       headerName: 'Склад',
@@ -128,11 +120,11 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
       editable: !readOnly,
     },
     {
+      ...checkboxColumnType,
       field: 'loss',
       headerName: 'Утеряно',
       width: 300,
       editable: !readOnly,
-      ...checkboxColumnType,
     },
     {
       field: 'equip',
@@ -154,7 +146,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     stor_name: isAdmin ? true : false,
   }
 
-  const processRowUpdate = async (newRow: EquipmentItem) => {
+  const processRowUpdate = async (newRow: EquipmentItemRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
@@ -173,7 +165,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     )
 
   return (
-    <EditableTable<EquipmentItem>
+    <EditableTable<EquipmentItemRow>
       rows={rows}
       setRows={setRows}
       rowModesModel={rowModesModel}

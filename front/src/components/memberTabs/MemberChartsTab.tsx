@@ -5,16 +5,16 @@ import { DatePicker } from '@mui/x-date-pickers'
 import { format } from 'date-fns'
 import { ROUTE_COMP_ARRAY, ROUTE_COMP_ARRAY_COLORS } from '../../constants'
 import { Grid } from '@mui/material'
-import type { Theme } from '@mui/material/styles'
 
 interface MemberChartsTabProps {
   memberId: number | undefined
+  [key: string]: unknown
 }
 
-interface ChartDataPoint {
-  asc_date: string
-  route_comp: string
-}
+// interface ChartDataPoint {
+//   asc_date: string
+//   route_comp: string
+// }
 
 export const MemberChartsTab: React.FC<MemberChartsTabProps> = ({ memberId }) => {
   const [dateFrom, setDateFrom] = useState<Date | null>(null)
@@ -25,7 +25,7 @@ export const MemberChartsTab: React.FC<MemberChartsTabProps> = ({ memberId }) =>
     dateTo: dateTo ? format(dateTo, 'yyyy-MM-dd') : null,
   }
 
-  const { isLoading, data } = useFetchMemberAscentChartList(memberId ?? 0, dateParams)
+  const { data } = useFetchMemberAscentChartList(memberId ?? 0, dateParams)
 
   // const echartsRef = useRef(null)
 

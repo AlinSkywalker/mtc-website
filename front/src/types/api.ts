@@ -648,7 +648,16 @@ export interface EquipmentTemplateEquipItem {
 export interface ChartDataPoint {
   label: string
   value: number
-  [key: string]: unknown
+}
+
+export type MemberAscentChartDataPoint = [
+  label: string,
+  value: string
+]
+
+export interface EventAscentChartDataPoint {
+  "rout_comp": string,
+  "count": number
 }
 
 // ============================================
@@ -676,3 +685,15 @@ export interface AuthErrorResponse {
   message?: string
 }
 
+export interface EquipmentItem {
+  id: number
+  equip_member: number
+  equip_name: string
+  equip: number
+  equip_type: string
+  equip_storage: number
+  equip_storage_name: string
+  loss: boolean
+  quantity: number
+  stor_name?: string
+}

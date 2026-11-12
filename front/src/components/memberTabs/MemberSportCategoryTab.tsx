@@ -9,10 +9,11 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { MobileMemberSportCategoryTab } from './mobileTabs/MobileMemberSportCategoryTab'
 import type { MemberSportCategoryItem } from '../../types/api'
-import type { GridRowId } from '@mui/x-data-grid'
+import type { GridColDef, GridRowId } from '@mui/x-data-grid'
 
 interface SportCategoryRow extends MemberSportCategoryItem {
   isNew?: boolean
+  [key: string]: unknown
 }
 
 interface MemberSportCategoryTabProps {
@@ -39,11 +40,11 @@ export const MemberSportCategoryTab: React.FC<MemberSportCategoryTabProps> = ({ 
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchMemberSportCategoryList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<SportCategoryRow[]>(data ?? [])
+  const [rows, setRows] = React.useState<SportCategoryRow[]>(data as SportCategoryRow[] ?? [])
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
 
   React.useEffect(() => {
-    setRows(data ?? [])
+    setRows(data as SportCategoryRow[] ?? [])
   }, [data])
 
   const handleSaveNewItem = (data: SportCategoryRow) => {
@@ -62,7 +63,7 @@ export const MemberSportCategoryTab: React.FC<MemberSportCategoryTabProps> = ({ 
     return apiClient.post(`/api/memberList/${memberId}/sportCategory/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: GridColDef<SportCategoryRow>[] = [
     {
       field: 'type',
       headerName: 'Тип',

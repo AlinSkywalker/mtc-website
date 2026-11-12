@@ -13,6 +13,7 @@ import { MobileEventMembersTab } from '../components/eventTabs/MobileEventMember
 import { EventDescriptionTab } from '../components/eventTabs/EventDescriptionTab'
 import { EventEquipmentTab } from '../components/eventTabs/EventEquipmentTab'
 import { EventChartsTab } from '../components/eventTabs/EventChartsTab'
+import { EventItem } from '../types/api'
 
 interface EventTab {
   name: string
@@ -22,15 +23,17 @@ interface EventTab {
   adminOnly: boolean
 }
 
-export const useGetEventTabs = (eventData?: { id?: number, event_name?: string }) => {
+export const useGetEventTabs = (eventData?: EventItem) => {
   const isMobile = useIsMobile()
+
+  if (!eventData) return { eventTabs: [], roEventTabs: [] }
 
   const eventTabs: EventTab[] = [
     {
       name: 'description',
       path: `/`,
       label: 'Описание',
-      component: <EventDescriptionTab eventId={eventData?.id} />,
+      component: <EventDescriptionTab eventId={eventData.id} />,
       adminOnly: false,
     },
     {
@@ -38,9 +41,9 @@ export const useGetEventTabs = (eventData?: { id?: number, event_name?: string }
       path: `/members`,
       label: 'Участники',
       component: isMobile ? (
-        <MobileEventMembersTab eventId={eventData?.id} />
+        <MobileEventMembersTab eventId={eventData.id} />
       ) : (
-        <EventMembersTab eventId={eventData?.id} />
+        <EventMembersTab eventId={eventData.id} />
       ),
       adminOnly: false,
     },
@@ -55,7 +58,7 @@ export const useGetEventTabs = (eventData?: { id?: number, event_name?: string }
       name: 'equipment',
       path: `/equipment/`,
       label: 'Снаряжение',
-      component: <EventEquipmentTab eventId={eventData?.id} />,
+      component: <EventEquipmentTab eventId={eventData.id} />,
       adminOnly: false,
     },
     {
@@ -97,7 +100,7 @@ export const useGetEventTabs = (eventData?: { id?: number, event_name?: string }
       name: 'protocol',
       path: `/protocol`,
       label: 'Протокол',
-      component: <EventProtocolTab eventName={eventData?.event_name} />,
+      component: <EventProtocolTab eventName={eventData.event_name} />,
       adminOnly: false,
     },
     {
@@ -111,7 +114,7 @@ export const useGetEventTabs = (eventData?: { id?: number, event_name?: string }
       name: 'charts',
       path: `/charts`,
       label: 'Графики',
-      component: <EventChartsTab eventId={eventData?.id} />,
+      component: <EventChartsTab eventId={eventData.id} />,
       adminOnly: true,
     },
   ]

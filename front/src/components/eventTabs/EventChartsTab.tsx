@@ -20,11 +20,10 @@ interface TooltipParams {
   name: string
 }
 
-export const EventChartsTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
-  const numericEventId = eventId ? Number(eventId) : undefined
+export const EventChartsTab: React.FC<{ eventId: number | undefined }> = ({ eventId }) => {
   const isMobile = useIsMobile()
-  const { data: ascentChartData } = useFetchEventAscentChartData(numericEventId)
-  const { data: memberChartData } = useFetchEventMemberChartData(numericEventId)
+  const { data: ascentChartData } = useFetchEventAscentChartData(eventId)
+  const { data: memberChartData } = useFetchEventMemberChartData(eventId)
 
   const ascentChartSeriesData: AscentChartSeriesItem[] = ROUTE_COMP_ARRAY.map((rout_comp, index) => {
     return {
@@ -74,7 +73,7 @@ export const EventChartsTab: React.FC<{ eventId: number | string | undefined }> 
     ],
   }
 
-  if (!numericEventId) return null
+  if (!eventId) return null
 
   return (
     <Grid sx={{ backgroundColor: '#fff', height: 400 }} container flexWrap={'wrap'}>

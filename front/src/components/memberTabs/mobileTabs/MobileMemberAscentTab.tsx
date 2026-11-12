@@ -3,9 +3,9 @@ import React, { useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { Card, CircularProgress, Container, Grid, Typography } from '@mui/material'
 
-import { AscentItem } from '../../../types/api'
+import { MemberAscentItem } from '../../../types/api'
 
-interface MemberAscentItem extends AscentItem {
+interface MemberAscent extends MemberAscentItem {
   mount_name?: string
   rout_comp?: string
   event_name?: string
@@ -28,7 +28,7 @@ export const MobileMemberAscentTab: React.FC<MobileMemberAscentTabProps> = ({ is
       </Container>
     )
 
-  const renderAscentItem = (ascentItem: MemberAscentItem) => {
+  const renderAscentItem = (ascentItem: MemberAscent) => {
     const ascDate = format(parseISO(ascentItem.asc_date || ''), 'dd.MM.yyyy')
     const timeFinish = ascentItem.asc_timesf
       ? format(parseISO(ascentItem.asc_timesf || ''), 'dd.MM.yyyy HH:mm')

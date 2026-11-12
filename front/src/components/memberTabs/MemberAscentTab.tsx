@@ -12,19 +12,12 @@ import { GridEditInputCell } from '@mui/x-data-grid'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { MobileMemberAscentTab } from './mobileTabs/MobileMemberAscentTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import type { AscentItem } from '../../types/api'
+import type { MemberAscentItem } from '../../types/api'
 import type { GridRowId, GridColDef } from '@mui/x-data-grid'
 
-interface AscentRow extends AscentItem {
+interface AscentRow extends MemberAscentItem {
   isNew?: boolean
   mount_name_disp?: string
-  rout_comp?: string
-  event_name?: string
-  rout_mount?: string
-  mount_rai?: string
-  rai_name?: string
-  rai_reg?: string
-  region_name?: string
   [key: string]: unknown
 }
 
@@ -205,7 +198,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
   }
 
   if (!memberId) return null
-  if (isMobile) return <MobileMemberAscentTab isLoading={isLoading} data={data as any} />
+  if (isMobile) return <MobileMemberAscentTab isLoading={isLoading} data={data} />
 
   return (
     <EditableTable<AscentRow>

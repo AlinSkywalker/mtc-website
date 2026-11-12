@@ -116,7 +116,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
       headerName: 'Тип',
       width: 120,
       editable: !readOnly,
-      renderEditCell: (props: GridCellParams) => (
+      renderEditCell: (props: any) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },

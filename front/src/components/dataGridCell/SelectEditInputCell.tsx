@@ -151,7 +151,7 @@ export function SelectEditInputCell({
 
   const handleChange = (newValue: DictionaryMappedItem | null) => {
     setAutocompleteValue(newValue ?? autocompleteValue)
-    apiRef.current.setEditCellValue({ id, field, value: newValue?.name || '' })
+    apiRef.current.setEditCellValue({ id, field: field || '', value: newValue?.name || '' })
     apiRef.current.setEditCellValue({ id, field: nameField || '', value: newValue?.id || '' })
     if (pickMap) {
       Object.keys(pickMap).forEach((pickMapItem) => {

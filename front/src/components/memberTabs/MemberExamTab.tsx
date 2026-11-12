@@ -9,10 +9,11 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { MobileMemberExamTab } from './mobileTabs/MobileMemberExamTab'
 import type { MemberExamItem } from '../../types/api'
-import type { GridRowId, GridCellParams } from '@mui/x-data-grid'
+import type { GridRowId, GridCellParams, GridColDef } from '@mui/x-data-grid'
 
 interface ExamRow extends MemberExamItem {
   isNew?: boolean
+  [key: string]: unknown
 }
 
 interface MemberExamTabProps {
@@ -25,7 +26,7 @@ const defaultItem: Omit<ExamRow, 'id' | 'zachmemb'> = {
   zach_e2: 0,
   zach_e1: 0,
   zach_grade: '',
-  zach_date: null,
+  zach_date: '',
 }
 
 const validationSchema = Yup.object({
@@ -39,11 +40,11 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
   const isMobile = useIsMobile()
   const { isLoading, data } = useFetchMemberExamList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<ExamRow[]>(data ?? [])
+  const [rows, setRows] = React.useState<ExamRow[]>(data as ExamRow[] ?? [])
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
 
   React.useEffect(() => {
-    setRows(data ?? [])
+    setRows(data as ExamRow[] ?? [])
   }, [data])
 
   const handleSaveNewItem = (data: ExamRow) => {
@@ -62,7 +63,7 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
     return apiClient.post(`/api/memberList/${memberId}/exam/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: GridColDef<ExamRow>[] = [
     {
       field: 'zach_name',
       headerName: 'Зачет',

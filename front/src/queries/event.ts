@@ -13,6 +13,7 @@ import type {
   EventSmenaItem,
   EventStatisticsItem,
   ChartDataPoint,
+  EventAscentChartDataPoint,
 } from '../types/api'
 
 export function useFetchEventList(show = 'all') {
@@ -192,7 +193,7 @@ export function useFetchEventAscentChartData(eventId: number | undefined | null)
   let fetchUrl = `/api/eventList/${eventId}/ascentChart`
   return useQuery({
     queryKey: ['event', eventId, 'ascentChart'],
-    queryFn: async (): Promise<ChartDataPoint[]> => {
+    queryFn: async (): Promise<EventAscentChartDataPoint[]> => {
       if (!eventId) return []
       const { data } = await apiClient.get(fetchUrl)
       return data

@@ -15,15 +15,11 @@ import {
 } from '../../queries/dictionary'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import type { MemberLabaAscentItem } from '../../types/api'
-import type { GridRowId, GridCellParams, GridColDef } from '@mui/x-data-grid'
+import type { GridRowId, GridColDef } from '@mui/x-data-grid'
 
 interface LabaAscentRow extends MemberLabaAscentItem {
   isNew?: boolean
-  laba_name?: string
-  labatr_name?: string
-  labatr_sl?: string
-  ascent_belay?: string
-  ascent_type?: string
+  [key: string]: unknown
 }
 
 interface MemberLabaAscentTabProps {
@@ -51,11 +47,11 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
   const isMobile = useIsMobile()
   const { isLoading, data } = useFetchMemberLabaAscentList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<LabaAscentRow[]>(data ?? [])
+  const [rows, setRows] = React.useState<LabaAscentRow[]>(data as LabaAscentRow[] ?? [])
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
 
   React.useEffect(() => {
-    setRows(data ?? [])
+    setRows(data as LabaAscentRow[] ?? [])
   }, [data])
 
   const handleSaveNewItem = (data: LabaAscentRow) => {

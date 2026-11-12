@@ -1,12 +1,13 @@
 import apiClient from '../api/api'
 import type {
-  ChartDataPoint,
   EventItem,
   MemberAscentItem,
   MemberItem,
   MemberExamItem,
   MemberLabaAscentItem,
   MemberSportCategoryItem,
+  EquipmentItem,
+  MemberAscentChartDataPoint,
 } from '../types/api'
 import { useQuery } from '@tanstack/react-query'
 import { parseISO } from 'date-fns'
@@ -109,7 +110,7 @@ export function useFetchMemberLabaAscentList(id: number | undefined | null) {
 export function useFetchMemberEquipmentList(id: number | undefined | null) {
   return useQuery({
     queryKey: ['member', id, 'equipment'],
-    queryFn: async (): Promise<unknown[]> => {
+    queryFn: async (): Promise<EquipmentItem[]> => {
       if (!id) return []
       const { data } = await apiClient.get(`/api/memberList/${id}/equipment`)
       return data
@@ -129,8 +130,8 @@ export function useExternalFetchMember(id: number) {
 }
 
 export interface AscentChartParams {
-  dateFrom?: string
-  dateTo?: string
+  dateFrom?: string | null
+  dateTo?: string | null
 }
 
 export function useFetchMemberAscentChartList(id: number, params?: AscentChartParams) {
@@ -143,7 +144,7 @@ export function useFetchMemberAscentChartList(id: number, params?: AscentChartPa
   }
   return useQuery({
     queryKey: ['member', id, 'ascentChart', params],
-    queryFn: async (): Promise<ChartDataPoint[]> => {
+    queryFn: async (): Promise<MemberAscentChartDataPoint[]> => {
       const { data } = await apiClient.get(queryUrl)
       return data
     },
