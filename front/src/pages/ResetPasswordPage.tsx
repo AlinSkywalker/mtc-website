@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -14,22 +14,27 @@ import { Typography } from '@mui/material'
 import MtcImage from '../assets/mtc_black.png'
 import { SetNewPasswordForm } from '../components/forms/SetNewPasswordForm'
 
+interface ResetPasswordFormData {
+  username: string
+}
+
 const validationSchema = Yup.object({
   username: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-const defaultValues = {
+const defaultValues: ResetPasswordFormData = {
   username: '',
 }
+
 export const ResetPasswordPage = () => {
   const {
     handleSubmit,
     formState: { errors },
     control,
-  } = useForm({ defaultValues, resolver: yupResolver(validationSchema) })
+  } = useForm<ResetPasswordFormData>({ defaultValues, resolver: yupResolver(validationSchema) })
 
-  const [serverResponse, setServerResponse] = useState('')
-  const [serverResponseType, setServerResponseType] = useState('')
+  const [serverResponse, setServerResponse] = useState<string>('')
+  const [serverResponseType, setServerResponseType] = useState<string>('')
 
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
@@ -45,16 +50,14 @@ export const ResetPasswordPage = () => {
             setIsValidToken(true)
           }
         })
-        .catch((error) => {
+        .catch(() => {
           setIsValidToken(false)
         })
     }
-  }, [isSetPasswordForm])
+  }, [isSetPasswordForm, token])
 
-  const handleResetPassword = (data, e) => {
-    e.preventDefault()
+  const handleResetPassword = (data: ResetPasswordFormData) => {
     const { username } = data
-    // navigate('/profile')
     return apiClient
       .post('/api/reset-password', { username })
       .then((response) => {
@@ -66,7 +69,7 @@ export const ResetPasswordPage = () => {
         }
       })
       .catch((error) => {
-        setServerResponse(error)
+        setServerResponse(String(error))
         setServerResponseType('error')
       })
   }
@@ -88,7 +91,7 @@ export const ResetPasswordPage = () => {
               {...field}
               variant='outlined'
               label='Email'
-              error={errors[field.name]}
+              error={!!errors[field.name]}
               helperText={errors[field.name]?.message}
               fullWidth
             />

@@ -1,5 +1,4 @@
 import { Container, Grid, Link, Typography } from '@mui/material'
-import React from 'react'
 
 export const NotFoundPage = () => {
   return (

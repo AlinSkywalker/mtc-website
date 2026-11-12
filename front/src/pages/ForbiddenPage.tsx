@@ -1,14 +1,13 @@
 import { Container, Grid, Typography } from '@mui/material'
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 
 import HttpsIcon from '@mui/icons-material/Https'
 import { AuthContext } from '../components/AuthContext'
 
 export const ForbiddenPage = () => {
-  const {
-    userInfo: { memberId },
-  } = useContext(AuthContext)
-  if (!memberId) return
+  const authContext = useContext(AuthContext)
+  const memberId = authContext?.userInfo?.memberId
+  if (!memberId) return null
 
   return (
     <Container

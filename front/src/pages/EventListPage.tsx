@@ -1,4 +1,3 @@
-import React from 'react'
 import { EventListTable } from '../components/eventTabs/tables/EventListTable'
 import { MobileEventListTable } from '../components/eventTabs/mobileTables/MobileEventListTable'
 import { useIsMobile } from '../hooks/useIsMobile'

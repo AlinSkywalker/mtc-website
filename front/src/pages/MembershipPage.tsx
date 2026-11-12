@@ -1,5 +1,5 @@
 import { Button, Container, Grid, Typography } from '@mui/material'
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import MembershipQr from '../assets/membership_qr.jpg'
 import apiClient from '../api/api'
 import { useSnackbar } from 'notistack'
@@ -8,9 +8,8 @@ import { AuthContext } from '../components/AuthContext'
 export const MembershipPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const {
-    userInfo: { isClubMember },
-  } = useContext(AuthContext)
+  const authContext = useContext(AuthContext)
+  const isClubMember = authContext?.userInfo?.isClubMember
 
   const { enqueueSnackbar } = useSnackbar()
 
@@ -25,14 +24,15 @@ export const MembershipPage = () => {
           autoHideDuration: 2000,
         })
       })
-      .catch((error) => {
+      .catch((error: { response?: { data?: { message?: string } } }) => {
         setIsSubmitting(false)
-        enqueueSnackbar(error.response.data.message, {
+        enqueueSnackbar(error.response?.data?.message || 'Произошла ошибка', {
           variant: 'error',
           autoHideDuration: 2000,
         })
       })
   }
+
   return (
     <Container
       maxWidth={false}

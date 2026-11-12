@@ -3,10 +3,10 @@ import TextField from '@mui/material/TextField'
 import { IconButton } from '@mui/material'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
-import { FieldError, UseFormRegisterReturn } from 'react-hook-form'
+import { FieldError, ControllerRenderProps, FieldValues, UseFormStateReturn } from 'react-hook-form'
 
 interface PasswordFieldProps {
-  field: UseFormRegisterReturn
+  field: ControllerRenderProps<FieldValues, any>
   errors: Record<string, FieldError | undefined>
   label: string
 }

@@ -16,52 +16,59 @@ import { MemberInfoForm } from '../components/forms/MemberInfoForm'
 import { MemberLabaAscentTab } from '../components/memberTabs/MemberLabaAscentTab'
 import { MemberEquipmentTab } from '../components/memberTabs/MemberEquipmentTab'
 import { MemberChartsTab } from '../components/memberTabs/MemberChartsTab'
+import type { MemberItem } from '../types/api'
+
+interface MemberTab {
+  name: string
+  label: string
+  component: React.ReactNode
+}
 
 export const MemberInfoPage = () => {
-  const [value, setValue] = React.useState(0)
-  const handleChange = (event, newValue) => {
+  const [value, setValue] = React.useState<number>(0)
+  const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
   }
   const location = useLocation()
   const locationSplitted = location.pathname.split('/')
   const currentId = locationSplitted[locationSplitted.length - 1]
-  const { isLoading, data } = useFetchMember(currentId)
+  const { isLoading, data } = useFetchMember(Number(currentId))
 
-  const memberTabs = [
+  const memberTabs: MemberTab[] = [
     {
       name: 'ascents',
       label: 'Восхождения',
-      component: <MemberAscentTab memberId={currentId} />,
+      component: <MemberAscentTab memberId={Number(currentId)} />,
     },
     {
       name: 'labaAscents',
       label: 'Тренировки',
-      component: <MemberLabaAscentTab memberId={currentId} />,
+      component: <MemberLabaAscentTab memberId={Number(currentId)} />,
     },
     {
       name: 'equipment',
       label: 'Снаряжение',
-      component: <MemberEquipmentTab memberId={currentId} />,
+      component: <MemberEquipmentTab memberId={Number(currentId)} />,
     },
     {
       name: 'exam',
       label: 'Зачеты',
-      component: <MemberExamTab memberId={currentId} />,
+      component: <MemberExamTab memberId={Number(currentId)} />,
     },
     {
       name: 'sportCategory',
       label: 'Разряды/Категории',
-      component: <MemberSportCategoryTab memberId={currentId} />,
+      component: <MemberSportCategoryTab memberId={Number(currentId)} />,
     },
     {
       name: 'event',
       label: 'Мероприятия',
-      component: <MemberEventTab memberId={currentId} />,
+      component: <MemberEventTab memberId={Number(currentId)} />,
     },
     {
       name: 'charts',
       label: 'Графики',
-      component: <MemberChartsTab memberId={currentId} />,
+      component: <MemberChartsTab memberId={Number(currentId)} />,
     },
   ]
 
@@ -81,7 +88,7 @@ export const MemberInfoPage = () => {
       maxWidth={false}
       sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
     >
-      <MemberInfoForm memberData={data} isLoading={isLoading} />
+      <MemberInfoForm memberData={data as MemberItem | undefined} isLoading={isLoading} />
       <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs onChange={handleChange} variant='scrollable' scrollButtons='auto' value={value}>

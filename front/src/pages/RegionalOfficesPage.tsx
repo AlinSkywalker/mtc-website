@@ -1,13 +1,11 @@
-import React from 'react'
 import { Typography, Grid, Container } from '@mui/material'
 import { useFetchRegionalOffices } from '../queries/regionalOffices'
+import type { RegionalOfficeItem } from '../types/api'
 
 export const RegionalOfficesPage = () => {
   const { data } = useFetchRegionalOffices()
 
-  const renderRegionalOffice = (
-    /** @type {{ id: number; sub_name: string ; fio: string ; tel_1: string ; memb_email: string ; }} */ regionalOffice,
-  ) => {
+  const renderRegionalOffice = (regionalOffice: RegionalOfficeItem) => {
     return (
       <Grid key={regionalOffice.id} sx={{ mb: 1 }}>
         <Typography variant='h5' fontWeight={600}>
@@ -19,6 +17,7 @@ export const RegionalOfficesPage = () => {
       </Grid>
     )
   }
+
   return (
     <Container
       maxWidth={false}

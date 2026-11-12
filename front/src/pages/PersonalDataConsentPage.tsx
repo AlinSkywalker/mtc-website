@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Typography, Button, Grid, Container } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
@@ -7,6 +6,7 @@ export const PersonalDataConsentPage = () => {
   const navigate = useNavigate()
 
   const pStyle = { mb: 2 }
+
   return (
     <Container
       maxWidth={false}
@@ -14,8 +14,6 @@ export const PersonalDataConsentPage = () => {
     >
       <Grid
         container
-        // justifyContent='center'
-        // alignItems='center'
         sx={{ width: '100%' }}
       >
         <Grid

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react'
 import Container from '@mui/material/Container'
+import React, { useEffect } from 'react'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import TabList from '@mui/lab/TabList'
@@ -16,7 +16,13 @@ import { RouteDictionaryTab } from '../components/dictionaryTabs/RouteDictionary
 import { useNavigate, useLocation } from 'react-router-dom'
 import { EquipmentTemplateTab } from '../components/dictionaryTabs/EquipmentTemplateTab'
 
-const dictionaryTabs = [
+interface DictionaryTab {
+  name: string
+  label: string
+  component: React.ReactNode
+}
+
+const dictionaryTabs: DictionaryTab[] = [
   {
     name: 'region',
     label: 'Регионы',
@@ -71,16 +77,17 @@ export const DictionaryPage = () => {
   const locationSplitted = location.pathname.split('/')
   const currentDictionary = locationSplitted[locationSplitted.length - 1]
 
-  const [value, setValue] = React.useState(
+  const [value, setValue] = React.useState<number>(
     currentDictionary !== 'dictionary'
-      ? dictionaryTabs.findIndex((item) => item.name == currentDictionary)
+      ? dictionaryTabs.findIndex((item) => item.name === currentDictionary)
       : 0,
   )
+
   useEffect(() => {
-    if (currentDictionary == 'dictionary') setValue(0)
+    if (currentDictionary === 'dictionary') setValue(0)
   }, [currentDictionary])
 
-  const handleChange = (event, newValue) => {
+  const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
     navigate(`/crm/dictionary/${dictionaryTabs[newValue].name}`)
   }

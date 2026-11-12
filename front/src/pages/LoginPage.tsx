@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -15,41 +15,46 @@ import { Typography } from '@mui/material'
 import MtcImage from '../assets/mtc_black.png'
 import { PasswordField } from '../components/formFields/PasswordField'
 
+interface LoginFormData {
+  username: string
+  password: string
+}
+
 const validationSchema = Yup.object({
   username: Yup.string().required('Поле обязательно для заполнения'),
   password: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-const defaultValues = {
+const defaultValues: LoginFormData = {
   username: '',
   password: '',
 }
+
 export const LoginPage = () => {
   const {
     handleSubmit,
     formState: { errors },
     control,
-  } = useForm({ defaultValues, resolver: yupResolver(validationSchema) })
+  } = useForm<LoginFormData>({ defaultValues, resolver: yupResolver(validationSchema) })
 
-  const { setIsAuthenticated, setUserInfo } = useContext(AuthContext)
+  const authContext = useContext(AuthContext)
+  const setIsAuthenticated = authContext?.setIsAuthenticated!
+  const setUserInfo = authContext?.setUserInfo!
 
   const [serverError, setServerError] = useState(false)
-  const handleLogin = (data, e) => {
-    e.preventDefault()
+
+  const handleLogin = (data: LoginFormData) => {
 
     const { username, password } = data
-    // navigate('/profile')
     return apiClient
       .post('/api/login', { username, password })
       .then((response) => {
-        // Handle successful login
         const { token, user_role, user_id, user_member_id } = response.data
         setIsAuthenticated(true)
-        setUserInfo({ id: user_id, role: user_role, memberId: user_member_id })
+        setUserInfo({ id: user_id, role: user_role, memberId: user_member_id, isClubMember: false, isBoardMember: false })
         localStorage.setItem('token', token)
       })
       .catch((error) => {
-        // Handle login error
         console.error(error)
         setServerError(true)
       })
@@ -87,7 +92,7 @@ export const LoginPage = () => {
                       {...field}
                       variant='outlined'
                       label='Email'
-                      error={errors[field.name]}
+                      error={!!errors[field.name]}
                       helperText={errors[field.name]?.message}
                       fullWidth
                     />
@@ -97,7 +102,7 @@ export const LoginPage = () => {
                   name='password'
                   control={control}
                   render={({ field }) => (
-                    <PasswordField field={field} errors={errors} label='Пароль' />
+                    <PasswordField field={field as any} errors={errors as any} label='Пароль' />
                   )}
                 />
                 <Grid>

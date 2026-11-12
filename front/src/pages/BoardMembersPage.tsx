@@ -1,15 +1,12 @@
-import React from 'react'
-
 import { Typography, Grid, Container } from '@mui/material'
 import { useFetchBoardMembers } from '../queries/boardMembers'
 import DefaultImage from '../assets/default_profile.jpg'
+import type { BoardMemberItem } from '../types/api'
 
 export const BoardMembersPage = () => {
   const { data } = useFetchBoardMembers()
 
-  const renderBoardMember = (
-    /** @type {{ id: number; position: string ; fio: string ; tel_1: string ; memb_email: string ; }} */ boardMember,
-  ) => {
+  const renderBoardMember = (boardMember: BoardMemberItem) => {
     return (
       <Grid key={boardMember.id} sx={{ mb: 1 }}>
         <Typography variant='h5' fontWeight={600} sx={{ mb: 1 }}>
@@ -28,6 +25,7 @@ export const BoardMembersPage = () => {
       </Grid>
     )
   }
+
   return (
     <Container
       maxWidth={false}
