@@ -115,9 +115,9 @@ export interface RouteItem {
 export interface SummitItem {
   id: number
   mount_name: string
+  mount_rai: number
   mount_desc?: string
   mount_height?: number
-  mount_rai?: number
   updated_date?: string
 }
 
@@ -253,6 +253,7 @@ export interface EventItem {
   st_fio?: string
   doctor_fio?: string
   base_name?: string
+  raion_id_list?: number[]
   [key: string]: unknown
 }
 

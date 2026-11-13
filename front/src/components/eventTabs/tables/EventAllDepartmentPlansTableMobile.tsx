@@ -20,7 +20,7 @@ interface EventAllDepartmentPlansTableMobileProps {
   eventId: number | undefined | null
   eventStart: string
   eventFinish: string
-  eventDistrict?: string
+  eventDistrict?: number
 }
 
 export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlansTableMobileProps> = ({
@@ -58,12 +58,12 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
 
   const handleOpenDialog =
     (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
-    () => {
-      setSelectedDepartmentId(departmentId)
-      setSelectedDate(date)
-      setSelectedPlan(plan)
-      setDialogOpen(true)
-    }
+      () => {
+        setSelectedDepartmentId(departmentId)
+        setSelectedDate(date)
+        setSelectedPlan(plan)
+        setDialogOpen(true)
+      }
 
   // Build a map: "YYYY-MM-DD" -> { departmentId -> [plans] }
   const plansByDateAndDept = useMemo<Record<string, Record<number, DepartPlanItem[]>>>(() => {

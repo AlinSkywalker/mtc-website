@@ -1,3 +1,4 @@
+import React from 'react'
 import { type GridColDef, GRID_DATE_COL_DEF, GRID_DATETIME_COL_DEF, useGridApiContext, type GridRowId } from '@mui/x-data-grid'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
@@ -38,16 +39,20 @@ const GridEditDateInput = styled(InputBase)({
   padding: '0 9px',
 })
 
-function WrappedGridEditDateInput(props: { InputProps?: Record<string, unknown>; focused?: boolean;[key: string]: unknown }) {
+const WrappedGridEditDateInput = React.forwardRef(function WrappedGridEditDateInput(
+  props: { InputProps?: Record<string, unknown>; focused?: boolean; [key: string]: unknown },
+  ref: React.Ref<HTMLDivElement>,
+) {
   const { InputProps, focused, ...other } = props
   return (
     <GridEditDateInput
       fullWidth
       {...InputProps}
       {...other}
+      ref={ref}
     />
   )
-}
+})
 
 function dateIsValid(date: Date | null | undefined): boolean {
   return date instanceof Date && !isNaN(date.getTime())
@@ -61,6 +66,7 @@ function GridEditDateCell({ id, field, value, colDef, row }: {
   row: Record<string, unknown>
 }) {
   const apiRef = useGridApiContext()
+  const wrapperRef = React.useRef<HTMLDivElement>(null)
   const Component = colDef.type === 'dateTime' ? DateTimePicker : DatePicker
   const handleChange = (newValue: Date | null) => {
     const dateFormat = colDef.type === 'dateTime' ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd'
@@ -86,12 +92,20 @@ function GridEditDateCell({ id, field, value, colDef, row }: {
     maxDate = new Date(row[colDef.maxDate] as string)
   }
   return (
-    <Component
-      value={pickerValue}
-      onChange={handleChange}
-      slots={{ textField: WrappedGridEditDateInput }}
-      minDate={minDate}
-      maxDate={maxDate}
-    />
+    <div ref={wrapperRef} style={{ width: '100%' }}>
+      <Component
+        value={pickerValue}
+        onChange={handleChange}
+        enableAccessibleFieldDOMStructure={false}
+        slots={{ textField: WrappedGridEditDateInput }}
+        slotProps={{
+          popper: {
+            anchorEl: () => wrapperRef.current as HTMLElement,
+          },
+        }}
+        minDate={minDate}
+        maxDate={maxDate}
+      />
+    </div>
   )
 }

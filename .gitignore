@@ -4,3 +4,4 @@ node_modules/
 
 back/uploads_mtc/
 front/build/
+front/dist/src

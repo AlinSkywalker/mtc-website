@@ -23,14 +23,14 @@ import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartm
 import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
 import { useFetchDictionaryByName } from '../../../queries/dictionary'
 import { useIsMobile } from '../../../hooks/useIsMobile'
-import type { DepartPlanItem } from '../../../types/api'
+import type { DepartPlanItem, RouteItem, SummitItem } from '../../../types/api'
 
 interface EventDepartmentPlanDialogProps {
   eventId: number | undefined | null
   departmentId: number | undefined | null
   date: string
   plan?: DepartPlanItem | null
-  fixedDistrict?: string[]
+  fixedDistrict?: number[]
   open: boolean
   setOpen: (open: boolean) => void
 }
@@ -104,24 +104,24 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
     ?.filter((m): m is { member_id: number; member_fio: string } => !!m?.member_id && !!m?.member_fio)
     .map((m) => ({ id: m.member_id, name: m.member_fio }))
 
-  const { data: summitData } = useFetchDictionaryByName({
+  const { data: summitData } = useFetchDictionaryByName<SummitItem>({
     dictionaryName: 'summitDictionary',
     returnType: 'arrayType',
   })
-  const summitOptions = (summitData as ({ mount_rai?: string; id: number; mount_name: string } | undefined)[] | undefined)
-    ?.filter((item): item is { mount_rai?: string; id: number; mount_name: string } => !!item && (fixedDistrict?.includes(item.mount_rai ?? '') ?? false))
+  const summitOptions = summitData
+    ?.filter((item) => !!item && (fixedDistrict?.includes(item.mount_rai) ?? false))
     ?.map((s) => ({ id: s.id, name: s.mount_name }))
 
-  const { data: routeData } = useFetchDictionaryByName({
+  const { data: routeData } = useFetchDictionaryByName<RouteItem>({
     dictionaryName: 'routeDictionary',
     returnType: 'arrayType',
   })
   const routeOptions = routeData
     ? selectedMountId
-      ? (routeData as { id: number; rout_mount?: number; rout_name: string }[])
+      ? routeData
         .filter((r) => r.rout_mount === selectedMountId)
-        .map((r) => ({ id: r.id, name: r.rout_name }))
-      : (routeData as { id: number; rout_name: string }[]).map((r) => ({ id: r.id, name: r.rout_name }))
+        .map((r) => ({ id: r.id, name: r.rout_name, comp: r.rout_comp, head: r.rout_sup }))
+      : routeData.map((r) => ({ id: r.id, name: r.rout_name, comp: r.rout_comp, head: r.rout_sup }))
     : []
 
   React.useEffect(() => {
@@ -345,7 +345,14 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                       </MenuItem>
                       {routeOptions?.map((r) => (
                         <MenuItem key={r.id} value={r.name}>
-                          {r.name}
+                          <Box>
+                            <Typography variant='body1'>{r.name}</Typography>
+                            {(r.comp || r.head) && (
+                              <Typography variant='caption' color='text.secondary'>
+                                {[r.comp, r.head].filter(Boolean).join(', ')}
+                              </Typography>
+                            )}
+                          </Box>
                         </MenuItem>
                       ))}
                     </TextField>

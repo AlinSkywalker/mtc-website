@@ -11,6 +11,7 @@ import Button from '@mui/material/Button'
 import { Box } from '@mui/material'
 import MenuItem from '@mui/material/MenuItem'
 import ListItemText from '@mui/material/ListItemText'
+import { DistrictItem, RegionItem, RouteItem, SummitItem } from '../../types/api'
 
 interface MappedDictItem {
   id: string | number
@@ -19,7 +20,7 @@ interface MappedDictItem {
   secondary: string
 }
 
-function mapDictionaryData(dictionaryName: string, dictionaryData: Record<string, unknown>[] = []): MappedDictItem[] {
+function mapDictionaryData(dictionaryName: string, dictionaryData: any[] = []): MappedDictItem[] {
   return dictionaryData.map((item) => {
     let itemName = ''
     let secondary = ''
@@ -27,28 +28,15 @@ function mapDictionaryData(dictionaryName: string, dictionaryData: Record<string
       case 'regionDictionary':
         itemName = String(item.region_name ?? '')
         break
-      case 'cityDictionary':
-        itemName = String(item.city_name ?? '')
-        break
       case 'districtDictionary':
         itemName = String(item.rai_name ?? '')
-        break
-      case 'laboratoryDictionary':
-        itemName = String(item.laba_name ?? '')
         break
       case 'summitDictionary':
         itemName = String(item.mount_name ?? '')
         secondary = `${item.mount_height} м`
         break
-      case 'routeDictionary':
-        itemName = String(item.rout_name ?? '')
-        secondary = `КС: ${item.rout_comp}`
-        break
       case 'contractorDictionary':
         itemName = String(item.cont_fio ?? '')
-        break
-      case 'baseDictionary':
-        itemName = String(item.base_name ?? '')
         break
       default:
         itemName = ''
@@ -75,9 +63,10 @@ export function EditCascadeSelectMenu({
   row: Record<string, unknown>
   finishDictionary?: string
   displayField: string
-  fixedDistrict?: string[]
+  fixedDistrict?: number[]
   nameField?: string
 }) {
+  console.log('fixedDistrict', fixedDistrict)
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null)
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget)
@@ -89,32 +78,32 @@ export function EditCascadeSelectMenu({
 
   const open = Boolean(anchorEl)
   const { region_name, rai_reg, rai_name, mount_rai, mount_name, rout_mount, rout_name } = row
-  const { data: regionData } = useFetchDictionaryByName({
+  const { data: regionData } = useFetchDictionaryByName<RegionItem>({
     dictionaryName: 'regionDictionary',
     returnType: 'arrayType',
   })
-  const { data: districtData } = useFetchDictionaryByName({
+  const { data: districtData } = useFetchDictionaryByName<DistrictItem>({
     dictionaryName: 'districtDictionary',
     returnType: 'arrayType',
   })
-  const { data: summitData } = useFetchDictionaryByName({
+  const { data: summitData } = useFetchDictionaryByName<SummitItem>({
     dictionaryName: 'summitDictionary',
     returnType: 'arrayType',
   })
-  const { data: routeData } = useFetchDictionaryByName({
+  const { data: routeData } = useFetchDictionaryByName<RouteItem>({
     dictionaryName: 'routeDictionary',
     returnType: 'arrayType',
   })
 
-  const regionMappedData = mapDictionaryData('regionDictionary', regionData as Record<string, unknown>[])
-  const districtMappedData = mapDictionaryData('districtDictionary', districtData as Record<string, unknown>[])
+  const regionMappedData = mapDictionaryData('regionDictionary', regionData)
+  const districtMappedData = mapDictionaryData('districtDictionary', districtData)
   const summitMappedData = mapDictionaryData(
     'summitDictionary',
     fixedDistrict
-      ? (summitData as Record<string, unknown>[])?.filter((item) => fixedDistrict.includes(String(item.mount_rai)))
-      : (summitData as Record<string, unknown>[]),
+      ? (summitData)?.filter((item) => fixedDistrict.includes(item.mount_rai))
+      : (summitData),
   )
-  const routeMappedData = mapDictionaryData('routeDictionary', routeData as Record<string, unknown>[])
+  const routeMappedData = mapDictionaryData('routeDictionary', routeData)
 
   const [regionAutocompleteOptions, setRegionAutocompleteOptions] = useState<MappedDictItem[]>(regionMappedData)
   const [regionAutocompleteValue, setRegionAutocompleteValue] = useState<MappedDictItem>({

@@ -69,7 +69,7 @@ export const ProfilePage = () => {
   return (
     <Container
       maxWidth={false}
-      sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' }, overflowY: 'scroll' }}
+      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' }, overflowY: 'scroll' }}
     >
       <ProfileForm
         handleSaveProfileData={handleSaveProfileData}

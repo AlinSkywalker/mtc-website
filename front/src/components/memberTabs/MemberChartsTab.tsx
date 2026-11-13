@@ -127,12 +127,14 @@ export const MemberChartsTab: React.FC<MemberChartsTabProps> = ({ memberId }) =>
           value={dateFrom}
           onChange={(newValue) => setDateFrom(newValue)}
           sx={{ width: 180 }}
+          slotProps={{ field: { clearable: true, onClear: () => setDateFrom(null) } }}
         />
         <DatePicker
           label='Дата до'
           value={dateTo}
           onChange={(newValue) => setDateTo(newValue)}
           sx={{ width: 180 }}
+          slotProps={{ field: { clearable: true, onClear: () => setDateTo(null) } }}
         />
       </Grid>
       <Grid sx={{ flex: 1 }}>

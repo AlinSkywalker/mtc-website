@@ -6,10 +6,8 @@ const express = require("express");
 const passport = require("passport");
 const JwtStrategy = require("passport-jwt").Strategy;
 const ExtractJwt = require("passport-jwt").ExtractJwt;
-const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
-const bodyParser = require("body-parser");
 const fileUpload = require("express-fileupload");
 
 
@@ -78,45 +76,18 @@ const jwtOptions = {
 
 passport.use(
   new JwtStrategy(jwtOptions, function (jwt_payload, done) {
-    // console.log('jwt_payload', jwt_payload)
-    const token = jwt.sign(jwt_payload, jwtOptions.secretOrKey);
+
     if (jwt_payload.iat + 3 * 24 * 60 * 60 * 1000 < Date.now()) {
-      // pool.query(`DELETE FROM user_token WHERE token='${token}'`);
       return done(null, false);
     } else {
       return done(null, jwt_payload);
     }
-    // pool.query(`SELECT * FROM user_token ut RIGHT JOIN user u ON ut.user_id=u.id WHERE token='${token}'`, (error, result) => {
-    //   if (error) {
-    //     console.log(error);
-    //     return done(error, false);
-    //   }
-    //   const user = result[0];
-    //   if (user) {
-    //     return done(null, { ...user, token });
-    //   }
-    //   else {
-    //     return done(null, false);
-    //   }
-    // });
   })
 );
-
-passport.serializeUser(function (user, done) {
-  done(null, user.id);
-});
-
-passport.deserializeUser(function (id, done) {
-  User.findById(id, function (err, user) {
-    done(err, user);
-  });
-});
 
 const app = express();
 const port = 8000;
 
-// app.use(express.cookieParser());
-// app.use(bodyParser.json());
 app.use(
   session({
     secret: "keyboard cat",

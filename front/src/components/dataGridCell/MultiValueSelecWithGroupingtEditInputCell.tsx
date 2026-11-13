@@ -10,7 +10,7 @@ import Popper from '@mui/material/Popper'
 import { styled } from '@mui/material/styles'
 import './MultivalueAutocompleteWithGroup.css'
 import IconButton from '@mui/material/IconButton'
-import CreateIcon from '@mui/icons-material/KeyboardArrowDown'
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 import Popover from '@mui/material/Popover'
@@ -47,8 +47,6 @@ export function MultiValueSelecWithGroupingtEditInputCell({
   displayNameField,
   groupByField,
   labelField,
-  hasFocus,
-  colDef,
 }: MultiValueSelecWithGroupingtEditInputCellProps) {
   const { data: dictionaryData } = useFetchDictionaryByName({
     dictionaryName,
@@ -101,7 +99,7 @@ export function MultiValueSelecWithGroupingtEditInputCell({
         </Grid>
         <Grid flexShrink={0}>
           <IconButton onClick={handleClick}>
-            <CreateIcon />
+            <ArrowDropDownIcon />
           </IconButton>
         </Grid>
       </Grid>

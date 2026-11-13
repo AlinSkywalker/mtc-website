@@ -37,6 +37,7 @@ const defaultItem = {
   event_full_desc: '',
   ob_fio: '',
   st_fio: '',
+  organizer_fio: '',
   base_name: '',
   price: null,
   price_sport: null,
@@ -103,7 +104,6 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
         displayNameField='raion_name'
         groupByField='region_name'
         labelField='rai_name'
-        colDef={{}}
       />
     )
   }

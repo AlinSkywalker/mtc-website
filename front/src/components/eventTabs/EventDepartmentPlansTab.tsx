@@ -14,8 +14,8 @@ import { useIsMobile } from '../../hooks/useIsMobile'
 import type { DepartmentItem } from '../../types/api'
 
 export const EventDepartmentPlansTab: React.FC<{
-  eventId: number | string | undefined
-  eventDistrict: string[] | undefined
+  eventId: number | undefined
+  eventDistrict?: number[]
   eventStart: string
   eventFinish: string
 }> = ({ eventId, eventDistrict, eventStart, eventFinish }) => {
@@ -81,7 +81,7 @@ export const EventDepartmentPlansTab: React.FC<{
           <EventDepartmentPlansTable
             eventId={numericEventId}
             departmentId={Number(selectedDepartment)}
-            eventDistrict={eventDistrict?.[0] ?? undefined}
+            eventDistrict={eventDistrict}
             departmentStartDate={selectedDepartmentStartDate}
             departmentEndDate={selectedDepartmentEndDate}
           />

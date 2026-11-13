@@ -20,7 +20,7 @@ interface EventAllDepartmentPlansTableProps {
   eventId: number | undefined | null
   eventStart: string
   eventFinish: string
-  eventDistrict?: string
+  eventDistrict?: number
 }
 
 export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTableProps> = ({
@@ -46,12 +46,12 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
 
   const handleOpenDialog =
     (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
-    () => {
-      setSelectedDepartmentId(departmentId)
-      setSelectedDate(date)
-      setSelectedPlan(plan)
-      setDialogOpen(true)
-    }
+      () => {
+        setSelectedDepartmentId(departmentId)
+        setSelectedDate(date)
+        setSelectedPlan(plan)
+        setDialogOpen(true)
+      }
 
   const renderCell = (department: DepartmentItem, date: string) => {
     const plans = data?.filter(

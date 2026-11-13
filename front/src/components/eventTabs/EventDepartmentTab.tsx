@@ -76,7 +76,7 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
       component: (
         <EventDepartmentPlansTab
           eventId={event.id}
-          eventDistrict={event.raion_id_list as string[] | undefined}
+          eventDistrict={event.raion_id_list}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
         />

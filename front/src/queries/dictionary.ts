@@ -16,10 +16,16 @@ import type {
 } from '../types/api'
 
 // Generic dictionary
-export function useFetchDictionaryByName({ dictionaryName, returnType }: { dictionaryName: string; returnType: string }) {
+export function useFetchDictionaryByName<T = DictionaryItem>({
+  dictionaryName,
+  returnType,
+}: {
+  dictionaryName: string
+  returnType: string
+}) {
   return useQuery({
     queryKey: [dictionaryName, returnType],
-    queryFn: async (): Promise<DictionaryItem[]> => {
+    queryFn: async (): Promise<T[]> => {
       const { data } = await apiClient.get(`/api/${dictionaryName}?returnType=${returnType}`)
       return data
     },

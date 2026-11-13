@@ -26,7 +26,7 @@ import { GridRowModesModel, GridRowId, GridColDef } from '@mui/x-data-grid'
 interface EventDepartmentPlansTableProps {
   eventId: number | undefined | null
   departmentId: number | undefined | null
-  eventDistrict?: string
+  eventDistrict?: number[]
   departmentStartDate?: string
   departmentEndDate?: string
 }
@@ -203,7 +203,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       field: 'accept_day',
       headerName: '',
       width: 125,
-      renderCell: (params: { row: unknown; [key: string]: unknown }) => {
+      renderCell: (params: { row: unknown;[key: string]: unknown }) => {
         const buttonElement = useRef<HTMLButtonElement>(null)
         const r = params.row as ExtendedDepartPlanItem
         const isAscent = (r.type as string) === 'Восхождение'
