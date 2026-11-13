@@ -75,11 +75,13 @@ const eventStatisticRouter = (app, passport) => {
       queries.push(
         new Promise((resolve, reject) => {
           pool.query(
-            `SELECT count(em.id) as result_count FROM eventmemb em
+            `SELECT s.sub_name, count(em.id) as result_count FROM eventmemb em
                         LEFT JOIN member m on m.id=em.eventmemb_memb
                         LEFT JOIN city c on c.id=m.memb_city
+                        LEFT JOIN subekt s on s.id=c.city_sub
                         WHERE em.eventmemb_even=${id} AND m.memb_city IS NOT NULL
-                        GROUP BY city_sub`,
+                        GROUP BY city_sub, s.sub_name
+                        ORDER BY s.sub_name ASC`,
             (error, result) => {
               if (error) {
                 reject(error);
@@ -87,7 +89,9 @@ const eventStatisticRouter = (app, passport) => {
                 resolve({
                   id: "region",
                   statistics: "Регионы участников",
-                  result: result.length,
+                  result: result.length
+                    ? `${result.length} (${result.map((item) => item.sub_name).join(", ")})`
+                    : 0,
                 });
               }
             }
@@ -97,12 +101,14 @@ const eventStatisticRouter = (app, passport) => {
       queries.push(
         new Promise((resolve, reject) => {
           pool.query(
-            `SELECT count(em.id) as result_count FROM eventmemb em
+            `SELECT o.okr_name, count(em.id) as result_count FROM eventmemb em
                         LEFT JOIN member m on m.id=em.eventmemb_memb
                         LEFT JOIN city c on c.id=m.memb_city
                         LEFT JOIN subekt s on s.id=c.city_sub
+                        LEFT JOIN okrug o on o.id=s.sub_okr
                         WHERE em.eventmemb_even=${id} AND m.memb_city IS NOT NULL
-                        GROUP BY sub_okr`,
+                        GROUP BY sub_okr, o.okr_name
+                        ORDER BY o.okr_name ASC`,
             (error, result) => {
               if (error) {
                 reject(error);
@@ -110,7 +116,9 @@ const eventStatisticRouter = (app, passport) => {
                 resolve({
                   id: "okrug",
                   statistics: "Округа участников",
-                  result: result.length,
+                  result: result.length
+                    ? `${result.length} (${result.map((item) => item.okr_name).join(", ")})`
+                    : 0,
                 });
               }
             }
@@ -120,13 +128,15 @@ const eventStatisticRouter = (app, passport) => {
       queries.push(
         new Promise((resolve, reject) => {
           pool.query(
-            `SELECT count(em.id) as result_count FROM eventmemb em
+            `SELECT ctry.count_name, count(em.id) as result_count FROM eventmemb em
                         LEFT JOIN member m on m.id=em.eventmemb_memb
                         LEFT JOIN city c on c.id=m.memb_city
                         LEFT JOIN subekt s on s.id=c.city_sub
                         LEFT JOIN okrug o on o.id=s.sub_okr
+                        LEFT JOIN country ctry on ctry.id=o.okr_count
                         WHERE em.eventmemb_even=${id} AND m.memb_city IS NOT NULL
-                        GROUP BY okr_count`,
+                        GROUP BY okr_count, ctry.count_name
+                        ORDER BY ctry.count_name ASC`,
             (error, result) => {
               if (error) {
                 reject(error);
@@ -134,7 +144,9 @@ const eventStatisticRouter = (app, passport) => {
                 resolve({
                   id: "country",
                   statistics: "Страны участников",
-                  result: result.length,
+                  result: result.length
+                    ? `${result.length} (${result.map((item) => item.count_name).join(", ")})`
+                    : 0,
                 });
               }
             }

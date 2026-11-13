@@ -11,9 +11,7 @@ const eventProtocolRouter = (app, passport) => {
       pool.query(
         `SELECT mem.fio, IFNULL(m_s_c.ball, 'б/р') AS alprazr,d.depart_inst,
                 CASE
-                  WHEN d.depart_inst = mem.id AND d.depart_inst<>dp.ascent_head
-                      THEN 'Участник'
-                  WHEN d.depart_inst = mem.id
+                  WHEN d.depart_inst = mem.id AND d.depart_tip != 'СС' AND d.depart_tip != 'СМ'
                       THEN 'Инструктор'
                   WHEN dp.ascent_head = mem.id 
                       THEN 'Руководитель'
@@ -24,9 +22,9 @@ const eventProtocolRouter = (app, passport) => {
                 CASE
 	              WHEN COUNT(*) OVER (PARTITION BY dp.id) = 2
                       THEN 'в двойке'  
-                  WHEN d.depart_inst<>dp.ascent_head
-                      THEN 'в сп. гр.'
-                  ELSE 'в уч. гр.'
+                  WHEN d.depart_inst = dp.ascent_head AND d.depart_tip != 'СС' AND d.depart_tip != 'СМ'
+                      THEN 'в уч. гр.'
+                  ELSE 'в сп. гр.'
                   END AS group_type, dp.start, dp.id as dp_id
                 FROM depart_plan dp
                   LEFT JOIN route r on r.id=dp.route
