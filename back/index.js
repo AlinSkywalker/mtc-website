@@ -110,60 +110,13 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-
-
-
-
-app.post("/testEmail", (req, res) => {
-  // const mailOptions = {
-  //   ...defaultMailOptions,
-  //   to: "alinskywalker@yandex.ru", // Recipient's email address
-  //   subject: "Hello from Nodemailer", // Subject line
-  //   text: "This is a test email sent using Nodemailer!", // Plain text body
-  // };
-  // transporter.sendMail(mailOptions, (error, info) => {
-  //   if (error) {
-  //     console.log("Ошибка отправки:", error);
-  //   } else {
-  //     console.log("Successful send email");
-  //     res.json({});
-  //   }
-  // });
-  pool.query(`SELECT * FROM user`, (error, result) => {
-    if (error) {
-      console.log(error);
-      res.status(500).json({ success: false, message: error });
-      return;
-    }
-    const queries = [];
-    result.forEach(user => {
-      const hashPassword = bcrypt.hashSync(user.password, 10);
-      const query = new Promise((resolve, reject) => {
-        pool.query(
-          `UPDATE user SET password='${hashPassword}' WHERE id=${user.id}`,
-          (error, result) => {
-            if (error) {
-              reject(error);
-            } else {
-              resolve(result);
-            }
-          }
-        );
-      });
-      queries.push(query);
-    })
-
-  })
-
-});
-
 app.get(
   "/users",
   passport.authenticate("jwt", { session: false }),
   (req, res) => {
     pool.query("SELECT * FROM user", (error, result) => {
       if (error) console.log(error);
-      res.send(result);
+      res.send('ok');
     });
   }
 );
@@ -178,7 +131,7 @@ app.post(
         res.status(500).json({ success: false, message: error });
         return;
       }
-      res.send(result);
+      res.send('ok');
     });
   }
 );
