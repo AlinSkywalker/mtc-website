@@ -26,7 +26,10 @@ interface RegistrationFormData {
 
 const validationSchema = Yup.object({
   email: Yup.string().required('Поле обязательно для заполнения'),
-  fio: Yup.string().required('Поле обязательно для заполнения'),
+  fio: Yup.string()
+    .trim()
+    .transform((value) => value?.replace(/\s+/g, ' '))
+    .required('Поле обязательно для заполнения'),
   password: Yup.string().required('Поле обязательно для заполнения'),
   password_repeat: Yup.string()
     .required('Поле обязательно для заполнения')

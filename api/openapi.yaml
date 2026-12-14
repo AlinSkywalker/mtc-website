@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: MTC API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /regionalOffices/:
+    get:
+      operationId: listRegionalOffices
+      summary: List regional offices
+      responses:
+        '200':
+          description: List of regional offices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegionalOffice'
+        '500':
+          description: The database query failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionalOfficesError'
+components:
+  schemas:
+    RegionalOffice:
+      type: object
+      required:
+        - id
+        - director_member_id
+        - region
+        - created_date
+        - updated_date
+        - fio
+        - tel_1
+        - memb_email
+        - sub_name
+        - photo_preview
+      properties:
+        id:
+          type: integer
+        director_member_id:
+          type: [integer, 'null']
+        region:
+          type: [integer, 'null']
+        created_date:
+          type: [string, 'null']
+        updated_date:
+          type: [string, 'null']
+        fio:
+          type: [string, 'null']
+        tel_1:
+          type: [string, 'null']
+        memb_email:
+          type: [string, 'null']
+        sub_name:
+          type: [string, 'null']
+        photo_preview:
+          type: [string, 'null']
+    RegionalOfficesError:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          const: false
+        message:
+          type: object
+          additionalProperties: true

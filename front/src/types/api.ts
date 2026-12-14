@@ -554,19 +554,7 @@ export interface BoardMemberItem {
   photo_preview?: string
 }
 
-export interface RegionalOfficeItem {
-  id: number
-  director_member_id?: number
-  region?: number
-  updated_date?: string
-  // Joined fields
-  fio?: string
-  tel_1?: string
-  memb_email?: string
-  name_city?: string
-  sub_name?: string
-  photo_preview?: string
-}
+export type RegionalOfficeItem = import('../../../api/openapi').components['schemas']['RegionalOffice']
 
 // ============================================
 // MEMBERSHIP TYPES

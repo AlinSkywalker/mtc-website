@@ -4,7 +4,7 @@ const dbConfig = {
   host: process.env.MTC_DB_HOST,
   user: process.env.MTC_DB_USER,
   password: process.env.MTC_DB_PASSWORD,
-  database: 'mtc_db',
+  database: 'mtc_db_clone',
   insecureAuth: "true",
   dateStrings: true,
   // timezone: 'Z',

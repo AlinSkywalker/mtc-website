@@ -152,7 +152,11 @@ const authRouter = (app, passport) => {
     }
   );
   app.post("/register", (req, res) => {
-    const { email, fio, date_birth, password, gender, tel_1, city } = req.body;
+    const { email, date_birth, password, gender, tel_1, city } = req.body;
+    const fio = typeof req.body.fio === "string" ? req.body.fio.trim().replace(/\s+/g, " ") : "";
+    if (!fio) {
+      return res.status(400).json({ success: false, message: "Укажите ФИО" });
+    }
     pool.query("SELECT * FROM user WHERE login=?", [email], (error, result) => {
       if (error) {
         console.log(error);
@@ -170,13 +174,19 @@ const authRouter = (app, passport) => {
       }
       else {
         pool.query(
-          "SELECT * FROM member WHERE fio=? AND date_birth=?",
+          "SELECT id, user_id FROM member WHERE TRIM(REGEXP_REPLACE(fio, '[[:space:]]+', ' '))=? AND date_birth=? LIMIT 2",
           [fio, date_birth],
           (error, result) => {
             if (error) {
               console.log(error);
               res.status(500).json({ success: false, message: error });
               return;
+            }
+            if (result.length > 1) {
+              return res.status(409).json({
+                success: false,
+                message: "Найдено несколько записей с таким ФИО и датой рождения. Обратитесь к администратору.",
+              });
             }
             const member = result[0];
             if (member?.user_id) {
