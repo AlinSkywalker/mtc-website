@@ -24,8 +24,292 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RegionalOfficesError'
+  /boardMembers/:
+    get:
+      operationId: listBoardMembers
+      summary: List board members
+      responses:
+        '200':
+          description: List of board members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BoardMember'
+        '500':
+          description: The database query failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardMembersError'
+  /boardMembers:
+    put:
+      operationId: createBoardMember
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardMemberInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/BoardMemberSaved'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '500':
+          $ref: '#/components/responses/BoardMemberFailure'
+  /boardMembers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    post:
+      operationId: updateBoardMember
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardMemberInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/BoardMemberSaved'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '500':
+          $ref: '#/components/responses/BoardMemberFailure'
+    delete:
+      operationId: deleteBoardMember
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/BoardMemberSaved'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '500':
+          $ref: '#/components/responses/BoardMemberFailure'
+  /applicationList:
+    get:
+      operationId: listApplications
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Applications ordered by creation date, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApplicationListItem'
+        '401':
+          description: Unauthorized
+        '500':
+          $ref: '#/components/responses/ApplicationError'
+    put:
+      operationId: createApplication
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreate'
+      responses:
+        '200':
+          $ref: '#/components/responses/ApplicationWrite'
+        '400':
+          $ref: '#/components/responses/ApplicationError'
+        '401':
+          description: Unauthorized
+        '500':
+          $ref: '#/components/responses/ApplicationError'
+  /applicationList/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    post:
+      operationId: updateApplication
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEdit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ApplicationWrite'
+        '400':
+          $ref: '#/components/responses/ApplicationError'
+        '401':
+          description: Unauthorized
+        '500':
+          $ref: '#/components/responses/ApplicationError'
+    delete:
+      operationId: deleteApplication
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ApplicationWrite'
+        '400':
+          $ref: '#/components/responses/ApplicationError'
+        '401':
+          description: Unauthorized
+        '500':
+          $ref: '#/components/responses/ApplicationError'
+  /applicationList/{id}/accept:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    post:
+      operationId: acceptApplication
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ApplicationWrite'
+        '400':
+          $ref: '#/components/responses/ApplicationError'
+        '401':
+          description: Unauthorized
+        '404':
+          $ref: '#/components/responses/ApplicationError'
+        '500':
+          $ref: '#/components/responses/ApplicationError'
 components:
+  parameters:
+    ApplicationId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ApplicationWrite:
+      description: Database write result
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [affectedRows, insertId]
+            properties:
+              affectedRows: { type: integer }
+              insertId: { type: integer }
+              changedRows: { type: integer }
+    ApplicationError:
+      description: Application request failed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, message]
+            properties:
+              success: { const: false }
+              message: { type: string }
+    BoardMemberSaved:
+      description: Operation completed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success]
+            properties:
+              success: { const: true }
+    BoardMemberFailure:
+      description: Database query failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    ApplicationEdit:
+      type: object
+      required: [date_start, date_finish, department_type]
+      properties:
+        date_start: { type: string, format: date }
+        date_finish: { type: string, format: date }
+        department_type: { type: string, enum: [СО, НП, УТ, СС, СМ] }
+    ApplicationCreate:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationEdit'
+        - type: object
+          required: [eventId, member]
+          properties:
+            eventId: { type: integer, minimum: 1, maximum: 2147483647 }
+            member: { type: integer, minimum: 1, maximum: 2147483647 }
+    EventApplication:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationEdit'
+        - type: object
+          required: [id, event, member, created_date, updated_date, department, accepted]
+          properties:
+            id: { type: integer }
+            event: { type: integer }
+            member: { type: integer }
+            created_date: { type: string }
+            updated_date: { type: string }
+            department: { type: [integer, 'null'] }
+            accepted: { type: [integer, 'null'] }
+    ApplicationListItem:
+      allOf:
+        - $ref: '#/components/schemas/EventApplication'
+        - type: object
+          required: [event_name, event_start, event_finish, fio]
+          properties:
+            event_name: { type: [string, 'null'] }
+            event_start: { type: [string, 'null'], format: date }
+            event_finish: { type: [string, 'null'], format: date }
+            fio: { type: [string, 'null'] }
+    BoardMembersError:
+      type: object
+      required: [success, message]
+      properties:
+        success: { const: false }
+        message: { type: string }
+    BoardMemberInput:
+      type: object
+      required: [member_id, position]
+      properties:
+        member_id: { type: integer, minimum: -2147483648, maximum: 2147483647 }
+        position: { type: [string, 'null'], maxLength: 256 }
+    BoardMember:
+      allOf:
+        - $ref: '#/components/schemas/BoardMemberInput'
+        - type: object
+          required: [id, created_date, updated_date, fio, tel_1, memb_email, photo_preview]
+          properties:
+            id: { type: integer }
+            created_date: { type: [string, 'null'] }
+            updated_date: { type: [string, 'null'] }
+            fio: { type: [string, 'null'] }
+            tel_1: { type: [string, 'null'] }
+            memb_email: { type: [string, 'null'] }
+            photo_preview: { type: [string, 'null'] }
     RegionalOffice:
       type: object
       required:

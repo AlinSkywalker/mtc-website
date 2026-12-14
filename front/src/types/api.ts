@@ -257,22 +257,8 @@ export interface EventItem {
   [key: string]: unknown
 }
 
-export interface EventApplicationItem {
-  id: number
-  event: number
-  member: number
-  date_start: string
-  date_finish: string
-  department_type: string
-  accepted?: boolean
-  created_date?: string
-  updated_date?: string
-  // Joined fields
-  event_name?: string
-  event_start?: string
-  event_finish?: string
-  fio?: string
-}
+export type EventApplicationItem = import('../../../api/openapi').components['schemas']['EventApplication']
+export type ApplicationListItem = import('../../../api/openapi').components['schemas']['ApplicationListItem']
 
 export interface EventMemberItem {
   id: number
@@ -542,17 +528,7 @@ export interface AscentChartPoint {
 // BOARD & REGIONAL TYPES
 // ============================================
 
-export interface BoardMemberItem {
-  id: number
-  member_id?: number
-  position?: string
-  updated_date?: string
-  // Joined fields
-  fio?: string
-  tel_1?: string
-  memb_email?: string
-  photo_preview?: string
-}
+export type BoardMemberItem = import('../../../api/openapi').components['schemas']['BoardMember']
 
 export type RegionalOfficeItem = import('../../../api/openapi').components['schemas']['RegionalOffice']
 

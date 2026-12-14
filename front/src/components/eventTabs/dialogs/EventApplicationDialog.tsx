@@ -147,8 +147,8 @@ export const EventApplicationDialog: React.FC<EventApplicationDialogProps> = ({
           <FormControl variant='standard' fullWidth sx={{ mt: 1 }}>
             <TextField
               select
-              label='Выберите подходящее отделение'
-              defaultValue=''
+              label='Выберите тип отделения'
+              value={departmentType}
             >
               {['', ...DEPARTMENT_TYPE_ARRAY].map((option) => (
                 <MenuItem

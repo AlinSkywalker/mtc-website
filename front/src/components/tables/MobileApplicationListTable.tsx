@@ -1,11 +1,10 @@
 import { Button, Grid, Link, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { useFetchApplicationList } from '../../queries/application'
+import { acceptApplication, useFetchApplicationList } from '../../queries/application'
 import { MobileTableItem } from '../MobileTableItem'
 import { format, parseISO } from 'date-fns'
-import type { EventApplicationItem } from '../../types/api'
+import type { ApplicationListItem } from '../../types/api'
 
 export const MobileApplicationListTable = () => {
   const { data } = useFetchApplicationList()
@@ -21,14 +20,14 @@ export const MobileApplicationListTable = () => {
   }
 
   const handleAcceptApplication = (id: number) => () => {
-    apiClient.post(`/api/applicationList/${id}/accept`).then(() => {
+    acceptApplication(id).then(() => {
       queryClient.invalidateQueries({
         queryKey: ['applicationList'],
       })
     })
   }
 
-  const renderItem = (item: EventApplicationItem) => {
+  const renderItem = (item: ApplicationListItem) => {
     const dateStart = format(parseISO(item.date_start || ''), 'dd.MM.yyyy')
     const dateFinish = format(parseISO(item.date_finish || ''), 'dd.MM.yyyy')
     const applicationDate = format(parseISO(item.created_date || ''), 'dd.MM.yyyy')
