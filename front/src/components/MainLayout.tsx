@@ -1,15 +1,12 @@
-import React from 'react'
-import Grid from '@mui/material/Grid'
-import Typography from '@mui/material/Typography'
-import { Link } from 'react-router-dom'
-import './AdminLayoutStyles.css'
-import { useLocation } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { Link, useLocation, useMatch } from 'react-router-dom'
+import { Toolbar, Typography } from '@mui/material'
+import { AppToolbar } from './AppToolbar'
+import { AppToolbarDesktopMenuItem } from './AppToolbarDesktopMenuItem'
+import { useIsMobile } from '../hooks/useIsMobile'
 import { useIsAdmin, useIsBoardMember } from '../hooks/useIsAdmin'
 import { useAuth } from '../hooks/useAuth'
-import { AppToolbar } from './AppToolbar'
-import { useIsMobile } from '../hooks/useIsMobile'
-import { Toolbar } from '@mui/material'
-import { AppToolbarDesktopMenuItem } from './AppToolbarDesktopMenuItem'
+import { SiteNav, Hero } from './SiteNav'
 import { PageItem } from '../types/page'
 
 interface MainLayoutProps {
@@ -18,6 +15,9 @@ interface MainLayoutProps {
 }
 
 export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = true }) => {
+  const publicEvent = useMatch('/event/:id/*')
+  const crm = useMatch('/crm/*')
+  const isMobile = useIsMobile()
   const isAdmin = useIsAdmin()
   const isBoardMember = useIsBoardMember()
   const {
@@ -34,9 +34,9 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
       { name: 'applications', url: '/crm/applications', label: 'Заявки' },
     ]
   } else if (isAuthenticated) {
-    pages = [{ name: 'eventList', url: '/crm/event', label: 'Мероприятия' }]
+    pages = [{ name: 'eventList', url: '/event', label: 'Мероприятия' }]
   } else {
-    pages = [{ name: 'main', url: '/', label: 'Мероприятия' }]
+    pages = [{ name: 'main', url: '/#events', label: 'Мероприятия' }]
   }
   if (isClubMember) {
     pages.push({ name: 'minutesOfMeeting', url: '/minutesOfMeeting', label: 'Протоколы собраний' })
@@ -60,38 +60,51 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
   })
 
   const location = useLocation()
+  const authPage = /^\/crm\/(login|register|reset-password)\/?$/.test(location.pathname)
+  const home = location.pathname === '/'
+  useEffect(() => {
+    if (home && location.hash === '#events') {
+      document.getElementById('events')?.scrollIntoView()
+    } else if (home) {
+      window.scrollTo(0, 0)
+    }
+  }, [home, location.key, location.hash])
+  if (publicEvent) return <>{children}</>
 
-  const currentPage = pages.find(
-    (tab) =>
-      `${tab.url}` === location.pathname ||
-      (tab.url !== '/' && location.pathname.startsWith(`${tab.url}/`)),
-  )
-
-  const isMobile = useIsMobile()
+  if (crm && withProfile) {
+    const currentPage = pages.find(
+      (page) => location.pathname === page.url || location.pathname.startsWith(`${page.url}/`),
+    )
+    return (
+      <>
+        <AppToolbar pages={pages} withProfile>
+          {isMobile
+            ? currentPage && (
+                <Typography>
+                  <Link to={currentPage.url} className='pageLink'>
+                    {currentPage.label}
+                  </Link>
+                </Typography>
+              )
+            : pages.map((page) => (
+                <AppToolbarDesktopMenuItem
+                  key={page.name}
+                  menuItem={page}
+                  isCurrentPage={currentPage?.name === page.name}
+                />
+              ))}
+        </AppToolbar>
+        <Toolbar />
+        {children}
+      </>
+    )
+  }
 
   return (
-    <Grid>
-      <AppToolbar withProfile={withProfile} pages={pages}>
-        <>
-          {isMobile && currentPage && (
-            <Typography>
-              <Link to={currentPage.url} className='pageLink'>
-                {currentPage.label}
-              </Link>
-            </Typography>
-          )}
-          {!isMobile &&
-            pages.map((page) => (
-              <AppToolbarDesktopMenuItem
-                menuItem={page}
-                key={page.name}
-                isCurrentPage={currentPage?.name === page.name}
-              />
-            ))}
-        </>
-      </AppToolbar>
-      <Toolbar />
+    <>
+      {home && <Hero />}
+      <SiteNav pages={pages} withProfile={withProfile || authPage} authPage={authPage} />
       {children}
-    </Grid>
+    </>
   )
 }

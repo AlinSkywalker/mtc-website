@@ -1,3 +1,4 @@
+import apiClient from '../api/api'
 import React, { createContext, useEffect, useState } from 'react'
 
 export interface UserInfo {
@@ -29,10 +30,24 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   })
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    // Validate token with the server and set isAuthenticated accordingly
-    setIsAuthenticated(!!token)
-  }, [])
+    if (!isAuthenticated) return
+    const controller = new AbortController()
+    apiClient
+      .get('/api/current', { signal: controller.signal })
+      .then(({ data }) => {
+        setUserInfo({
+          id: data.id,
+          role: data.role,
+          memberId: data.memberId,
+          isClubMember: Boolean(data.isClubMember),
+          isBoardMember: data.isBoardMember,
+        })
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error(error)
+      })
+    return () => controller.abort()
+  }, [isAuthenticated, setUserInfo])
 
   const contextValue: AuthContextValue = { isAuthenticated, setIsAuthenticated, userInfo, setUserInfo }
 

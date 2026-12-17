@@ -29,6 +29,14 @@ module.exports = (env, argv) => {
           use: ['style-loader', 'css-loader'],
         },
         {
+          test: /site\.css$/,
+          include: path.resolve(__dirname, 'src'),
+          use: {
+            loader: 'postcss-loader',
+            options: { postcssOptions: { plugins: [require('@tailwindcss/postcss')()] } },
+          },
+        },
+        {
           test: /\.(png|svg|jpg|jpeg|gif)$/i,
           type: 'asset/resource',
         },

@@ -2,7 +2,7 @@ import Card from '@mui/material/Card'
 import Grid from '@mui/material/Grid'
 import Container from '@mui/material/Container'
 import { useFetchEvent } from '../queries/event'
-import { useLocation, useParams, Route, Routes, Link } from 'react-router-dom'
+import { useLocation, useParams, Navigate, Route, Routes, Link } from 'react-router-dom'
 import { CircularProgress, Typography } from '@mui/material'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
@@ -11,15 +11,8 @@ import { format } from 'date-fns'
 import { useGetUserEventPermisson } from '../hooks/useGetUserPermisson'
 import { useIsAdmin } from '../hooks/useIsAdmin'
 import { useGetEventTabs } from '../hooks/useGetEventTabs'
-import type { EventItem } from '../types/api'
-
-interface EventTab {
-  name: string
-  path: string
-  label: string
-  component: React.ReactNode
-  adminOnly: boolean
-}
+import { useAuth } from '../hooks/useAuth'
+import { NotFoundPage } from './NotFoundPage'
 
 export const EventInfoPage = () => {
   const params = useParams<{ id: string }>()
@@ -27,22 +20,22 @@ export const EventInfoPage = () => {
 
   const location = useLocation()
 
-  const { isLoading, data } = useFetchEvent(Number(currentId))
+  const { isLoading, data, isError } = useFetchEvent(Number(currentId))
   const { isCurrentMemberST } = useGetUserEventPermisson(Number(currentId))
   const isAdmin = useIsAdmin()
-  const readOnly = !isAdmin && !isCurrentMemberST
+  const { userInfo } = useAuth()
 
   const basePath = `/crm/event/${currentId}`
 
-  const { eventTabs, roEventTabs } = useGetEventTabs(data as EventItem | undefined)
-  const tabs: EventTab[] = readOnly ? roEventTabs : eventTabs
+  const tabs = useGetEventTabs(data)
   const currentTab = tabs.findIndex(
     (tab) =>
       `${basePath}${tab.path}` === location.pathname ||
       (tab.path !== '/' && location.pathname.startsWith(`${basePath}${tab.path}`)),
   )
 
-  if (isLoading) {
+  if (isError || (!isLoading && !data?.id)) return <NotFoundPage />
+  if (isLoading || userInfo.id === -1) {
     return (
       <Container
         maxWidth={false}
@@ -54,7 +47,11 @@ export const EventInfoPage = () => {
   }
   if (!data) return null
 
-  const eventData = data as EventItem
+  if (!isAdmin && !isCurrentMemberST) {
+    return <Navigate replace to={{ ...location, pathname: location.pathname.replace(/^\/crm/, '') }} />
+  }
+
+  const eventData = data
 
   return (
     <Container
@@ -99,7 +96,7 @@ export const EventInfoPage = () => {
         </Tabs>
       </Box>
       <Routes>
-        {eventTabs.map((tab, index) => (
+        {tabs.map((tab, index) => (
           <Route key={index} path={`${tab.path}/*`} element={tab.component} />
         ))}
       </Routes>

@@ -10,6 +10,9 @@ export interface DictionaryItem {
 }
 
 export interface CityItem {
+  count_name?: string
+  okr_name?: string
+  sub_name?: string
   id: number
   name_city: string
   desc_city?: string
@@ -371,6 +374,7 @@ export interface EventProtocolItem {
 }
 
 export interface EventBaseItem {
+  base_id?: number
   id: number
   base_name?: string
   base_adres?: string

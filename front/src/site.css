@@ -1,0 +1,65 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source "./components/ui";
+@source "./components/publicEvent";
+@source "./pages/PublicEventPage.tsx";
+@source "./components/SiteNav.tsx";
+@source "./components/eventTabs/tables/MainPageEventListTable.tsx";
+@source "./pages/MainPage.tsx";
+@source "./pages/LoginPage.tsx";
+@source "./pages/ResetPasswordPage.tsx";
+@source "./components/forms/SetNewPasswordForm.tsx";
+@source "./components/AuthPage.tsx";
+@source "./components/forms/AuthFields.tsx";
+@source "./components/forms/RegistrationForm.tsx";
+
+@theme {
+  --font-display: 'Unbounded Variable', sans-serif;
+  --color-background: lab(97.1097% -0.986129 -1.98181);
+  --color-foreground: lab(9.42574% -1.20769 -8.84638);
+  --color-primary: lab(58.9822% 56.8098 69.7574);
+  --color-primary-foreground: white;
+  --color-secondary: var(--color-foreground);
+  --color-secondary-foreground: var(--color-background);
+  --color-accent: lab(91.8956% -1.63192 -3.29645);
+  --color-accent-foreground: var(--color-foreground);
+  --color-muted-foreground: lab(39.6292% -1.42731 -7.239);
+  --color-border: lab(86.0982% -1.9494 -3.95093);
+  --color-ring: var(--color-primary);
+  --color-destructive: #be123c;
+  --color-input: var(--color-border);
+}
+
+/* Keep Tailwind's reset local to the new surfaces. MUI owns the rest of the app. */
+@layer base {
+  .club {
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--color-foreground);
+    letter-spacing: normal;
+    line-height: 1.5;
+  }
+  .club,
+  .club * {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+  }
+  .club :where(h1, h2, h3, p, dl, dd, ul, button) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+  .club ul {
+    list-style: none;
+  }
+  .club :where(button, a) {
+    color: inherit;
+    background: transparent;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .club :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}

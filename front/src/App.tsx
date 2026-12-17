@@ -6,6 +6,7 @@ import { RegistrationPage } from './pages/RegistrationPage'
 import { MainLayout } from './components/MainLayout'
 import { ProfilePage } from './pages/ProfilePage'
 import { EventListPage } from './pages/EventListPage'
+import { PublicEventPage } from './pages/PublicEventPage'
 import { EventInfoPage } from './pages/EventInfoPage'
 import { MemberInfoPage } from './pages/MemberInfoPage'
 import { MemberListPage } from './pages/MemberListPage'
@@ -105,7 +106,7 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const LoginRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated } = useAuth()
   return isAuthenticated ? (
-    <Navigate to='/crm/event' />
+    <Navigate to='/' replace />
   ) : (
     <MainLayout withProfile={false}>{children}</MainLayout>
   )
@@ -140,6 +141,22 @@ const App = () => {
                     element={
                       <PublicRoute>
                         <MainPage />
+                      </PublicRoute>
+                    }
+                  />
+                  <Route
+                    path='/event'
+                    element={
+                      <PublicRoute>
+                        <MainPage />
+                      </PublicRoute>
+                    }
+                  />
+                  <Route
+                    path='/event/:id/*'
+                    element={
+                      <PublicRoute>
+                        <PublicEventPage />
                       </PublicRoute>
                     }
                   />

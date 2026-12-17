@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { useIsAdmin } from '../../../hooks/useIsAdmin'
+import { useAuth } from '../../../hooks/useAuth'
 import { useFetchEventList } from '../../../queries/event'
 import { Grid, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -11,9 +13,12 @@ export const MobileEventListTable: React.FC = () => {
   const { data } = useFetchEventList(show)
 
   const navigate = useNavigate()
+  const isAdmin = useIsAdmin()
+  const { userInfo } = useAuth()
 
   const handleItemClickName = (id: number) => {
-    navigate(`/crm/event/${id}/`)
+    const canManage = isAdmin || data?.find((event) => event.id === id)?.event_st === userInfo.memberId
+    navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
   }
 
   const handleChangeShow = (event: React.MouseEvent<HTMLElement>, newValue: string) => {

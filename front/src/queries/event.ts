@@ -26,21 +26,42 @@ export function useFetchEventList(show = 'all') {
   })
 }
 
+export interface UpcomingEvent extends EventItem {
+  event_type?: string | null
+  raion_name_list?: string[]
+  base_names_list?: string[]
+  base_id_list?: number[]
+  depart_types_list?: string[]
+  depart_start_dates_list?: string[]
+  depart_finish_dates_list?: string[]
+  depart_instructors_fio_list?: string[]
+  depart_instructors_id_list?: string[]
+}
+
 export function useFetchMainPageEventList() {
   return useQuery({
     queryKey: ['mainPageEventList'],
-    queryFn: async (): Promise<EventItem[]> => {
-      const { data } = await apiClient.get(`/api/mainPageEventList`)
+    queryFn: async (): Promise<UpcomingEvent[]> => {
+      const { data } = await apiClient.get<UpcomingEvent[]>(`/api/mainPageEventList`)
       return data
     },
   })
 }
 
+export interface EventDetails extends EventItem {
+  event_full_desc: string
+  st: { id: number; fio: string }
+  ob: { id: number; fio: string }
+  doctor: { id: number; fio: string }
+  raion_name_list?: string[]
+}
+
 export function useFetchEvent(id: number) {
   return useQuery({
     queryKey: ['event', id],
-    queryFn: async (): Promise<EventItem> => {
+    queryFn: async (): Promise<EventDetails> => {
       const { data } = await apiClient.get(`/api/eventList/${id}`)
+      if (!data?.id) throw new Error('Мероприятие не найдено')
       return {
         ...data,
         event_start: parseISO(data.event_start),

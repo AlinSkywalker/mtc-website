@@ -1,7 +1,5 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import apiClient from '../api/api'
 import MtcImage from '../assets/mtc.png'
 import './AdminLayoutStyles.css'
 import { Grid, Box, Toolbar, AppBar, Typography } from '@mui/material'
@@ -16,22 +14,6 @@ interface AppToolbarProps {
 }
 
 export const AppToolbar: React.FC<AppToolbarProps> = ({ children, pages, withProfile }) => {
-  const { setUserInfo, isAuthenticated } = useAuth()
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      apiClient.get('/api/current').then((response) => {
-        setUserInfo({
-          id: response.data.id,
-          role: response.data.role,
-          memberId: response.data.memberId,
-          isClubMember: Boolean(response.data.isClubMember),
-          isBoardMember: response.data.isBoardMember,
-        })
-      })
-    }
-  }, [isAuthenticated])
-
   const navigate = useNavigate()
 
   const handleGoToMainPage = () => {
