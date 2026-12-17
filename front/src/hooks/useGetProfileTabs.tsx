@@ -1,16 +1,16 @@
-import { MemberAscentTab } from '../components/memberTabs/MemberAscentTab'
+import { ProfileAscents } from '../components/memberTabs/ProfileAscents'
 import { MemberLabaAscentTab } from '../components/memberTabs/MemberLabaAscentTab'
 import { MemberExamTab } from '../components/memberTabs/MemberExamTab'
 import { MemberSportCategoryTab } from '../components/memberTabs/MemberSportCategoryTab'
 import { MemberEventTab } from '../components/memberTabs/MemberEventTab'
-import { MemberEquipmentTab } from '../components/memberTabs/MemberEquipmentTab'
+import { ProfileEquipment } from '../components/memberTabs/ProfileEquipment'
 
 export const useGetProfileTabs = (currentMemberId: number) => {
   return [
     {
       name: 'ascents',
       label: 'Восхождения',
-      component: <MemberAscentTab memberId={currentMemberId} />,
+      component: <ProfileAscents memberId={currentMemberId} />,
     },
     {
       name: 'labaAscents',
@@ -20,16 +20,16 @@ export const useGetProfileTabs = (currentMemberId: number) => {
     {
       name: 'equipment',
       label: 'Моё снаряжение',
-      component: <MemberEquipmentTab memberId={currentMemberId} />,
+      component: <ProfileEquipment memberId={currentMemberId} />,
     },
     {
       name: 'exam',
-      label: 'Зачеты',
+      label: 'Зачёты',
       component: <MemberExamTab memberId={currentMemberId} />,
     },
     {
       name: 'sportCategory',
-      label: 'Разряды/Категории',
+      label: 'Разряды и категории',
       component: <MemberSportCategoryTab memberId={currentMemberId} />,
     },
     {

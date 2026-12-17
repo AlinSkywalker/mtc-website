@@ -587,6 +587,7 @@ export interface StorageItem {
 }
 
 export interface EquipmentTypeItem {
+  equip_type?: string
   id: number
   equip_name?: string
   equip_desc?: string
@@ -655,6 +656,7 @@ export interface AuthErrorResponse {
 }
 
 export interface EquipmentItem {
+  category?: string
   id: number
   equip_member: number
   equip_name: string

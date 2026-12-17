@@ -60,7 +60,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
   })
 
   const location = useLocation()
-  const authPage = /^\/crm\/(login|register|reset-password)\/?$/.test(location.pathname)
+  const authPage = /^\/crm\/(login|register|reset-password|profile)\/?$/.test(location.pathname)
   const home = location.pathname === '/'
   useEffect(() => {
     if (home && location.hash === '#events') {
@@ -71,7 +71,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
   }, [home, location.key, location.hash])
   if (publicEvent) return <>{children}</>
 
-  if (crm && withProfile) {
+  if (crm && withProfile && !authPage) {
     const currentPage = pages.find(
       (page) => location.pathname === page.url || location.pathname.startsWith(`${page.url}/`),
     )

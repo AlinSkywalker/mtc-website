@@ -3,6 +3,9 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source "./components/ui";
 @source "./components/publicEvent";
+@source "./components/memberTabs/ProfileEquipment.tsx";
+@source "./components/memberTabs/ProfileAscents.tsx";
+@source "./components/forms/EquipmentForm.tsx";
 @source "./pages/PublicEventPage.tsx";
 @source "./components/SiteNav.tsx";
 @source "./components/eventTabs/tables/MainPageEventListTable.tsx";
@@ -12,6 +15,7 @@
 @source "./components/forms/SetNewPasswordForm.tsx";
 @source "./components/AuthPage.tsx";
 @source "./components/forms/AuthFields.tsx";
+@source "./components/forms/ProfileForm.tsx";
 @source "./components/forms/RegistrationForm.tsx";
 
 @theme {

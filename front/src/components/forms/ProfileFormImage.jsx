@@ -180,16 +180,16 @@ export const ProfileFormImage = ({ photo, currentMemberId, currentUserId }) => {
   }
 
   return (
-    <Grid
-      sx={{
-        width: '100%',
-        marginBottom: 1,
-        textAlign: 'center',
-      }}
-    >
-      <Grid onClick={handleClickPhoto} sx={{ cursor: 'pointer' }}>
-        <img alt='' src={newPhoto || DefaultImage} width='200' height='200' />
-      </Grid>
+    <Grid sx={{ flexShrink: 0 }}>
+      <button type='button' aria-label='Изменить фото профиля' onClick={handleClickPhoto}>
+        <img
+          alt=''
+          src={newPhoto || DefaultImage}
+          width='72'
+          height='72'
+          style={{ display: 'block', objectFit: 'cover', borderRadius: 8 }}
+        />
+      </button>
       <Dialog onClose={handleClose} open={isDialogOpen} maxWidth='md'>
         <DialogTitle>
           Загрузка фото профиля
