@@ -59,7 +59,8 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
       </Container>
     )
 
-  const handleDeleteClick = (id: number) => () => {
+  const handleDeleteClick = (id?: number) => () => {
+    if (!id) return
     setMenuAnchorEl(null)
     setDeleteItemId(id)
     setDeleteConfirmOpen(true)
@@ -80,8 +81,9 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
     setDeleteItemId(null)
   }
 
-  const handleEdit = (item: DepartmentItem) => (event: React.MouseEvent) => {
+  const handleEdit = (item?: DepartmentItem | null) => (event: React.MouseEvent) => {
     event.stopPropagation()
+    if (!item) return
     setMenuAnchorEl(null)
     setEditingItem(item)
     setDialogOpen(true)
@@ -152,13 +154,13 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
       </Grid>
 
       <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
-        <MenuItem onClick={handleEdit(menuItem!)}>
+        <MenuItem onClick={handleEdit(menuItem)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />
           </ListItemIcon>
           <ListItemText>Редактировать</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleDeleteClick(menuItem!.id)}>
+        <MenuItem onClick={handleDeleteClick(menuItem?.id)}>
           <ListItemIcon>
             <DeleteIcon fontSize='small' />
           </ListItemIcon>

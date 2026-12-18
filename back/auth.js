@@ -88,7 +88,8 @@ const authRouter = (app, passport) => {
     pool.query(
       `SELECT u.*, m.id as user_member_id FROM user u 
       LEFT OUTER JOIN member m ON m.user_id=u.id
-      WHERE u.login='${username}'`,
+      WHERE u.login=?`,
+      [username],
       (error, result) => {
         if (error) {
           res
@@ -141,7 +142,8 @@ const authRouter = (app, passport) => {
       const token = req.user.token;
 
       pool.query(
-        `DELETE FROM user_token WHERE token='${token}'`,
+        "DELETE FROM user_token WHERE token=?",
+        [token],
         (error, result) => {
           if (error) console.log(error);
           res.send("Logout done");
@@ -150,8 +152,12 @@ const authRouter = (app, passport) => {
     }
   );
   app.post("/register", (req, res) => {
-    const { email, fio, date_birth, password, gender, tel_1, city } = req.body;
-    pool.query(`SELECT * FROM user WHERE login='${email}'`, (error, result) => {
+    const { email, date_birth, password, gender, tel_1, city } = req.body;
+    const fio = typeof req.body.fio === "string" ? req.body.fio.trim().replace(/\s+/g, " ") : "";
+    if (!fio) {
+      return res.status(400).json({ success: false, message: "Укажите ФИО" });
+    }
+    pool.query("SELECT * FROM user WHERE login=?", [email], (error, result) => {
       if (error) {
         console.log(error);
         res.status(500).json({ success: false, message: error });
@@ -168,12 +174,19 @@ const authRouter = (app, passport) => {
       }
       else {
         pool.query(
-          `SELECT * FROM member WHERE fio='${fio}' AND date_birth='${date_birth}'`,
+          "SELECT id, user_id FROM member WHERE TRIM(REGEXP_REPLACE(fio, '[[:space:]]+', ' '))=? AND date_birth=? LIMIT 2",
+          [fio, date_birth],
           (error, result) => {
             if (error) {
               console.log(error);
               res.status(500).json({ success: false, message: error });
               return;
+            }
+            if (result.length > 1) {
+              return res.status(409).json({
+                success: false,
+                message: "Найдено несколько записей с таким ФИО и датой рождения. Обратитесь к администратору.",
+              });
             }
             const member = result[0];
             if (member?.user_id) {
@@ -197,8 +210,9 @@ const authRouter = (app, passport) => {
 
                   if (member) {
                     pool.query(
-                      `UPDATE member SET user_id=${userId}, memb_email='${email}', tel_1=${tel_1}, memb_city=${city?.id || null}
-                        WHERE id=${member.id} AND user_id IS NULL`,
+                      `UPDATE member SET user_id=?, memb_email=?, tel_1=?, memb_city=?
+                        WHERE id=? AND user_id IS NULL`,
+                      [userId, email, tel_1, city?.id || null, member.id],
                       (error, result) => {
                         if (error) {
                           console.log(error);
@@ -290,7 +304,8 @@ const authRouter = (app, passport) => {
     const { token } = req.body;
     pool.query(
       `SELECT u.* FROM user u 
-      WHERE u.password_reset_token='${token}' AND password_reset_date>=SUBTIME(CURRENT_TIMESTAMP, '01:00:00')`,
+      WHERE u.password_reset_token=? AND password_reset_date>=SUBTIME(CURRENT_TIMESTAMP, '01:00:00')`,
+      [token],
       (error, result) => {
         if (error) {
           console.log(error);
@@ -302,7 +317,8 @@ const authRouter = (app, passport) => {
           pool.query(
             `UPDATE user u
               SET password_reset_token=NULL, password_reset_date=NULL
-              WHERE u.password_reset_token='${token}'`,
+              WHERE u.password_reset_token=?`,
+            [token],
             (error, result) => {
               if (error) {
                 console.log(error);
@@ -326,8 +342,9 @@ const authRouter = (app, passport) => {
     if (!token) {
       const newToken = generateSecureRandomString(20)
       pool.query(
-        `UPDATE user SET password_reset_token='${newToken}', password_reset_date=CURRENT_TIMESTAMP 
-          WHERE login='${username}'`,
+        `UPDATE user SET password_reset_token=?, password_reset_date=CURRENT_TIMESTAMP
+          WHERE login=?`,
+        [newToken, username],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -335,7 +352,8 @@ const authRouter = (app, passport) => {
             return;
           }
           pool.query(
-            `SELECT * FROM user WHERE login='${username}'`,
+            "SELECT * FROM user WHERE login=?",
+            [username],
             (error, result) => {
               if (error) {
                 console.log(error);
@@ -366,16 +384,24 @@ const authRouter = (app, passport) => {
     else {
       const hashPassword = bcrypt.hashSync(password, 10);
       pool.query(
-        `UPDATE user SET password='${hashPassword}', password_reset_token=NULL, password_reset_date=NULL
-          WHERE password_reset_token='${token}'`,
+        `UPDATE user SET password=?, password_reset_token=NULL, password_reset_date=NULL
+          WHERE password_reset_token=?
+            AND password_reset_date>=SUBTIME(CURRENT_TIMESTAMP, '01:00:00')`,
+        [hashPassword, token],
         (error, result) => {
           if (error) {
             console.log(error);
             res.status(500).json({ success: false, message: error });
             return;
           }
-          // sendSuccessfulRegistrationEmail(email, () => {});
-          res.json({});
+          if (result.affectedRows !== 1) {
+            res.status(400).json({
+              success: false,
+              message: "Ссылка восстановления недействительна или срок её действия истёк",
+            });
+            return;
+          }
+          res.json("Пароль изменён");
         }
       );
     }

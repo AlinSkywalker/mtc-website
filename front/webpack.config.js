@@ -1,5 +1,4 @@
 const path = require('path')
-const HtmlWebpackPlugin = require('html-webpack-plugin')
 const dotenv = require('dotenv')
 
 module.exports = (env, argv) => {
@@ -15,7 +14,8 @@ module.exports = (env, argv) => {
   }, {})
 
   return {
-    entry: path.resolve(__dirname, './src/index.js'),
+    entry: path.resolve(__dirname, 'public/index.html'),
+    experiments: { html: true },
     context: path.resolve(__dirname, 'mountaineering-training-center'),
     module: {
       rules: [
@@ -27,6 +27,14 @@ module.exports = (env, argv) => {
         {
           test: /\.css$/,
           use: ['style-loader', 'css-loader'],
+        },
+        {
+          test: /site\.css$/,
+          include: path.resolve(__dirname, 'src'),
+          use: {
+            loader: 'postcss-loader',
+            options: { postcssOptions: { plugins: [require('@tailwindcss/postcss')()] } },
+          },
         },
         {
           test: /\.(png|svg|jpg|jpeg|gif)$/i,
@@ -41,6 +49,7 @@ module.exports = (env, argv) => {
       path: path.resolve(__dirname, './build'),
       filename: '[name].[contenthash].js',
       publicPath: '/',
+      htmlFilename: 'index.html',
       assetModuleFilename: 'images/[hash][ext][query]',
     },
     devServer: {
@@ -58,10 +67,5 @@ module.exports = (env, argv) => {
         },
       ],
     },
-    plugins: [
-      new HtmlWebpackPlugin({
-        template: path.join(__dirname, 'public', 'index.html'),
-      }),
-    ],
   }
 }

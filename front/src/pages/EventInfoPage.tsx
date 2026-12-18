@@ -1,9 +1,10 @@
+import { MainLayout } from '../components/MainLayout'
 import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid'
+import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
 import Container from '@mui/material/Container'
 import { useFetchEvent } from '../queries/event'
-import { useLocation, useParams, Route, Routes, Link } from 'react-router-dom'
-import { CircularProgress, Typography } from '@mui/material'
+import { useLocation, useParams, Navigate, Route, Routes, Link } from 'react-router-dom'
+import { Button, CircularProgress, Typography } from '@mui/material'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
@@ -11,15 +12,8 @@ import { format } from 'date-fns'
 import { useGetUserEventPermisson } from '../hooks/useGetUserPermisson'
 import { useIsAdmin } from '../hooks/useIsAdmin'
 import { useGetEventTabs } from '../hooks/useGetEventTabs'
-import type { EventItem } from '../types/api'
-
-interface EventTab {
-  name: string
-  path: string
-  label: string
-  component: React.ReactNode
-  adminOnly: boolean
-}
+import { useAuth } from '../hooks/useAuth'
+import { NotFoundPage } from './NotFoundPage'
 
 export const EventInfoPage = () => {
   const params = useParams<{ id: string }>()
@@ -27,82 +21,103 @@ export const EventInfoPage = () => {
 
   const location = useLocation()
 
-  const { isLoading, data } = useFetchEvent(Number(currentId))
+  const { isLoading, data, isError } = useFetchEvent(Number(currentId))
   const { isCurrentMemberST } = useGetUserEventPermisson(Number(currentId))
   const isAdmin = useIsAdmin()
-  const readOnly = !isAdmin && !isCurrentMemberST
+  const { userInfo } = useAuth()
 
   const basePath = `/crm/event/${currentId}`
 
-  const { eventTabs, roEventTabs } = useGetEventTabs(data as EventItem | undefined)
-  const tabs: EventTab[] = readOnly ? roEventTabs : eventTabs
+  const tabs = useGetEventTabs(data)
   const currentTab = tabs.findIndex(
     (tab) =>
       `${basePath}${tab.path}` === location.pathname ||
       (tab.path !== '/' && location.pathname.startsWith(`${basePath}${tab.path}`)),
   )
 
-  if (isLoading) {
+  if (isError || (!isLoading && !data?.id))
     return (
-      <Container
-        maxWidth={false}
-        sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-      >
-        <CircularProgress />
-      </Container>
+      <MainLayout publicNav>
+        <NotFoundPage />
+      </MainLayout>
+    )
+  if (isLoading || userInfo.id === -1) {
+    return (
+      <MainLayout>
+        <Container
+          maxWidth={false}
+          sx={{ height: '100vh', backgroundColor: 'background.default' }}
+        >
+          <CircularProgress />
+        </Container>
+      </MainLayout>
     )
   }
   if (!data) return null
 
-  const eventData = data as EventItem
+  if (!isAdmin && !isCurrentMemberST) {
+    return (
+      <Navigate replace to={{ ...location, pathname: location.pathname.replace(/^\/crm/, '') }} />
+    )
+  }
+
+  const eventData = data
 
   return (
-    <Container
-      maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-    >
-      <Card>
-        <Grid
-          container
-          flexDirection='row'
-          sx={{ margin: '8px 0' }}
-          alignItems={'center'}
-        >
-          <Grid size={12}>
-            <Typography variant='h5' sx={{ paddingLeft: 2 }}>
-              {eventData.event_name}
-            </Typography>
-          </Grid>
-          <Grid size={12}>
-            <Typography
-              variant='h6'
-              sx={{ paddingLeft: 2 }}
+    <MainLayout>
+      <Container
+        maxWidth={false}
+        sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}
+      >
+        <Card>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              px: 2,
+              py: 1,
+            }}
+          >
+            <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <Typography variant='h5'>{eventData.event_name}</Typography>
+              <Typography variant='h6'>
+                {eventData.event_start && eventData.event_finish
+                  ? `${format(eventData.event_start, 'dd.MM.yyyy')} - ${format(eventData.event_finish, 'dd.MM.yyyy')}`
+                  : ''}
+              </Typography>
+            </Box>
+            <Button
+              component={Link}
+              to={`/event/${eventData.id}`}
+              variant='outlined'
+              startIcon={<VisibilityOutlined />}
             >
-              {eventData.event_start && eventData.event_finish
-                ? `${format(eventData.event_start, 'dd.MM.yyyy')} - ${format(eventData.event_finish, 'dd.MM.yyyy')}`
-                : ''}
-            </Typography>
-          </Grid>
-        </Grid>
-      </Card>
+              Посмотреть мероприятие
+            </Button>
+          </Box>
+        </Card>
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs
-          value={currentTab !== -1 ? currentTab : false}
-          variant='scrollable'
-          scrollButtons='auto'
-          allowScrollButtonsMobile
-        >
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Tabs
+            value={currentTab !== -1 ? currentTab : false}
+            variant='scrollable'
+            scrollButtons='auto'
+            allowScrollButtonsMobile
+          >
+            {tabs.map((tab, index) => (
+              <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+            ))}
+          </Tabs>
+        </Box>
+        <Routes>
           {tabs.map((tab, index) => (
-            <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+            <Route key={index} path={`${tab.path}/*`} element={tab.component} />
           ))}
-        </Tabs>
-      </Box>
-      <Routes>
-        {eventTabs.map((tab, index) => (
-          <Route key={index} path={`${tab.path}/*`} element={tab.component} />
-        ))}
-      </Routes>
-    </Container>
+        </Routes>
+      </Container>
+    </MainLayout>
   )
 }

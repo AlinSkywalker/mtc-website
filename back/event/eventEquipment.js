@@ -3,6 +3,27 @@ const pool = require("../mysql");
 
 // Route the app
 const eventEquipmentRouter = (app, passport) => {
+  // Public packing list mirrors the date range of /mainPageEventList.
+  app.get("/public/events/:eventId/equipment", async (req, res) => {
+    const id = Number(req.params.eventId);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.sendStatus(400);
+    try {
+      const [rows] = await pool.promise().query(
+        `SELECT ee.id, ee.type, ee.quantity, e.equip_name, e.equip_type, e.equip_desc
+         FROM event_equipment ee
+         JOIN eventalp ev ON ev.id = ee.event_id
+         JOIN equip e ON e.id = ee.equip_id
+         WHERE ev.id = ? AND ev.event_finish >= CURRENT_TIMESTAMP
+         ORDER BY ee.type, e.equip_type, e.equip_name`,
+        [id],
+      );
+      res.json(rows);
+    } catch (error) {
+      console.error(error);
+      res.sendStatus(500);
+    }
+  });
+
   app.get(
     "/eventList/:eventId/equipment",
     passport.authenticate("jwt", { session: false }),

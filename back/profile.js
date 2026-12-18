@@ -142,6 +142,13 @@ const profileRouter = (app, passport) => {
       const id = req.params.id;
       const { newPhoto, newPhotoPreview } =
         req.body;
+
+      const currentUserMemberId = req.user.user_member_id
+      if (currentUserMemberId != id) {
+        res.status(500).json({ result: 'Нельзя обновить данные по другому профилю' });
+        return
+      }
+
       pool.query(
         `INSERT INTO member_photo (id, photo)
           VALUES (${id}, '${newPhoto}')

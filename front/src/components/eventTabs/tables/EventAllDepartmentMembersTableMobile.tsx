@@ -50,6 +50,7 @@ export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMe
   const membersByDateAndDept = useMemo<Record<string, Record<number, string[]>>>(() => {
     const map: Record<string, Record<number, string[]>> = {}
     if (!data) return map
+    console.log('data', data)
     for (const item of data as DepartmentMemberItem[]) {
       const dateKey = item.membd_date ?? ''
       const deptId = item.membd_dep ?? 0

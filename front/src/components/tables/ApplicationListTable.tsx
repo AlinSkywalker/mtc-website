@@ -1,17 +1,16 @@
 import React, { useCallback } from 'react'
 import { Button, Link } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { DEPARTMENT_TYPE_ARRAY } from '../../constants'
-import { useFetchApplicationList } from '../../queries/application'
-import type { EventApplicationItem } from '../../types/api'
+import { acceptApplication, createApplication, deleteApplication, updateApplication, useFetchApplicationList } from '../../queries/application'
+import type { ApplicationListItem } from '../../types/api'
 import type { GridRowModesModel, GridCellParams, GridColDef } from '@mui/x-data-grid'
 
-interface ApplicationRow extends EventApplicationItem {
+interface ApplicationRow extends ApplicationListItem {
   isNew?: boolean
   error?: boolean
   errors?: Array<{ path: string; message: string }>
@@ -19,38 +18,14 @@ interface ApplicationRow extends EventApplicationItem {
   [key: string]: unknown
 }
 
-interface DefaultItem {
-  fio: string
-  gender: string
-  memb_city: string
-  name_city: string
-  tel_1: string
-  tel_2: string
-  memb_email: string
-  size_cloth: string
-  size_shoe: string
-  date_birth: string
-  memb: number
-  [key: string]: unknown
-}
-
-const defaultItem: DefaultItem = {
-  fio: '',
-  gender: '',
-  memb_city: '',
-  name_city: '',
-  tel_1: '',
-  tel_2: '',
-  memb_email: '',
-  size_cloth: '?',
-  size_shoe: '?',
-  date_birth: '',
-  memb: 0,
-}
+const defaultItem = { date_start: '', date_finish: '', department_type: '' }
 
 const validationSchema = Yup.object({
-  fio: Yup.string().required('Поле обязательно для заполнения'),
-  gender: Yup.string().required('Поле обязательно для заполнения'),
+  event: Yup.number().integer().positive().required('Выберите мероприятие'),
+  member: Yup.number().integer().positive().required('Выберите участника'),
+  date_start: Yup.string().required('Укажите дату заезда'),
+  date_finish: Yup.string().required('Укажите дату отъезда'),
+  department_type: Yup.string().oneOf([...DEPARTMENT_TYPE_ARRAY]).required('Выберите тип отделения'),
 })
 
 export const ApplicationListTable = () => {
@@ -65,27 +40,27 @@ export const ApplicationListTable = () => {
   const handleClickEvent = (id: number) => () => {
     navigate(`/crm/event/${id}`)
   }
-  const [rows, setRows] = React.useState<ApplicationRow[]>(data as unknown as ApplicationRow[])
+  const [rows, setRows] = React.useState<ApplicationRow[]>(data ?? [])
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows(data as unknown as ApplicationRow[])
+    setRows(data ?? [])
   }, [data])
 
   const handleSaveNewItem = (row: ApplicationRow) => {
-    const { id, isNew, ...postedData } = row
-    return apiClient.put('/api/applicationList', postedData)
+    const { event, member, date_start, date_finish, department_type } = row
+    return createApplication({ eventId: event, member, date_start, date_finish, department_type })
   }
 
   const handleDeleteItem = (id: number) => () => {
-    apiClient.delete(`/api/applicationList/${id}`).then(() => {
+    deleteApplication(id).then(() => {
       queryClient.invalidateQueries({ queryKey: ['applicationList'] })
     })
   }
 
   const handleSaveEditedItem = useCallback((row: ApplicationRow) => {
-    const { id, isNew, ...postedData } = row
-    return apiClient.post(`/api/applicationList/${id}`, postedData)
+    const { id, date_start, date_finish, department_type } = row
+    return updateApplication(id, { date_start, date_finish, department_type })
   }, [])
 
   const renderEventLink = (params: GridCellParams) => {
@@ -108,7 +83,7 @@ export const ApplicationListTable = () => {
     )
   }
   const handleAcceptApplication = (id: number) => () => {
-    apiClient.post(`/api/applicationList/${id}/accept`).then(() => {
+    acceptApplication(id).then(() => {
       queryClient.invalidateQueries({
         queryKey: ['applicationList'],
       })
@@ -176,14 +151,14 @@ export const ApplicationListTable = () => {
       renderCell: renderAcceptButtonCell,
     },
   ]
-  const fieldToFocus = 'fio'
+  const fieldToFocus = 'date_start'
   const columnVisibilityModel = {}
 
   const processRowUpdate = async (newRow: ApplicationRow, oldRow: ApplicationRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['memberList'] })
+    queryClient.invalidateQueries({ queryKey: ['applicationList'] })
   }
 
   return (

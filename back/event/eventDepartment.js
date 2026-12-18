@@ -203,16 +203,7 @@ const eventDepartmentRouter = (app, passport) => {
                 res.status(500).json({ success: false, message: error });
                 return;
               }
-              const fullResult = {};
-              result.forEach((item) => {
-                const deptMembers =
-                  fullResult[item.membd_date]?.[item.membd_dep] || [];
-                fullResult[item.membd_date] = {
-                  ...fullResult[item.membd_date],
-                  [item.membd_dep]: [...deptMembers, item.fio],
-                };
-              });
-              res.send(fullResult);
+              res.send(result);
             }
           );
         }

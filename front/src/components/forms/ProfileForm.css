@@ -1,0 +1,168 @@
+.profile-editor .MuiBackdrop-root {
+  background: #131b2687;
+}
+.profile-editor .MuiDialog-container {
+  align-items: flex-start;
+}
+.profile-editor .MuiDialog-paper {
+  margin: min(96px, max(16px, calc(100dvh - 740px))) 16px 0;
+  width: 660px;
+  max-height: calc(100dvh - min(96px, max(16px, calc(100dvh - 740px))) - 16px);
+  border-radius: 8px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.profile-editor-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.profile-editor-form header,
+.profile-editor-form footer {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #d1d9df;
+}
+.profile-editor-form h2 {
+  font:
+    700 22px/30px 'Unbounded Variable',
+    sans-serif;
+  margin: 0;
+  letter-spacing: normal;
+}
+.profile-editor-form p {
+  color: #565e69;
+  margin: 5px 0 0;
+}
+.profile-editor-form button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+}
+.profile-editor-form header button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: #f3f7fa;
+  font-size: 23px;
+  line-height: 26px;
+}
+.profile-editor-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.profile-editor-body section {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.profile-editor-body h3 {
+  font:
+    600 17px/22px 'IBM Plex Sans',
+    sans-serif;
+  margin: 0;
+}
+.profile-editor-body [data-invalid] {
+  gap: 5px;
+}
+.editor-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.editor-name {
+  grid-template-columns: 360px minmax(0, 1fr);
+}
+.editor-sizes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.profile-editor-form select.reg-input {
+  appearance: none;
+  background: white url('../../assets/registration/chevron.svg') no-repeat right 12px center;
+  cursor: pointer;
+}
+.profile-editor-form textarea.reg-input {
+  height: 66px;
+  min-height: 66px;
+  resize: vertical;
+  padding-block: 10px;
+}
+.profile-editor-form footer {
+  justify-content: flex-end;
+  gap: 10px;
+  border: none;
+  border-top: 1px solid #d1d9df;
+  padding: 16px 24px;
+  background: #f3f7fa;
+}
+.profile-editor-form footer button {
+  font-weight: 600;
+  padding: 0 16px;
+  height: 46px;
+  background: white;
+  border: 1px solid #d1d9df;
+}
+.profile-editor-form footer button[type='submit'] {
+  background: #f15b00;
+  border: none;
+}
+.profile-editor-form button:disabled {
+  cursor: not-allowed;
+}
+.profile-editor-form button:enabled:hover {
+  filter: brightness(0.95);
+}
+@media (max-width: 699px) {
+  .profile-editor .MuiDialog-paper {
+    margin: 44px 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: calc(100dvh - 44px);
+    max-height: none;
+    border-radius: 12px 12px 0 0;
+  }
+  .profile-editor-form {
+    height: 100%;
+  }
+  .profile-editor-form header {
+    padding: 14px 16px;
+    gap: 10px;
+    align-items: center;
+  }
+  .profile-editor-form header button {
+    height: 44px;
+    width: 44px;
+  }
+  .profile-editor-form h2 {
+    font-size: 17px;
+    line-height: 23px;
+    overflow-wrap: anywhere;
+  }
+  .profile-editor-body {
+    padding: 16px;
+    flex: 1;
+  }
+  .profile-editor-body section {
+    gap: 12px;
+  }
+  .profile-editor-body .editor-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-editor-form footer {
+    padding: 12px 16px max(18px, env(safe-area-inset-bottom));
+  }
+  .profile-editor-form footer button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}

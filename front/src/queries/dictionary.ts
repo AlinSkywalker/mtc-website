@@ -100,7 +100,7 @@ export function useFetchLaboratoryDictionaryList() {
 export function useFetchLaboratoryByName(name: string) {
   return useQuery({
     queryKey: ['laboratoryByName', name],
-    queryFn: async (): Promise<LaboratoryItem[]> => {
+    queryFn: async (): Promise<LaboratoryItem> => {
       const { data } = await apiClient.get(`/api/laboratoryDictionaryByName?name=${name}`)
       return data
     },

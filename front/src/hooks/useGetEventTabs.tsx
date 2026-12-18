@@ -20,13 +20,12 @@ interface EventTab {
   path: string
   label: string
   component: React.ReactNode
-  adminOnly: boolean
 }
 
 export const useGetEventTabs = (eventData?: EventItem) => {
   const isMobile = useIsMobile()
 
-  if (!eventData) return { eventTabs: [], roEventTabs: [] }
+  if (!eventData) return []
 
   const eventTabs: EventTab[] = [
     {
@@ -34,7 +33,6 @@ export const useGetEventTabs = (eventData?: EventItem) => {
       path: `/`,
       label: 'Описание',
       component: <EventDescriptionTab eventId={eventData.id} />,
-      adminOnly: false,
     },
     {
       name: 'members',
@@ -45,80 +43,67 @@ export const useGetEventTabs = (eventData?: EventItem) => {
       ) : (
         <EventMembersTab eventId={eventData.id} />
       ),
-      adminOnly: false,
     },
     {
       name: 'department',
       path: `/department/`,
       label: 'Отделения',
       component: <EventDepartmentTab event={eventData} />,
-      adminOnly: false,
     },
     {
       name: 'equipment',
       path: `/equipment/`,
       label: 'Снаряжение',
       component: <EventEquipmentTab eventId={eventData.id} />,
-      adminOnly: false,
     },
     {
       name: 'contractor',
       path: '/contractor',
       label: 'Контрагенты',
       component: <EventContractorTab />,
-      adminOnly: true,
     },
     {
       name: 'base',
       path: '/base/',
       label: 'Проживание',
       component: <EventBaseTab />,
-      adminOnly: true,
     },
     {
       name: 'managementStaff',
       path: `/management_staff`,
       label: 'Руководящий состав',
       component: <EventManagementStuffTab />,
-      adminOnly: true,
     },
     {
       name: 'files',
       path: '/files',
       label: 'Файлы',
       component: <EventFilesTab />,
-      adminOnly: false,
     },
     {
       name: 'statistics',
       path: `/statistics`,
       label: 'Статистика',
       component: <EventStatisticsTab />,
-      adminOnly: true,
     },
     {
       name: 'protocol',
       path: `/protocol`,
       label: 'Протокол',
       component: <EventProtocolTab eventName={eventData.event_name} />,
-      adminOnly: false,
     },
     {
       name: 'instructionLog',
       path: `/instruction_log`,
       label: 'Книга распоряжений',
       component: <EventInstructionLogTab />,
-      adminOnly: true,
     },
     {
       name: 'charts',
       path: `/charts`,
       label: 'Графики',
       component: <EventChartsTab eventId={eventData.id} />,
-      adminOnly: true,
     },
   ]
-  const roEventTabs = eventTabs.filter((item) => !item.adminOnly)
-
-  return { eventTabs, roEventTabs }
+  return eventTabs
 }

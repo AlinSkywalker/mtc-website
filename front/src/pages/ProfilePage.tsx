@@ -1,4 +1,12 @@
-import Container from '@mui/material/Container'
+import { Link } from 'react-router-dom'
+import { ProfileFormImage } from '../components/forms/ProfileFormImage'
+import back from '../assets/profile/back.svg'
+import mobileBack from '../assets/registration/back.svg'
+import pin from '../assets/profile/pin.svg'
+import check from '../assets/profile/check.svg'
+import arrow from '../assets/profile/arrow.svg'
+import edit from '../assets/profile/edit.svg'
+import './ProfilePage.css'
 import { useState } from 'react'
 import apiClient from '../api/api'
 import { useFetchProfile } from '../queries/profile'
@@ -7,7 +15,7 @@ import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import Tabs from '@mui/material/Tabs'
 import TabPanel from '@mui/lab/TabPanel'
-import Box from '@mui/material/Box'
+
 import { format } from 'date-fns'
 import { parsePhoneNumber } from 'react-phone-number-input'
 import { useSnackbar } from 'notistack'
@@ -15,40 +23,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useGetProfileTabs } from '../hooks/useGetProfileTabs'
 import { useAuth } from '../hooks/useAuth'
 import type { MemberItem } from '../types/api'
-// @ts-ignore - ProfileForm is a JSX component
-import { ProfileForm } from '../components/forms/ProfileForm'
-
-interface ProfileFormData {
-  [key: string]: unknown
-  date_birth?: Date | string | null
-  city?: { id: number }
-  member_photo?: unknown
-  photo?: unknown
-  tel_1?: string
-  tel_2?: string
-}
+import { ProfileForm, type ProfileFormData } from '../components/forms/ProfileForm'
 
 export const ProfilePage = () => {
   const queryClient = useQueryClient()
   const { userInfo } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
-  const { data } = useFetchProfile(userInfo.id)
-  const fetchAllCities = () => apiClient.get(`/api/cityDictionary`)
-
-  const handleSaveProfileData = async (data: ProfileFormData, e: React.FormEvent) => {
-    e.preventDefault()
+  const [editing, setEditing] = useState(false)
+  const { data, isPending, isError } = useFetchProfile(userInfo.id)
+  const handleSaveProfileData = async (values: ProfileFormData) => {
     try {
-      const { date_birth, city, member_photo, photo, ...rest } = data
-      const postData = {
-        ...rest,
-        date_birth: date_birth
-          ? format(typeof date_birth === 'string' ? new Date(date_birth) : (date_birth as Date), 'yyyy-MM-dd')
-          : null,
-        memb_city: (city as { id: number })?.id,
-        tel_1: data.tel_1 ? parsePhoneNumber(data.tel_1)?.number : '',
-        tel_2: data.tel_2 ? parsePhoneNumber(data.tel_2)?.number : '',
-      }
-      await apiClient.post('/api/profile', postData)
+      await apiClient.post('/api/profile', values)
+      setEditing(false)
       queryClient.invalidateQueries({ queryKey: ['profile', userInfo.id] })
     } catch (error) {
       console.error(error)
@@ -66,32 +52,139 @@ export const ProfilePage = () => {
   const currentMemberId = (data as MemberItem | undefined)?.id || 0
   const tabs = useGetProfileTabs(currentMemberId)
 
+  if (isPending) return <p role='status'>Загружаем профиль…</p>
+  if (isError || !data) return <p role='alert'>Не удалось загрузить профиль.</p>
+  const payment = data.last_payment_date ? new Date(data.last_payment_date) : null
+  const until = payment && payment.getFullYear() + Number(payment.getMonth() === 11)
+  const active = userInfo.isClubMember && until && until >= new Date().getFullYear()
+  const city = (data.city as { name_city?: string } | null)?.name_city
+  const phone = (v?: string) => v && (parsePhoneNumber(v)?.formatNational() || v)
+  const fields = [
+    ['Электронная почта', data.memb_email || String(data.login || '')],
+    ['Основной телефон', phone(data.tel_1)],
+    ['Дата рождения', data.date_birth && format(new Date(data.date_birth), 'dd.MM.yyyy')],
+    ['Пол', data.gender],
+    ['Экстренный контакт', data.emergency_contact],
+    ['Телефон экстренного контакта', phone(data.tel_2)],
+    ['Размер обуви', data.size_shoe],
+    ['Размер одежды', data.size_cloth],
+  ]
   return (
-    <Container
-      maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' }, overflowY: 'scroll' }}
-    >
-      <ProfileForm
-        handleSaveProfileData={handleSaveProfileData}
-        fetchAllCities={fetchAllCities}
-        currentMemberId={currentMemberId}
-        currentUserId={userInfo.id}
-        data={data}
-      />
-      <TabContext value={value}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Tabs onChange={handleChange} variant='scrollable' scrollButtons='auto' value={value}>
+    <main className='profile-page'>
+      <div className='profile-wrap'>
+        <div className='club profile-summary'>
+          <header>
+            <Link to='/'>
+              <picture>
+                <source media='(min-width:768px)' srcSet={back} />
+                <img src={mobileBack} alt='' />
+              </picture>
+              На главную
+            </Link>
+            <h1>Профиль</h1>
+            <p>Личные данные, членство и журнал восхождений.</p>
+          </header>
+          <div className='profile-cards'>
+            <section className='profile-identity'>
+              <div className='profile-person'>
+                <ProfileFormImage
+                  photo={data.member_photo}
+                  currentMemberId={currentMemberId}
+                  currentUserId={userInfo.id}
+                />
+                <div>
+                  <h2>{data.fio}</h2>
+                  <span>
+                    <img src={pin} alt='' />
+                    {city || 'Город не указан'}
+                  </span>
+                </div>
+              </div>
+              <div className='profile-membership'>
+                <div>
+                  Членство в ЦАП
+                  {active ? (
+                    <span>
+                      <img src={check} alt='' />
+                      Действует
+                    </span>
+                  ) : null}
+                </div>
+                <p>
+                  {active
+                    ? 'Действует до 31.12.' + until
+                    : userInfo.isClubMember
+                      ? 'Срок членства истёк'
+                      : 'Нет действующего членства'}
+                </p>
+                <Link to='/crm/membership'>
+                  {userInfo.isClubMember ? 'Продлить членство' : 'Вступить в клуб'}
+                  <img src={arrow} alt='' />
+                </Link>
+              </div>
+            </section>
+            <section className='profile-details'>
+              <div>
+                <h2>Личные данные</h2>
+                <button type='button' onClick={() => setEditing(true)}>
+                  <img src={edit} alt='' />
+                  Редактировать
+                </button>
+              </div>
+              <dl>
+                {fields.map(([label, text]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{text && text !== '?' ? text : 'Не указано'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <dl className='profile-about'>
+                <dt>О себе</dt>
+                <dd>{data.about_me || 'Не указано'}</dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+        {editing && (
+          <ProfileForm
+            handleSaveProfileData={handleSaveProfileData}
+            onCancel={() => setEditing(false)}
+            data={data}
+          />
+        )}
+        <TabContext value={value}>
+          <Tabs
+            className='profile-tabs'
+            aria-label='Разделы профиля'
+            onChange={handleChange}
+            variant='scrollable'
+            scrollButtons={false}
+            value={value}
+          >
             {tabs.map((tab, index) => (
-              <Tab key={index} label={tab.label} value={index} />
+              <Tab
+                key={tab.name}
+                label={tab.label}
+                value={index}
+                id={'profile-tab-' + index}
+                aria-controls={'profile-panel-' + index}
+              />
             ))}
           </Tabs>
-        </Box>
-        {tabs.map((tab, index) => (
-          <TabPanel key={index} value={index} sx={{ p: '10px 0' }}>
-            {value === index && tab.component}
-          </TabPanel>
-        ))}
-      </TabContext>
-    </Container>
+          {tabs.map((tab, index) => (
+            <TabPanel
+              key={tab.name}
+              value={index}
+              id={'profile-panel-' + index}
+              aria-labelledby={'profile-tab-' + index}
+              sx={{ p: '16px 0' }}
+            >
+              {value === index && tab.component}
+            </TabPanel>
+          ))}
+        </TabContext>
+      </div>
+    </main>
   )
 }

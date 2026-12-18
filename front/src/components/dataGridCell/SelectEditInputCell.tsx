@@ -132,13 +132,14 @@ export function SelectEditInputCell({
   const queryHookParams = hookParams ?? { dictionaryName, returnType: 'arrayType' }
   const { data } = queryHook(queryHookParams as { dictionaryName: string; returnType: string })
 
+  const initialLabel = String(value ?? '')
   const [autocompleteValue, setAutocompleteValue] = useState<DictionaryMappedItem>({
     id: String(row[nameField || ''] ?? ''),
-    name: value as string,
+    name: initialLabel,
     item: {},
     secondary: '',
   })
-  const [inputValue, setInputValue] = React.useState(value)
+  const [inputValue, setInputValue] = React.useState(initialLabel)
 
   const dictionaryData = mapDictionaryData(
     dictionaryName || '',
@@ -177,7 +178,7 @@ export function SelectEditInputCell({
     <Autocomplete
       id='demo-simple-select'
       value={autocompleteValue}
-      inputValue={inputValue as string}
+      inputValue={inputValue}
       size='small'
       renderInput={(params) => <TextField {...params} sx={{ height: 36, fontSize: 14 }} />}
       options={dictionaryData}

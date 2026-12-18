@@ -76,7 +76,7 @@ export const MemberInfoPage = () => {
     return (
       <Container
         maxWidth={false}
-        sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
+        sx={{ height: '100vh', backgroundColor: 'background.default' }}
       >
         <CircularProgress />
       </Container>
@@ -86,7 +86,7 @@ export const MemberInfoPage = () => {
   return (
     <Container
       maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
+      sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}
     >
       <MemberInfoForm memberData={data as MemberItem | undefined} isLoading={isLoading} />
       <TabContext value={value}>

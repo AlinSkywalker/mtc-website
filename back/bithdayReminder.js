@@ -1,33 +1,30 @@
-const cron = require('node-cron');
-const pool = require("./mysql");
-const pluralizeWord = require("./pluralizeWord")
+const { asc, sql } = require("drizzle-orm");
+const db = require("./db");
+const { member } = require("./schemas/memberSchema");
+const pluralizeWord = require("./pluralizeWord");
 const sendTelegramMessage = require("./telegram");
 
+/** @returns {Promise<void>} */
+async function bithdayReminder() {
+  console.log(`Задача выполняется... Текущее время: ${new Date()}`);
 
-function bithdayReminder() {
-    const now = new Date()
-    pool.query(
-        `SELECT *
-            FROM member m
-            WHERE DATE_FORMAT(m.date_birth, '%m-%d') = DATE_FORMAT(CURDATE(), '%m-%d')
-            ORDER BY m.fio ASC;`,
-        (error, member_result) => {
-            if (error) {
-                console.log(error);
-                return;
-            }
-            if (member_result.length === 0) {
-                return
-            }
-            const memberData = member_result.map(item => item.fio).join(', ')
-            const memberWord = pluralizeWord(member_result.length, ['участника', 'участников', 'участников'])
-            const messageText = `Сегодня День Рождения у ${memberWord}: <b>${memberData}</b>`
-            sendTelegramMessage(messageText, '1663445325')
-            sendTelegramMessage(messageText, '5004682600')
+  try {
+    const birthdays = await db
+      .select({ fio: member.fio })
+      .from(member)
+      .where(sql`DATE_FORMAT(${member.date_birth}, '%m-%d') = DATE_FORMAT(CURDATE(), '%m-%d')`)
+      .orderBy(asc(member.fio));
 
-        }
-    );
-    console.log(`Задача выполняется... Текущее время: ${now}`);
+    if (birthdays.length === 0) return;
+
+    const names = birthdays.map(({ fio }) => fio).join(", ");
+    const memberWord = pluralizeWord(birthdays.length, ["участника", "участников", "участников"]);
+    const messageText = `Сегодня День Рождения у ${memberWord}: <b>${names}</b>`;
+    sendTelegramMessage(messageText, "1663445325");
+    sendTelegramMessage(messageText, "5004682600");
+  } catch (error) {
+    console.error("Ошибка напоминания о днях рождения:", error);
+  }
 }
 
-module.exports = bithdayReminder
+module.exports = bithdayReminder;

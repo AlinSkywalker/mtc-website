@@ -1,3 +1,4 @@
+import { ApplicationIndicator } from './ApplicationIndicator'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './AdminLayoutStyles.css'
@@ -44,14 +45,16 @@ export const AppToolbarDesktopMenuItem: React.FC<AppToolbarDesktopMenuItemProps>
       <Button
         key={menuItem.name}
         onClick={handleMenuItemClick}
+        aria-current={isCurrentPage ? 'page' : undefined}
         sx={{
-          my: 2,
-          color: 'white',
-          display: 'block',
-          textDecoration: isCurrentPage ? 'underline' : 'none',
+          color: isCurrentPage ? 'primary.main' : 'text.primary',
+          bgcolor: isCurrentPage ? 'action.selected' : 'transparent',
+          px: 1.5,
+          whiteSpace: 'nowrap',
         }}
       >
         {menuItem.label}
+        <ApplicationIndicator name={menuItem.name} />
       </Button>
       {isSubPagesExist && (
         <Menu

@@ -2,6 +2,7 @@ const BOT_TOKEN = process.env.TG_BOT_TOKEN
 
 function sendTelegramMessage(text, reciever) {
   const url = `http://78.17.104.41:8001/sendTelegramMessage`;
+
   const data = {
     reciever: reciever,
     text: text,

@@ -1,0 +1,35 @@
+.charter-body {
+  --paragraph-gap: 14px;
+}
+.charter-body :where(h1, h2, h3, h4) {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+.charter-body > * + *,
+.charter-body :where(p, li) + :where(p, li) {
+  margin-top: var(--paragraph-gap);
+}
+.charter-body :where(ol, ul) {
+  padding-left: 1.5em;
+  margin-bottom: 0;
+}
+.charter-body ul {
+  list-style: disc;
+}
+.charter-body a {
+  text-decoration: underline;
+}
+.charter-body .final_part {
+  white-space: pre-wrap;
+}
+@media (min-width: 768px) {
+  .charter-body {
+    --paragraph-gap: 16px;
+  }
+  .charter-body :where(h1, h2, h3, h4) {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

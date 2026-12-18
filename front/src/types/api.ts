@@ -10,6 +10,9 @@ export interface DictionaryItem {
 }
 
 export interface CityItem {
+  count_name?: string
+  okr_name?: string
+  sub_name?: string
   id: number
   name_city: string
   desc_city?: string
@@ -151,6 +154,7 @@ export interface TrainingProgramItem {
 // ============================================
 
 export interface MemberItem {
+  member_photo?: string | null
   id: number
   user_id?: number
   fio: string
@@ -194,8 +198,8 @@ export interface MemberExamItem {
   zachmemb?: number
   zach_name?: string
   zach_note?: string
-  zach_e2?: number
-  zach_e1?: number
+  zach_e2?: string | number
+  zach_e1?: string | number
   zach_grade?: string
   zach_date?: string
   updated_date?: string
@@ -205,7 +209,7 @@ export interface MemberSportCategoryItem {
   id: number
   member: number
   type?: string
-  ball?: number
+  ball?: string | number
   date_pr?: string
   date_completion?: string
   nomer_prik?: string
@@ -218,7 +222,10 @@ export interface MemberLabaAscentItem {
   depart_plan?: number
   ascent_member?: number
   ascent_date?: string
-  ascent_belay?: number
+  ascent_belay?: string
+  laba_name?: string
+  labatr_name?: string
+  labatr_sl?: string
   ascent_type?: string
   laba_route?: number
   updated_date?: string
@@ -257,22 +264,8 @@ export interface EventItem {
   [key: string]: unknown
 }
 
-export interface EventApplicationItem {
-  id: number
-  event: number
-  member: number
-  date_start: string
-  date_finish: string
-  department_type: string
-  accepted?: boolean
-  created_date?: string
-  updated_date?: string
-  // Joined fields
-  event_name?: string
-  event_start?: string
-  event_finish?: string
-  fio?: string
-}
+export type EventApplicationItem = import('../../../api/openapi').components['schemas']['EventApplication']
+export type ApplicationListItem = import('../../../api/openapi').components['schemas']['ApplicationListItem']
 
 export interface EventMemberItem {
   id: number
@@ -361,7 +354,7 @@ export interface EventDepartPlanLabaAscentItem {
   depart_plan?: number
   ascent_member?: number
   ascent_date?: string
-  ascent_belay?: number
+  ascent_belay?: string
   ascent_type?: string
   laba_route?: number
   updated_date?: string
@@ -385,6 +378,7 @@ export interface EventProtocolItem {
 }
 
 export interface EventBaseItem {
+  base_id?: number
   id: number
   base_name?: string
   base_adres?: string
@@ -461,6 +455,8 @@ export interface DepartmentItem {
 }
 
 export interface DepartmentMemberItem {
+  member_id?: number
+  member_fio?: string
   id: number
   membd_dep?: number
   membd_memb?: number
@@ -471,6 +467,11 @@ export interface DepartmentMemberItem {
 }
 
 export interface DepartPlanItem {
+  approved_st: import('../../../api/openapi').components['schemas']['DepartmentPlan']['approved_st']
+  rout_mount?: number
+  mount_name?: string
+  rout_name?: string
+  rout_comp?: string
   id: number
   department?: number
   route?: number
@@ -542,31 +543,9 @@ export interface AscentChartPoint {
 // BOARD & REGIONAL TYPES
 // ============================================
 
-export interface BoardMemberItem {
-  id: number
-  member_id?: number
-  position?: string
-  updated_date?: string
-  // Joined fields
-  fio?: string
-  tel_1?: string
-  memb_email?: string
-  photo_preview?: string
-}
+export type BoardMemberItem = import('../../../api/openapi').components['schemas']['BoardMember']
 
-export interface RegionalOfficeItem {
-  id: number
-  director_member_id?: number
-  region?: number
-  updated_date?: string
-  // Joined fields
-  fio?: string
-  tel_1?: string
-  memb_email?: string
-  name_city?: string
-  sub_name?: string
-  photo_preview?: string
-}
+export type RegionalOfficeItem = import('../../../api/openapi').components['schemas']['RegionalOffice']
 
 // ============================================
 // MEMBERSHIP TYPES
@@ -586,6 +565,7 @@ export interface MembershipApplicationItem {
   updated_date?: string
   // Joined fields
   fio?: string
+  votes?: { memberId: number; fio: string; vote: 'yes' | 'no' }[]
   votingResultsWithFio?: string
 }
 
@@ -596,6 +576,7 @@ export interface MembershipApplicationItem {
 export interface CompanyDataItem {
   id?: number
   company_name?: string
+  company_charter?: string | null
   company_charter_file_path?: string
   company_charter_file_name?: string
   [key: string]: unknown
@@ -619,6 +600,7 @@ export interface StorageItem {
 }
 
 export interface EquipmentTypeItem {
+  equip_type?: string
   id: number
   equip_name?: string
   equip_desc?: string
@@ -687,6 +669,7 @@ export interface AuthErrorResponse {
 }
 
 export interface EquipmentItem {
+  category?: string
   id: number
   equip_member: number
   equip_name: string

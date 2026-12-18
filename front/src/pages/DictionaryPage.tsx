@@ -95,7 +95,7 @@ export const DictionaryPage = () => {
   return (
     <Container
       maxWidth={false}
-      sx={{ height: 'calc(100vh - 70px)', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
+      sx={{ height: 'calc(100vh - 70px)', backgroundColor: 'background.default' }}
     >
       <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

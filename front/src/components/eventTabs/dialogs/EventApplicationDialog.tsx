@@ -1,207 +1,207 @@
-import {
-  Dialog,
-  DialogTitle,
-  IconButton,
-  DialogContent,
-  Grid,
-  Button,
-  DialogActions,
-  Box,
-  FormControl,
-  Typography,
-  TextField,
-  MenuItem,
-  ListItemText,
-} from '@mui/material'
-import React, { useContext, useState, type Dispatch, type SetStateAction } from 'react'
-import CloseIcon from '@mui/icons-material/Close'
+import { Dialog } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers'
+import { useQueryClient } from '@tanstack/react-query'
+import { Controller, useForm } from 'react-hook-form'
+import { isValid } from 'date-fns'
+import { useSnackbar } from 'notistack'
 import apiClient from '../../../api/api'
-import { AuthContext } from '../../AuthContext'
-import type { AuthContextValue } from '../../AuthContext'
-import { format, parseISO } from 'date-fns'
+import { useAuth } from '../../../hooks/useAuth'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
 import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
-import { useIsMobile } from '../../../hooks/useIsMobile'
-import type { DepartmentItem } from '../../../types/api'
+import type { EventItem } from '../../../types/api'
+import { Field } from '../../forms/AuthFields'
+import { dateLabel } from '../../publicEvent/shared'
+import calendar from '../../../assets/registration/calendar.svg'
+import '../../forms/ProfileForm.css'
+import './EventApplicationDialog.css'
 
-interface EventApplicationDialogProps {
-  eventId: number | undefined | null
-  open: boolean
-  setOpen: Dispatch<SetStateAction<boolean>>
+type Fields = {
+  department: string
+  departmentType: string
+  start: Date | null
+  finish: Date | null
 }
+const CalendarIcon = () => <img src={calendar} alt='' />
+type Props = { event: EventItem; onClose: () => void }
 
-export const EventApplicationDialog: React.FC<EventApplicationDialogProps> = ({
-  eventId,
-  open,
-  setOpen,
-}) => {
-  const authContext = useContext(AuthContext) as AuthContextValue | undefined
-  const currentMemberId = authContext?.userInfo?.memberId ?? 0
-
-  const isMobile = useIsMobile()
-
-  const [department, setDepartment] = useState<string>('')
-  const [departmentType, setDepartmentType] = useState<string>('')
-  const [start, setStart] = useState<Date | null>(null)
-  const [finish, setFinish] = useState<Date | null>(null)
-
-  const handleClose = () => {
-    setDepartment('')
-    setDepartmentType('')
-    setStart(null)
-    setFinish(null)
-    setOpen(false)
-  }
-
-  const { data } = useFetchEventDepartmentList(eventId ?? 0)
-
-  const isSendEnabled = department || (start && finish && departmentType)
-
-  const handleSendApplication = () => {
-    let resultDepartmentType = departmentType
-    let resultStartDate: Date | string | null | undefined = start
-    let resultFinishData: Date | string | null | undefined = finish
-    if (department) {
-      const departmentData = (data as DepartmentItem[] | undefined)?.find((item) => item.id === Number(department)) || {} as DepartmentItem
-      resultDepartmentType = departmentData.depart_tip ?? ''
-      resultStartDate = departmentData.depart_dates ?? null
-      resultFinishData = departmentData.depart_datef ?? null
+export function EventApplicationDialog({ event, onClose }: Props) {
+  const { userInfo } = useAuth()
+  const { enqueueSnackbar } = useSnackbar()
+  const client = useQueryClient()
+  const query = useFetchEventDepartmentList(event.id)
+  const departments = query.data?.filter((d) => d.depart_tip && d.depart_tip !== 'ХЗ') ?? []
+  const {
+    register,
+    control,
+    setValue,
+    watch,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<Fields>({
+    defaultValues: { department: '', departmentType: '', start: null, finish: null },
+  })
+  const { department, departmentType, start, finish } = watch()
+  const selected = departments.find((d) => String(d.id) === department)
+  const reversed = !!(start && finish && start > finish)
+  const valid = selected
+    ? !!selected.depart_tip &&
+      dateLabel(selected.depart_dates) !== '—' &&
+      dateLabel(selected.depart_datef) !== '—'
+    : !!departmentType && isValid(start) && isValid(finish) && !reversed
+  const submit = handleSubmit(async (values) => {
+    if (!valid || isSubmitting) return
+    try {
+      await apiClient.put(`/api/eventList/${event.id}/eventApplication`, {
+        date_start: dateLabel(selected?.depart_dates ?? values.start ?? undefined, 'yyyy-MM-dd'),
+        date_finish: dateLabel(selected?.depart_datef ?? values.finish ?? undefined, 'yyyy-MM-dd'),
+        department_type: selected?.depart_tip ?? values.departmentType,
+        member: userInfo.memberId,
+      })
+    } catch {
+      setError('root.server', { message: 'Не удалось отправить заявку. Попробуйте ещё раз.' })
+      return
     }
-
-    const postData = {
-      date_start: resultStartDate ? format(typeof resultStartDate === 'string' ? new Date(resultStartDate) : resultStartDate, 'yyyy-MM-dd') : null,
-      date_finish: resultFinishData ? format(typeof resultFinishData === 'string' ? new Date(resultFinishData) : resultFinishData, 'yyyy-MM-dd') : null,
-      department_type: resultDepartmentType,
-      member: currentMemberId,
-    }
-    apiClient.put(`/api/eventList/${eventId}/eventApplication`, postData).then((res) => {
-      handleClose()
-    })
-  }
-
-  const handleSelectDepartment = (newValue: string) => () => {
-    setDepartment(newValue)
-    setDepartmentType('')
-    setStart(null)
-    setFinish(null)
-  }
-
-  const handleSelectManualDepartmentType = (newValue: string) => () => {
-    setDepartmentType(newValue)
-    setDepartment('')
-  }
-
-  const renderMenuItem = (option: DepartmentItem) => {
-    const startStr = format(parseISO(option.depart_dates || ''), 'dd.MM.yyyy')
-    const endStr = format(parseISO(option.depart_datef || ''), 'dd.MM.yyyy')
-
+    client.invalidateQueries({ queryKey: ['event', event.id, 'eventApplication'] })
+    enqueueSnackbar('Заявка отправлена', { variant: 'success' })
+    onClose()
+  })
+  const dateField = (name: 'start' | 'finish', label: string) => {
+    const value = name === 'start' ? start : finish
+    const error =
+      value && !isValid(value)
+        ? 'Введите корректную дату'
+        : name === 'finish' && reversed
+          ? 'Дата выезда раньше даты заезда'
+          : undefined
     return (
-      <MenuItem key={option.id} value={option.id} onClick={handleSelectDepartment(String(option.id))}>
-        <ListItemText
-          primary={`${option.depart_tip} ${startStr} - ${endStr}`}
-          secondary={`Инструктор: ${option.inst_fio}`}
+      <Field name={name} label={label} error={error}>
+        <Controller
+          control={control}
+          name={name}
+          render={({ field }) => (
+            <DatePicker
+              value={field.value}
+              onChange={(date) => {
+                setValue('department', '')
+                field.onChange(date)
+              }}
+              inputRef={field.ref}
+              format='dd.MM.yyyy'
+              enableAccessibleFieldDOMStructure={false}
+              slots={{ openPickerIcon: CalendarIcon }}
+              slotProps={{
+                textField: {
+                  id: name,
+                  onBlur: field.onBlur,
+                  placeholder: 'ДД.ММ.ГГГГ',
+                  error: !!error,
+                  fullWidth: true,
+                },
+              }}
+            />
+          )}
         />
-      </MenuItem>
+      </Field>
     )
   }
-
   return (
-    <Dialog onClose={handleClose} open={open} maxWidth='sm'>
-      <DialogTitle>
-        Заявка на участие
-        <IconButton
-          aria-label='close'
-          onClick={handleClose}
-          sx={(theme) => ({
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme.palette.grey[500],
-          })}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ minWidth: '300px' }}>
-        <Box>
-          <Typography variant='subtitle1' sx={{ fontWeight: '600' }}>
-            Выберите подходящее отделение:
-          </Typography>
-          <FormControl variant='standard' fullWidth>
-            <TextField
-              id='outlined-select-currency'
-              select
-              label='Выберите подходящее отделение'
-              value={department}
+    <Dialog
+      open
+      maxWidth={false}
+      className='profile-editor application-dialog'
+      onClose={isSubmitting ? undefined : onClose}
+      aria-labelledby='application-title'
+      aria-describedby='application-event'
+    >
+      <form className='registration profile-editor-form' onSubmit={submit} noValidate>
+        <header>
+          <div>
+            <h2 id='application-title'>Заявка на участие</h2>
+            <p id='application-event'>
+              {event.event_name} · {dateLabel(event.event_start)}–{dateLabel(event.event_finish)}
+            </p>
+          </div>
+          <button type='button' aria-label='Закрыть' onClick={onClose} disabled={isSubmitting}>
+            ×
+          </button>
+        </header>
+        <div className='profile-editor-body'>
+          <Field
+            name='department'
+            label='Подходящее отделение'
+            error={
+              query.isError
+                ? 'Не удалось загрузить отделения'
+                : selected && !valid
+                  ? 'Даты отделения не указаны'
+                  : undefined
+            }
+          >
+            <select
+              id='department'
+              className='reg-input reg-icon-input'
+              disabled={!departments.length}
+              {...register('department', {
+                onChange: (e) => {
+                  if (e.target.value) {
+                    setValue('departmentType', '')
+                    setValue('start', null)
+                    setValue('finish', null)
+                  }
+                },
+              })}
             >
-              {(data as DepartmentItem[] | undefined)?.filter((item) => item.depart_tip !== 'ХЗ').map(renderMenuItem)}
-            </TextField>
-          </FormControl>
-        </Box>
-        <Box>
-          <Typography variant='subtitle1' sx={{ fontWeight: '600' }}>
-            Или укажите желаемый тип отделения и даты заезда/отъезда
-          </Typography>
-          <FormControl variant='standard' fullWidth sx={{ mt: 1 }}>
-            <TextField
-              select
-              label='Выберите подходящее отделение'
-              defaultValue=''
-            >
-              {['', ...DEPARTMENT_TYPE_ARRAY].map((option) => (
-                <MenuItem
-                  key={option}
-                  value={option}
-                  onClick={handleSelectManualDepartmentType(option)}
-                >
-                  {option}
-                </MenuItem>
+              <option value=''>
+                {query.isLoading
+                  ? 'Загрузка…'
+                  : !departments.length
+                    ? 'Нет доступных отделений'
+                    : 'Выберите отделение'}
+              </option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.depart_tip} · {dateLabel(d.depart_dates)}–{dateLabel(d.depart_datef)}
+                  {d.inst_fio ? ' · Инструктор: ' + d.inst_fio : ''}
+                </option>
               ))}
-            </TextField>
-          </FormControl>
-          <Grid container>
-            <Grid size={isMobile ? 12 : 6}>
-              <FormControl
-                variant='standard'
-                fullWidth
-                sx={isMobile ? { mt: 1 } : { mt: 1, pr: 1 }}
+            </select>
+          </Field>
+          <div className='application-divider'>или</div>
+          <section>
+            <h3>Укажите тип отделения и свои даты</h3>
+            <Field name='departmentType' label='Тип отделения'>
+              <select
+                id='departmentType'
+                className='reg-input reg-icon-input'
+                {...register('departmentType', { onChange: () => setValue('department', '') })}
               >
-                <DatePicker
-                  label='Дата заезда'
-                  value={start}
-                  onChange={(newValue) => setStart(newValue)}
-                />
-              </FormControl>
-            </Grid>
-            <Grid size={isMobile ? 12 : 6}>
-              <FormControl
-                variant='standard'
-                fullWidth
-                sx={isMobile ? { mt: 1 } : { mt: 1, pl: 1 }}
-              >
-                <DatePicker
-                  label='Дата выезда'
-                  value={finish}
-                  onChange={(newValue) => setFinish(newValue)}
-                />
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Box>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose}>Отмена</Button>
-        <Button
-          onClick={handleSendApplication}
-          autoFocus
-          variant='contained'
-          disabled={!isSendEnabled}
-        >
-          Отправить заявку
-        </Button>
-      </DialogActions>
+                <option value=''>Выберите тип отделения</option>
+                {DEPARTMENT_TYPE_ARRAY.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            </Field>
+            <div className='editor-row'>
+              {dateField('start', 'Дата заезда')}
+              {dateField('finish', 'Дата выезда')}
+            </div>
+          </section>
+          {errors.root?.server && (
+            <div role='alert' className='text-destructive'>
+              {errors.root.server.message}
+            </div>
+          )}
+        </div>
+        <footer>
+          <button type='button' onClick={onClose} disabled={isSubmitting}>
+            Отмена
+          </button>
+          <button type='submit' disabled={!valid || isSubmitting}>
+            {isSubmitting ? 'Отправляем…' : 'Отправить заявку'}
+          </button>
+        </footer>
+      </form>
     </Dialog>
   )
 }

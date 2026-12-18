@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useRef } from 'react'
+import { isPlanEditable } from '../../../utils/isPlanEditable'
+import React, { useState, useCallback } from 'react'
 import {
   useFetchEventDepartmentPlanList,
   useFetchEventDepartmentMemberList,
@@ -7,17 +8,16 @@ import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../../EditableTable'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
-import { useFetchLaboratoryByName, useFetchLaboratoryForEvent } from '../../../queries/dictionary'
+import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { EditCascadeSelectMenu } from '../../dataGridCell/EditCascadeSelectMenu'
 import { Button } from '@mui/material'
-import { PlanAscentAcceptDayDialog } from '../dialogs/PlanAscentAcceptDayDialog'
+import { PlanResultDialog, planResultState } from '../dialogs/PlanResultDialog'
 import { eventDepartmentPlanValidationSchema } from '../../../validations/eventDepartmentPlanValidation'
 import {
   plansTableHiddenColumns,
   plansTableColumnVisibilityModel,
 } from './eventDepartmentPlansTableSettings'
-import { PlanLabaAcceptDayDialog } from '../dialogs/PlanLabaAcceptDayDialog'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 import { DEPARTMENT_PLAN_TYPES } from '../../../constants'
 import { DepartPlanItem } from '../../../types/api'
@@ -33,6 +33,8 @@ interface EventDepartmentPlansTableProps {
 
 interface ExtendedDepartPlanItem extends Omit<DepartPlanItem, 'id'> {
   id: GridRowId
+  accepted?: DepartPlanItem['accepted']
+  approved_st?: DepartPlanItem['approved_st']
   isNew?: boolean
   [key: string]: unknown
 }
@@ -46,15 +48,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
 }) => {
   const queryClient = useQueryClient()
 
-  const [open, setOpen] = useState(false)
-  const [selectedDate, setSelectedDate] = useState<string | undefined>()
-  const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem>({} as DepartPlanItem)
-
+  const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem>()
   const { isLoading, data } = useFetchEventDepartmentPlanList(eventId, departmentId)
-  const { data: lecturesLabaData } = useFetchLaboratoryByName('Лекторий')
-  const { data: practiceLabaData } = useFetchLaboratoryByName('Практорий')
-  const lecturesLabaId = (lecturesLabaData as { id?: number } | undefined)?.id
-  const practiceLabaId = (practiceLabaData as { id?: number } | undefined)?.id
 
   const [rows, setRows] = useState<ExtendedDepartPlanItem[]>((data ?? []) as unknown as ExtendedDepartPlanItem[])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
@@ -136,12 +131,6 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     )
   }
 
-  const handleClickOpen = (clickDate: string, clickPlan: DepartPlanItem) => () => {
-    setOpen(true)
-    setSelectedDate(clickDate)
-    setSelectedPlan(clickPlan)
-  }
-
   const columns = [
     {
       ...dateColumnType,
@@ -204,55 +193,19 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       headerName: '',
       width: 125,
       renderCell: (params: { row: unknown;[key: string]: unknown }) => {
-        const buttonElement = useRef<HTMLButtonElement>(null)
-        const r = params.row as ExtendedDepartPlanItem
-        const isAscent = (r.type as string) === 'Восхождение'
-        const isLaba = ['Занятие', 'Лекция', 'Практика'].includes(r.type as string)
-        if (!(isAscent || isLaba)) {
-          return <></>
-        }
-        if (!r.start) {
-          return <></>
-        }
-        const itemDate = new Date(r.start as string)
-        const isFutureDate = new Date() < itemDate
-        const isPrevAcceptedRouteEqualsRoute =
-          r.route === r.prev_accepted_route || !r.prev_accepted_route
-        if (isAscent) {
-          return (
-            <Button
-              size='small'
-              variant='contained'
-              onClick={handleClickOpen(r.start as string, r as DepartPlanItem)}
-              ref={buttonElement}
-              disabled={
-                (!!r.accepted && isPrevAcceptedRouteEqualsRoute) ||
-                isFutureDate ||
-                !r.route
-              }
-            >
-              Результат
-            </Button>
-          )
-        }
-        if (isLaba) {
-          return (
-            <Button
-              size='small'
-              variant='contained'
-              onClick={handleClickOpen(r.start as string, r as DepartPlanItem)}
-              ref={buttonElement}
-              disabled={
-                isFutureDate ||
-                (r.type === 'Занятие' && !r.laba) ||
-                !!r.accepted
-              }
-            >
-              Результат
-            </Button>
-          )
-        }
-        return <></>
+        const plan = params.row as DepartPlanItem
+        const state = planResultState(plan)
+        if (state === 'hidden') return null
+        return (
+          <Button
+            size='small'
+            variant='contained'
+            disabled={state === 'disabled'}
+            onClick={() => setSelectedPlan(plan)}
+          >
+            Результат
+          </Button>
+        )
       },
     },
     {
@@ -279,6 +232,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     <>
       <EditableTable<ExtendedDepartPlanItem>
         rows={rows}
+        isRowEditable={isPlanEditable}
+        isCellEditable={({ row }) => isPlanEditable(row)}
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
@@ -302,28 +257,12 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
         height='calc(100vh - 150px)'
         addButtonDisabled={!departmentId}
       />
-      {selectedDate && selectedPlan.type === 'Восхождение' && (
-        <PlanAscentAcceptDayDialog
-          departmentId={departmentId}
+      {selectedPlan && (
+        <PlanResultDialog
           eventId={eventId}
-          selectedDate={selectedDate}
-          selectedPlan={selectedPlan}
-          open={open}
-          setOpen={setOpen}
-          setSelectedDate={(date: string | null | undefined) => setSelectedDate(date ?? undefined)}
-        />
-      )}
-      {selectedDate && ['Занятие', 'Лекция', 'Практика'].includes(selectedPlan.type ?? '') && (
-        <PlanLabaAcceptDayDialog
           departmentId={departmentId}
-          eventId={eventId}
-          selectedDate={selectedDate}
-          selectedPlan={selectedPlan}
-          open={open}
-          setOpen={setOpen}
-          setSelectedDate={(date: string | null | undefined) => setSelectedDate(date ?? undefined)}
-          lecturesLabaId={lecturesLabaId}
-          practiceLabaId={practiceLabaId}
+          plan={selectedPlan}
+          onClose={() => setSelectedPlan(undefined)}
         />
       )}
     </>

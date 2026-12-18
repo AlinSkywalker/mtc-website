@@ -22,7 +22,7 @@ export const EventStatisticsTab: React.FC = () => {
       headerName: 'Статистика',
       width: 250,
     },
-    { field: 'result', headerName: 'Значение', width: 350 },
+    { field: 'result', headerName: 'Значение', width: 550 },
   ]
 
   if (!numericEventId) return null
@@ -34,7 +34,14 @@ export const EventStatisticsTab: React.FC = () => {
         columns={columns}
         loading={isLoading}
         columnHeaderHeight={36}
-        rowHeight={42}
+        getRowHeight={() => 'auto'}
+        sx={{
+          '& .MuiDataGrid-cell': {
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
+            py: 1,
+          },
+        }}
       />
     </Grid>
   )

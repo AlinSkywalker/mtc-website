@@ -1,26 +1,38 @@
 // Load the MySQL pool connection
 const pool = require("./mysql");
+const { DrizzleQueryError, eq, getTableColumns, sql } = require("drizzle-orm");
+const db = require("./db");
+const { regionalOffices, member, subekt } = require("./schemas/regionalOfficesSchema");
 const checkAdminAccess = require('./authAdminRoleMiddleware');
+
+/** @typedef {import("../api/openapi").paths["/regionalOffices/"]["get"]["responses"][200]["content"]["application/json"]} RegionalOfficesResponse */
 
 // Route the app
 const regionalOfficesRouter = (app, passport) => {
   app.get(
     "/regionalOffices/",
-    (req, res) => {
-      pool.query(
-        `SELECT ro.*, m.fio, m.tel_1, m.memb_email, s.sub_name, CONVERT(m.photo_preview USING utf8) as photo_preview
-                FROM regional_offices ro
-                LEFT JOIN member m ON m.id=ro.director_member_id
-                LEFT JOIN subekt s ON s.id=ro.region`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          res.send(result);
-        }
-      );
+    async (req, res) => {
+      try {
+        const photoPreview = sql`CONVERT(${member.photo_preview} USING utf8)`
+          .mapWith(/** @param {string | null} value */ (value) => value);
+        /** @satisfies {RegionalOfficesResponse} */
+        const body = await db.select({
+          ...getTableColumns(regionalOffices),
+          fio: member.fio,
+          tel_1: member.tel_1,
+          memb_email: member.memb_email,
+          sub_name: subekt.sub_name,
+          photo_preview: photoPreview,
+        })
+          .from(regionalOffices)
+          .leftJoin(member, eq(member.id, regionalOffices.director_member_id))
+          .leftJoin(subekt, eq(subekt.id, regionalOffices.region));
+        res.send(body);
+      } catch (error) {
+        const cause = error instanceof DrizzleQueryError ? error.cause : error;
+        console.log(cause);
+        res.status(500).json({ success: false, message: cause });
+      }
     }
   );
   app.put(

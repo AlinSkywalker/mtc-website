@@ -10,6 +10,7 @@ import * as Yup from 'yup'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { MultiValueSelecWithGroupingtEditInputCell } from '../../dataGridCell/MultiValueSelecWithGroupingtEditInputCell'
+import { useAuth } from '../../../hooks/useAuth'
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import { multilineColumnType } from '../../../components/dataGridCell/GridEditMultilineCell'
 import { EventItem } from '../../../types/api'
@@ -59,12 +60,14 @@ const validationSchema = Yup.object({
 export const EventListTable: React.FC<EventListTableProps> = () => {
   const [show, setShow] = useState('future')
   const readOnly = !useIsAdmin()
+  const { userInfo } = useAuth()
   const { isLoading, data } = useFetchEventList(show)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/event/${id}/`)
+    const canManage = !readOnly || data?.find((event) => event.id === id)?.event_st === userInfo.memberId
+    navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
   }
 
   const [rows, setRows] = useState<ExtendedEventItem[]>((data ?? []) as unknown as ExtendedEventItem[])

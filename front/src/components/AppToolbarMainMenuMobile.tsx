@@ -1,3 +1,4 @@
+import { ApplicationIndicator } from './ApplicationIndicator'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './AdminLayoutStyles.css'
@@ -73,6 +74,7 @@ export const AppToolbarMainMenuMobile: React.FC<AppToolbarMainMenuMobileProps> =
     return (
       <ListItem key={menuItem.name} onClick={handleCloseGoToPage(menuItem)}>
         <ListItemText primary={menuItem.label} />
+        <ApplicationIndicator name={menuItem.name} />
       </ListItem>
     )
   }

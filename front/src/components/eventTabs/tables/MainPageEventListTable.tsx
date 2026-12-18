@@ -1,300 +1,283 @@
-import React, { useState, useContext } from 'react'
-import { useFetchMainPageEventList } from '../../../queries/event'
-import { Grid, IconButton, Tooltip, Typography } from '@mui/material'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
-import { format, parseISO } from 'date-fns'
-import { MobileTableItem } from '../../../components/MobileTableItem'
-import { useIsMobile } from '../../../hooks/useIsMobile'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { parseISO } from 'date-fns'
+import { useFetchMainPageEventList, type UpcomingEvent } from '../../../queries/event'
+import { useAuth } from '../../../hooks/useAuth'
 import { getFormattedNumber } from '../../../utils/numbers'
-import { EventMemberPopover } from '../../../components/EventMemberPopover'
-import { EventBasePopover } from '../../../components/EventBasePopover'
-import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
-import { AuthContext } from '../../AuthContext'
-import { useNavigate } from 'react-router-dom'
-import { EventItem } from '../../../types/api'
+import { EventMemberPopover } from '../../EventMemberPopover'
+import { EventBasePopover } from '../../EventBasePopover'
+import { Button } from '../../ui/button'
 
-interface PriceDescState {
-  [key: number]: boolean
+const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
+const fullDates = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+function period(start?: string, finish?: string) {
+  if (!start || !finish) return ''
+  const a = parseISO(start)
+  const b = parseISO(finish)
+  if (!Number.isFinite(+a) || !Number.isFinite(+b)) return ''
+  const formatter =
+    a.getFullYear() === new Date().getFullYear() && b.getFullYear() === a.getFullYear()
+      ? dates
+      : fullDates
+  return formatter.formatRange(a, b)
 }
 
-const dashedTextStyle = { textDecoration: 'underline dashed #1976d2', cursor: 'pointer' as const }
-
-export const MainPageEventListTable: React.FC = () => {
-  const authContext = useContext(AuthContext)
-  const isAuthenticated = authContext?.isAuthenticated ?? false
-  const navigate = useNavigate()
-  const { data } = useFetchMainPageEventList()
-  const isMobile = useIsMobile()
-
-  const [memberData, setMemberData] = useState<number | null>(null)
-  const [baseData, setBaseData] = useState<number | null>(null)
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
-  const [anchorElBase, setAnchorElBase] = useState<HTMLElement | null>(null)
-  const open = Boolean(anchorEl)
-  const openBase = Boolean(anchorElBase)
-
-  const [expandedItemId, setExpandedItemId] = useState<number | null>(null)
-  const [priceDescOpen, setPriceDescOpen] = useState<PriceDescState>({})
-  const [priceSportDescOpen, setPriceSportDescOpen] = useState<PriceDescState>({})
-  const [priceTouristDescOpen, setPriceTouristDescOpen] = useState<PriceDescState>({})
-
-  const handleItemClick = (id: number) => {
-    navigate(`/crm/event/${id}`)
-  }
-
-  const renderEventItem = (eventItem: EventItem) => {
-    const eventStart = eventItem.event_start
-      ? format(parseISO(eventItem.event_start), 'dd.MM.yyyy')
-      : ''
-    const eventFinish = eventItem.event_finish
-      ? format(parseISO(eventItem.event_finish), 'dd.MM.yyyy')
-      : ''
-
-    const price = getFormattedNumber(eventItem.price)
-    const price_sport = getFormattedNumber(eventItem.price_sport)
-    const price_tourist = getFormattedNumber(eventItem.price_tourist)
-
-    const togglePriceDesc = (setId: React.Dispatch<React.SetStateAction<PriceDescState>>) => {
-      setId((prev) => ({ ...prev, [eventItem.id]: !prev[eventItem.id] }))
-    }
-
-    const handleClickMember = (memberId: number, event: React.MouseEvent<HTMLElement>) => {
-      event.stopPropagation()
-      setAnchorEl(event.currentTarget)
-      setMemberData(memberId)
-    }
-
-    const handleClickBase = (baseId: number, event: React.MouseEvent<HTMLElement>) => {
-      event.stopPropagation()
-      setAnchorElBase(event.currentTarget)
-      setBaseData(baseId)
-    }
-
-    const expandedData = (
-      <>
-        {!isMobile && <Grid size={4}></Grid>}
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold', whiteSpace: 'pre-wrap' }}>Описание</Typography>
-          <Typography sx={{ whiteSpace: 'pre-wrap' }}>{eventItem.event_full_desc}</Typography>
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Старший тренер</Typography>
-          <Typography>{eventItem.st_fio}</Typography>
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Ответственный за безопасность</Typography>
-          <Typography>{eventItem.ob_fio}</Typography>
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Врач</Typography>
-          <Typography>{eventItem.doctor_fio}</Typography>
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Район проведения</Typography>
-          {(eventItem?.raion_name_list as string[])?.map((baseItem, index) => (
-            <Typography key={index}>{baseItem}</Typography>
-          ))}
-        </Grid>
-        <Grid size={isMobile ? 12 : 2}>
-          <Grid container alignItems='center'>
-            <Typography sx={{ fontWeight: 'bold' }}>Путевка на учебную смену</Typography>
-            <Tooltip
-              title='Средства идут на проведение лекционных и практических занятий по различным предметам альпинисткой подготовки, проверке уровня профессиональных знаний и навыков участников, а также совершения восхождений согласно этапом подготовки. 
-Включает в себя Стартовый и Организационный взносы'
-            >
-              <IconButton onClick={(e) => e.stopPropagation()}>
-                <InfoOutlineIcon fontSize='small' color='info' />
-              </IconButton>
-            </Tooltip>
-          </Grid>
-          <Grid container alignItems='center' spacing={1}>
-            <Typography>{price}</Typography>
-            {eventItem.price_desc && (
-              <IconButton
-                size='small'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  togglePriceDesc(setPriceDescOpen)
-                }}
-              >
-                {priceDescOpen[eventItem.id] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-              </IconButton>
-            )}
-          </Grid>
-          {priceDescOpen[eventItem.id] && (
-            <Typography
-              sx={{ fontSize: '0.875rem', color: 'text.secondary', whiteSpace: 'pre-wrap' }}
-            >
-              {eventItem.price_desc}
-            </Typography>
-          )}
-        </Grid>
-        <Grid size={isMobile ? 12 : 2}>
-          <Grid container alignItems='center'>
-            <Typography sx={{ fontWeight: 'bold' }}>Путевка на спортивную смену</Typography>
-            <Tooltip title='Средства идут на организацию соревнования, в том числе на оплату труда ответственного за безопасность, старшего тренера и судейской бригады, заполнение альпинистских книжек, составлений протоколов, изготовление медалей, грамот и других атрибутов.'>
-              <IconButton onClick={(e) => e.stopPropagation()}>
-                <InfoOutlineIcon fontSize='small' color='info' />
-              </IconButton>
-            </Tooltip>
-          </Grid>
-          <Grid container alignItems='center' spacing={1}>
-            <Typography>{price_sport}</Typography>
-            {eventItem.price_sport_desc && (
-              <IconButton
-                size='small'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  togglePriceDesc(setPriceSportDescOpen)
-                }}
-              >
-                {priceSportDescOpen[eventItem.id] ? (
-                  <KeyboardArrowUpIcon />
-                ) : (
-                  <KeyboardArrowDownIcon />
-                )}
-              </IconButton>
-            )}
-          </Grid>
-          {priceSportDescOpen[eventItem.id] && (
-            <Typography
-              sx={{ fontSize: '0.875rem', color: 'text.secondary', whiteSpace: 'pre-wrap' }}
-            >
-              {eventItem.price_sport_desc}
-            </Typography>
-          )}
-        </Grid>
-        <Grid size={isMobile ? 12 : 2}>
-          <Grid container alignItems='center'>
-            <Typography sx={{ fontWeight: 'bold' }}>Предоплата</Typography>
-            <Tooltip title='Взымается с болельщиков, сочувствующих и просто отдыхающих пользующихся услугами организации текущего мероприятия, таких как бронирование жилья, трансфера к месту проведения мероприятия, предоставление информации об инфраструктуре района.'>
-              <IconButton onClick={(e) => e.stopPropagation()}>
-                <InfoOutlineIcon fontSize='small' color='info' />
-              </IconButton>
-            </Tooltip>
-          </Grid>
-          <Grid container alignItems='center' spacing={1}>
-            <Typography>{price_tourist}</Typography>
-            {eventItem.price_tourist_desc && (
-              <IconButton
-                size='small'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  togglePriceDesc(setPriceTouristDescOpen)
-                }}
-              >
-                {priceTouristDescOpen[eventItem.id] ? (
-                  <KeyboardArrowUpIcon />
-                ) : (
-                  <KeyboardArrowDownIcon />
-                )}
-              </IconButton>
-            )}
-          </Grid>
-          {priceTouristDescOpen[eventItem.id] && (
-            <Typography
-              sx={{ fontSize: '0.875rem', color: 'text.secondary', whiteSpace: 'pre-wrap' }}
-            >
-              {eventItem.price_tourist_desc}
-            </Typography>
-          )}
-        </Grid>
-        <Grid size={isMobile ? 12 : 4}>
-          <Typography sx={{ fontWeight: 'bold' }}>Отделения</Typography>
-          {(eventItem.depart_types_list as string[])?.map((departItem, index) => {
-            const startDates = eventItem.depart_start_dates_list as string[] | undefined
-            const finishDates = eventItem.depart_finish_dates_list as string[] | undefined
-            const start = startDates?.[index]
-              ? format(parseISO(startDates[index]), 'dd.MM.yyyy')
-              : ''
-            const finish = finishDates?.[index]
-              ? format(parseISO(finishDates[index]), 'dd.MM.yyyy')
-              : ''
-            const instructorType = ['СО', 'НП', 'УТ'].includes(departItem) ? 'Инструктор' : 'Тренер'
-            const instructorsIdList = eventItem.depart_instructors_id_list as (number | null)[] | undefined
-            const instructorsFioList = eventItem.depart_instructors_fio_list as (string | null)[] | undefined
-            const instructorId = instructorsIdList?.[index] ?? 0
-            return (
-              <div key={index}>
-                <Typography component='span'>
-                  {`${departItem} (${start} - ${finish}). ${instructorType} - `}
-                </Typography>
-                <Typography
-                  sx={dashedTextStyle}
-                  onClick={(e) => handleClickMember(instructorId, e)}
-                  component='span'
-                >
-                  {instructorsFioList?.[index]}
-                </Typography>
-              </div>
-            )
-          })}
-        </Grid>
-        <Grid size={12}>
-          <Typography sx={{ fontWeight: 'bold' }}>Проживание</Typography>
-          {(eventItem?.base_names_list as string[])?.map((baseItem, index) => {
-            const baseIdList = eventItem.base_id_list as (number | null)[] | undefined
-            const baseId = baseIdList?.[index] ?? 0
-            return (
-              <Typography
-                key={index}
-                sx={dashedTextStyle}
-                onClick={(e) => handleClickBase(baseId, e)}
-              >
-                {baseItem}
-              </Typography>
-            )
-          })}
-        </Grid>
-        {open && (
-          <EventMemberPopover
-            memberId={memberData ?? 0}
-            anchorEl={anchorEl}
-            setAnchorEl={setAnchorEl}
-            open={open}
-          />
-        )}
-        {openBase && (
-          <EventBasePopover
-            baseId={String(baseData ?? 0)}
-            anchorEl={anchorElBase}
-            setAnchorEl={setAnchorElBase}
-            open={openBase}
-          />
-        )}
-      </>
-    )
-
-    const cardSx = eventItem.background_color ? { backgroundColor: eventItem.background_color } : {}
-
-    return (
-      <MobileTableItem
-        key={eventItem.id}
-        id={eventItem.id}
-        expandedData={expandedData}
-        expandedItemId={expandedItemId}
-        setExpandedItemId={isAuthenticated ? setExpandedItemId : undefined}
-        handleItemClick={isAuthenticated ? handleItemClick : undefined}
-        sx={cardSx}
-      >
-        <Typography variant='h5'>{eventItem.event_name}</Typography>
-        <Typography>
-          {eventStart} - {eventFinish}
-        </Typography>
-        <Typography>{eventItem.event_desc}</Typography>
-      </MobileTableItem>
-    )
-  }
-
-  if (!data) return null
+function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+  if (!children) return null
   return (
-    <Grid>
-      <Grid sx={{ textAlign: 'center', m: 1 }}>
-        <Typography variant='h4'>Предстоящие мероприятия</Typography>
-      </Grid>
+    <div className={wide ? 'md:col-span-2' : ''}>
+      <dt className='mb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase'>
+        {label}
+      </dt>
+      <dd className='text-sm leading-relaxed whitespace-pre-wrap'>{children}</dd>
+    </div>
+  )
+}
 
-      {data?.map(renderEventItem)}
-    </Grid>
+type Popup = { kind: 'member' | 'base'; id: number; anchor: HTMLElement }
+function EventDetails({ event, authenticated }: { event: UpcomingEvent; authenticated: boolean }) {
+  const [popup, setPopup] = useState<Popup | null>(null)
+  function info(kind: Popup['kind'], id: number | undefined, name?: string) {
+    if (!id || !name || !authenticated) return name
+    return (
+      <button
+        className='underline decoration-dashed underline-offset-4 hover:text-primary'
+        onClick={(e) => setPopup({ kind, id, anchor: e.currentTarget })}
+      >
+        {name}
+      </button>
+    )
+  }
+  const prices = [
+    [
+      'Путёвка на учебную смену',
+      event.price,
+      event.price_desc,
+      'Включает стартовый и организационный взносы, занятия и проведение восхождений.',
+    ],
+    [
+      'Путёвка на спортивную смену',
+      event.price_sport,
+      event.price_sport_desc,
+      'Организация соревнований, судейство, оформление протоколов и награждение.',
+    ],
+    [
+      'Предоплата',
+      event.price_tourist,
+      event.price_tourist_desc,
+      'Организация проживания и трансфера для сопровождающих и отдыхающих.',
+    ],
+  ] as const
+
+  return (
+    <div className='flex flex-col gap-5 border-t px-4 py-5 md:px-5'>
+      <dl className='grid gap-x-8 gap-y-4 md:grid-cols-2'>
+        <Field label='Описание' wide>
+          {event.event_full_desc}
+        </Field>
+        <Field label='Старший тренер'>{event.st_fio}</Field>
+        <Field label='Ответственный за безопасность'>{event.ob_fio}</Field>
+        <Field label='Врач'>{event.doctor_fio}</Field>
+        <Field label='Район проведения'>{event.raion_name_list?.join(', ')}</Field>
+        {event.base_names_list?.length ? (
+          <Field label='Проживание'>
+            {event.base_names_list.map((name, i) => (
+              <div key={i}>{info('base', event.base_id_list?.[i], name)}</div>
+            ))}
+          </Field>
+        ) : null}
+        {event.depart_types_list?.length ? (
+          <Field label='Отделения' wide>
+            {event.depart_types_list.map((type, i) => (
+              <div key={i}>
+                <strong>{type}</strong>{' '}
+                {period(event.depart_start_dates_list?.[i], event.depart_finish_dates_list?.[i])}
+                {event.depart_instructors_fio_list?.[i] && (
+                  <>
+                    {' '}
+                    · {['СО', 'НП', 'УТ'].includes(type) ? 'Инструктор' : 'Тренер'} —{' '}
+                    {info(
+                      'member',
+                      Number(event.depart_instructors_id_list?.[i]),
+                      event.depart_instructors_fio_list[i],
+                    )}
+                  </>
+                )}
+              </div>
+            ))}
+          </Field>
+        ) : null}
+      </dl>
+      {prices.map(([label, price, description, hint]) =>
+        price || description ? (
+          <details key={label} className='border-t pt-3 text-sm'>
+            <summary className='cursor-pointer font-semibold'>
+              {label} · {getFormattedNumber(price) || 'Условия'}
+            </summary>
+            <p className='mt-2 whitespace-pre-wrap text-muted-foreground'>{description || hint}</p>
+          </details>
+        ) : null,
+      )}
+      <Button asChild className='h-auto self-start whitespace-normal'>
+        <Link to={`/event/${event.id}`}>
+          Карточка мероприятия <ArrowRight />
+        </Link>
+      </Button>
+      {popup?.kind === 'member' && (
+        <EventMemberPopover
+          memberId={popup.id}
+          anchorEl={popup.anchor}
+          open
+          setAnchorEl={() => setPopup(null)}
+        />
+      )}
+      {popup?.kind === 'base' && (
+        <EventBasePopover
+          baseId={String(popup.id)}
+          anchorEl={popup.anchor}
+          open
+          setAnchorEl={() => setPopup(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+export function MainPageEventListTable() {
+  const { isAuthenticated } = useAuth()
+  return <EventCalendar key={String(isAuthenticated)} isAuthenticated={isAuthenticated} />
+}
+
+function EventCalendar({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const [past, setPast] = useState(false)
+  const { data, isLoading, isError, refetch } = useFetchMainPageEventList(isAuthenticated && past)
+  const [expanded, setExpanded] = useState<number | null>(null)
+  return (
+    <section
+      id='events'
+      aria-labelledby='events-title'
+      className='flex scroll-mt-24 flex-col gap-8'
+    >
+      <div className='flex flex-col gap-2'>
+        <h2
+          id='events-title'
+          className='font-display text-xl font-bold tracking-tight uppercase sm:text-2xl md:text-3xl'
+        >
+          {isAuthenticated ? 'Мероприятия' : 'Ближайшие мероприятия'}
+        </h2>
+        {isAuthenticated ? (
+          <p className='text-base text-muted-foreground'>
+            Календарь событий Центра альпинистской подготовки
+          </p>
+        ) : data?.length ? (
+          <p className='leading-relaxed text-muted-foreground'>
+            Нажмите на мероприятие, чтобы увидеть подробности
+          </p>
+        ) : null}
+      </div>
+      {isAuthenticated && (
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <div
+            role='group'
+            aria-label='Период мероприятий'
+            className='flex w-full gap-1 rounded-lg bg-accent p-1 sm:w-auto'
+          >
+            {[
+              { label: 'Предстоящие', value: false },
+              { label: 'Прошедшие', value: true },
+            ].map(({ label, value }) => (
+              <button
+                type='button'
+                key={label}
+                aria-pressed={past === value}
+                onClick={() => {
+                  if (past !== value) {
+                    setExpanded(null)
+                    setPast(value)
+                  }
+                }}
+                className='h-10 flex-1 rounded-md border border-transparent px-2 text-sm font-semibold text-muted-foreground aria-pressed:border-border aria-pressed:bg-white aria-pressed:text-foreground sm:min-w-[142px] sm:text-[15px]'
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className='text-sm text-muted-foreground'>
+            {past ? 'Сначала последние по дате начала' : 'Сначала ближайшие по дате начала'}
+          </p>
+        </div>
+      )}
+      {isLoading && <p role='status'>Загружаем мероприятия…</p>}
+      {isError && (
+        <div role='alert'>
+          Не удалось загрузить мероприятия.{' '}
+          <Button variant='link' onClick={() => refetch()}>
+            Повторить
+          </Button>
+        </div>
+      )}
+      {!isError && data?.length === 0 && (
+        <p>{past ? 'Прошедших мероприятий пока нет.' : 'Пока нет запланированных мероприятий.'}</p>
+      )}
+      <ul className='flex flex-col gap-3'>
+        {data?.map((event) => {
+          const open = expanded === event.id
+          const levels = [...new Set(event.depart_types_list)].join(' · ')
+          return (
+            <li key={event.id}>
+              <article className='overflow-hidden rounded-lg border bg-white wrap-anywhere'>
+                <button
+                  type='button'
+                  aria-expanded={open}
+                  aria-controls={`details-${event.id}`}
+                  onClick={() => setExpanded(open ? null : event.id)}
+                  className='flex w-full items-stretch text-left transition-colors hover:bg-accent/50'
+                >
+                  <time
+                    dateTime={event.event_start}
+                    className='flex w-24 shrink-0 items-center border-r border-dashed px-3 py-4 font-display text-xs leading-snug font-bold sm:text-sm md:w-32 md:px-4 md:text-base'
+                  >
+                    {period(event.event_start, event.event_finish)}
+                  </time>
+                  <span className='flex min-w-0 flex-1 flex-col gap-1 px-3 py-4 md:px-5'>
+                    {event.event_type && (
+                      <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
+                        {event.event_type}
+                      </span>
+                    )}
+                    <span className='text-lg leading-snug font-semibold text-pretty'>
+                      {event.event_name}
+                    </span>
+                    {event.event_desc && (
+                      <span className='text-sm leading-relaxed text-muted-foreground'>
+                        {event.event_desc}
+                      </span>
+                    )}
+                  </span>
+                  <span className='flex shrink-0 items-center gap-3 pr-3 md:pr-5'>
+                    {levels && (
+                      <span className='hidden max-w-40 rounded-md bg-secondary px-2.5 py-1 font-display text-xs font-bold text-secondary-foreground sm:inline'>
+                        {levels}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`size-5 transition-transform ${open ? 'rotate-180' : ''}`}
+                    />
+                  </span>
+                </button>
+                <div id={`details-${event.id}`} hidden={!open}>
+                  {open && <EventDetails event={event} authenticated={isAuthenticated} />}
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

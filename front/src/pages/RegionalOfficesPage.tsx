@@ -1,39 +1,29 @@
-import { Typography, Grid, Container } from '@mui/material'
 import { useFetchRegionalOffices } from '../queries/regionalOffices'
-import type { RegionalOfficeItem } from '../types/api'
+import { ClubPage, Contacts } from '../components/ClubPage'
+import { panel } from '../components/publicEvent/shared'
 
-export const RegionalOfficesPage = () => {
-  const { data } = useFetchRegionalOffices()
-
-  const renderRegionalOffice = (regionalOffice: RegionalOfficeItem) => {
-    return (
-      <Grid key={regionalOffice.id} sx={{ mb: 1 }}>
-        <Typography variant='h5' fontWeight={600}>
-          {regionalOffice.sub_name}
-        </Typography>
-        <Typography variant='h6'>Руководитель: {regionalOffice.fio}</Typography>
-        <Typography>Телефон: {regionalOffice.tel_1}</Typography>
-        <Typography>Email: {regionalOffice.memb_email}</Typography>
-      </Grid>
-    )
-  }
-
+export function RegionalOfficesPage() {
+  const query = useFetchRegionalOffices()
   return (
-    <Container
-      maxWidth={false}
-      sx={{
-        height: '100vh',
-        backgroundColor: { xs: '#fff', md: '#f4f4f4' },
-        border: '1px solid transparent',
-      }}
+    <ClubPage
+      title='Региональные отделения'
+      subtitle='Контакты руководителей региональных отделений'
+      query={query}
+      empty='Региональные отделения пока не указаны'
     >
-      <Grid container justifyContent={'center'} sx={{ m: 2, textAlign: 'center' }}>
-        <Typography variant='h4' alignContent={'center'}>
-          Региональные отделения
-        </Typography>
-      </Grid>
-
-      {data?.map(renderRegionalOffice)}
-    </Container>
+      {query.data?.map((office) => (
+        <li key={office.id} className={`${panel} flex flex-col gap-3.5 p-4 md:p-5`}>
+          <div className='border-b border-[#e4eaef] pb-3.5'>
+            <h2 className='text-[19px] leading-[25px] font-semibold md:text-[22px] md:leading-7'>
+              {office.sub_name || '—'}
+            </h2>
+            <p className='mt-1.5 text-sm text-muted-foreground md:text-[15px] md:leading-[22px]'>
+              Руководитель: {office.fio || '—'}
+            </p>
+          </div>
+          <Contacts phone={office.tel_1} email={office.memb_email} />
+        </li>
+      ))}
+    </ClubPage>
   )
 }

@@ -1,148 +1,82 @@
-import { useEffect, useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Grid from '@mui/material/Grid'
-import Container from '@mui/material/Container'
-import { Link, useSearchParams } from 'react-router-dom'
-import apiClient from '../api/api'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
-import { Typography } from '@mui/material'
-import MtcImage from '../assets/mtc_black.png'
+import apiClient from '../api/api'
+import { AuthPage } from '../components/AuthPage'
+import { Field } from '../components/forms/AuthFields'
 import { SetNewPasswordForm } from '../components/forms/SetNewPasswordForm'
+import { Button } from '../components/ui/button'
+import next from '../assets/registration/next.svg'
 
-interface ResetPasswordFormData {
-  username: string
-}
-
-const validationSchema = Yup.object({
-  username: Yup.string().required('Поле обязательно для заполнения'),
+const schema = Yup.object({
+  username: Yup.string()
+    .trim()
+    .email('Введите корректный адрес электронной почты')
+    .required('Поле обязательно для заполнения'),
 })
 
-const defaultValues: ResetPasswordFormData = {
-  username: '',
-}
-
-export const ResetPasswordPage = () => {
+function RequestLinkForm() {
+  const [sent, setSent] = useState(false)
   const {
+    register,
+    watch,
     handleSubmit,
-    formState: { errors },
-    control,
-  } = useForm<ResetPasswordFormData>({ defaultValues, resolver: yupResolver(validationSchema) })
-
-  const [serverResponse, setServerResponse] = useState<string>('')
-  const [serverResponseType, setServerResponseType] = useState<string>('')
-
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get('token')
-  const isSetPasswordForm = !!token
-  const [isValidToken, setIsValidToken] = useState(false)
-
-  useEffect(() => {
-    if (token) {
-      apiClient
-        .post('/api/verify-token', { token })
-        .then((response) => {
-          if (response) {
-            setIsValidToken(true)
-          }
-        })
-        .catch(() => {
-          setIsValidToken(false)
-        })
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: yupResolver(schema), defaultValues: { username: '' } })
+  const hasEmail = Boolean(watch('username').trim())
+  const submit = handleSubmit(async ({ username }) => {
+    if (sent) return
+    try {
+      await apiClient.post('/api/reset-password', { username })
+      setSent(true)
+    } catch {
+      setError('root.server', { message: 'Не удалось отправить письмо. Попробуйте ещё раз.' })
     }
-  }, [isSetPasswordForm, token])
-
-  const handleResetPassword = (data: ResetPasswordFormData) => {
-    const { username } = data
-    return apiClient
-      .post('/api/reset-password', { username })
-      .then((response) => {
-        if (response) {
-          setServerResponse('Ссылка для восстановления пароля отправлена на указанный e-mail')
-          setServerResponseType('success')
-        } else {
-          setServerResponseType('error')
-        }
-      })
-      .catch((error) => {
-        setServerResponse(String(error))
-        setServerResponseType('error')
-      })
-  }
-
-  const resetForm = (
-    <form onSubmit={handleSubmit(handleResetPassword)}>
-      <Grid
-        container
-        justifyContent='center'
-        alignItems='center'
-        flexDirection='column'
-        spacing={2}
-      >
-        <Controller
-          name='username'
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              variant='outlined'
-              label='Email'
-              error={!!errors[field.name]}
-              helperText={errors[field.name]?.message}
-              fullWidth
-            />
-          )}
+  })
+  return (
+    <form noValidate onSubmit={submit} className='reset-card'>
+      <Field name='username' label='Электронная почта' error={errors.username?.message}>
+        <input
+          className='reg-input'
+          id='username'
+          type='email'
+          autoComplete='username'
+          placeholder='name@example.com'
+          readOnly={sent || isSubmitting}
+          {...register('username')}
         />
-        <Grid>
-          <Button variant='contained' type='submit' disabled={serverResponseType === 'success'}>
-            Восстановить пароль
-          </Button>
-        </Grid>
-        {serverResponse && (
-          <Grid>
-            <Typography>{serverResponse}</Typography>
-          </Grid>
-        )}
-      </Grid>
+      </Field>
+      <Button type='submit' disabled={!hasEmail || sent || isSubmitting} className='reg-submit'>
+        {isSubmitting ? 'Отправляем…' : 'Восстановить пароль'}
+        {!sent && <img src={next} alt='' />}
+      </Button>
+      {sent && (
+        <div role='status' className='reset-success'>
+          <strong className='text-[15px] font-semibold'>Письмо отправлено</strong>
+          <span>
+            Ссылка для восстановления пароля отправлена на указанную почту. Проверьте входящие и
+            папку «Спам».
+          </span>
+        </div>
+      )}
+      {errors.root?.server && (
+        <div role='alert' className='text-destructive'>
+          {errors.root.server.message}
+        </div>
+      )}
     </form>
   )
+}
 
+export function ResetPasswordPage() {
+  const [params] = useSearchParams()
+  const token = params.get('token')
   return (
-    <Container
-      maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-    >
-      <Grid
-        container
-        justifyContent='center'
-        alignItems='center'
-        sx={{ width: '100%', height: '100%' }}
-      >
-        <Card sx={{ minWidth: 400 }}>
-          <CardContent>
-            <Grid container sx={{ mb: 2 }} direction='column' alignItems='center'>
-              <img src={MtcImage} alt='ЦАП' height='65px' width='75px' />
-              <Typography variant='h6' sx={{ mt: 2 }}>
-                Восстановление пароля
-              </Typography>
-            </Grid>
-            {token && isValidToken && <SetNewPasswordForm />}
-            {token && !isValidToken && (
-              <Grid container alignItems={'center'} justifyContent='center'>
-                <Typography sx={{ mt: 2 }}>Ссылка недействительна</Typography>
-              </Grid>
-            )}
-            {!token && resetForm}
-            <Grid container alignItems={'center'} justifyContent='center' sx={{ mt: 2 }}>
-              <Link to='/crm/login'>Вернуться назад</Link>
-            </Grid>
-          </CardContent>
-        </Card>
-      </Grid>
-    </Container>
+    <AuthPage variant={token === null ? 'reset' : 'password'}>
+      {token === null ? <RequestLinkForm /> : <SetNewPasswordForm key={token} token={token} />}
+    </AuthPage>
   )
 }
