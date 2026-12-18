@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { CircleUserRound, Menu as MenuIcon } from 'lucide-react'
 import { enqueueSnackbar } from 'notistack'
 import { useAuth } from '../hooks/useAuth'
 import { useIsAdmin } from '../hooks/useIsAdmin'
@@ -44,36 +43,13 @@ export function Hero() {
 const itemStyle =
   'block rounded-md px-3 py-2.5 text-sm font-medium cursor-pointer data-highlighted:bg-accent aria-[current=page]:bg-accent'
 
-function NavMenu({
-  profile,
-  authPage,
-  children,
-}: {
-  authPage?: boolean
-  profile?: boolean
-  children: ReactNode
-}) {
+function NavMenu({ profile, children }: { profile?: boolean; children: ReactNode }) {
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button
-          variant='ghost'
-          className={
-            authPage
-              ? 'h-11 px-3 -mx-3 data-[state=open]:bg-accent'
-              : 'px-1 sm:px-3 data-[state=open]:bg-accent'
-          }
-        >
-          {authPage ? (
-            <img src={profile ? profileIcon : menu} alt='' />
-          ) : profile ? (
-            <CircleUserRound className='size-5' />
-          ) : (
-            <MenuIcon className='size-5' />
-          )}
-          <span className={authPage ? 'sr-only md:not-sr-only' : undefined}>
-            {profile ? 'Профиль' : 'Разделы'}
-          </span>
+        <Button variant='ghost' className='h-11 px-3 -mx-3 data-[state=open]:bg-accent'>
+          <img src={profile ? profileIcon : menu} alt='' />
+          <span className='sr-only md:not-sr-only'>{profile ? 'Профиль' : 'Разделы'}</span>
         </Button>
       </Menu.Trigger>
       <Menu.Portal>
@@ -127,9 +103,9 @@ export function SiteNav({
     <div className='club sticky top-0 z-[1200] border-b bg-white/95 backdrop-blur'>
       <nav
         aria-label='Основная навигация'
-        className={`mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center justify-items-start px-4 md:px-6 ${authPage ? 'h-14 md:h-16' : 'h-16'}`}
+        className='site-nav mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center justify-items-start px-4 md:h-16 md:px-6'
       >
-        <NavMenu authPage={authPage}>
+        <NavMenu>
           {pages.map((page) =>
             page.subPages ? (
               <Menu.Group key={page.name}>
@@ -153,12 +129,16 @@ export function SiteNav({
               ЦАП
             </span>
           ) : (
-            <img src={logo} alt='ЦАП' className='h-12 w-auto sm:h-14' />
+            <img
+              src={logo}
+              alt='ЦАП'
+              className='h-[37px] w-[49px] object-contain md:h-[50px] md:w-[66px]'
+            />
           )}
         </Link>
         <div className='justify-self-end'>
           {withProfile && (
-            <NavMenu profile authPage={authPage}>
+            <NavMenu profile>
               {isAuthenticated ? (
                 <>
                   <MenuLink url='/crm/profile' label='Мой профиль' />

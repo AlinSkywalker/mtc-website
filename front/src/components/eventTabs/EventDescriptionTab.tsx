@@ -38,11 +38,9 @@ export const EventDescriptionTab: React.FC<{ eventId: number | string | undefine
           </Card>
         </Grid>
       )}
-      <EventApplicationDialog
-        eventId={numericCurrentId ?? 0}
-        open={isApplicationDialogOpen}
-        setOpen={setIsApplicationDialogOpen}
-      />
+      {isApplicationDialogOpen && eventData && (
+        <EventApplicationDialog event={eventData} onClose={() => setIsApplicationDialogOpen(false)} />
+      )}
     </Card>
   )
 }

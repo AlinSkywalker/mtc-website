@@ -279,3 +279,17 @@
     padding: 10px;
   }
 }
+
+@media (max-width: 767px) {
+  .profile-tabs .MuiTabs-list {
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .profile-tabs .MuiTab-root {
+    padding: 12px 6px;
+  }
+  .profile-tabs .MuiTab-root.Mui-selected:after {
+    left: 6px;
+    right: 6px;
+  }
+}

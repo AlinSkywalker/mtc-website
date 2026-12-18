@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { parseISO } from 'date-fns'
 import { useFetchMainPageEventList, type UpcomingEvent } from '../../../queries/event'
@@ -150,8 +150,12 @@ function EventDetails({ event, authenticated }: { event: UpcomingEvent; authenti
 
 export function MainPageEventListTable() {
   const { isAuthenticated } = useAuth()
-  const { pathname } = useLocation()
-  const { data, isLoading, isError, refetch } = useFetchMainPageEventList()
+  return <EventCalendar key={String(isAuthenticated)} isAuthenticated={isAuthenticated} />
+}
+
+function EventCalendar({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const [past, setPast] = useState(false)
+  const { data, isLoading, isError, refetch } = useFetchMainPageEventList(isAuthenticated && past)
   const [expanded, setExpanded] = useState<number | null>(null)
   return (
     <section
@@ -159,28 +163,55 @@ export function MainPageEventListTable() {
       aria-labelledby='events-title'
       className='flex scroll-mt-24 flex-col gap-8'
     >
-      <div className='flex flex-wrap items-end justify-between gap-4'>
-        <div className='flex flex-col gap-2'>
-          <h2
-            id='events-title'
-            className='font-display text-xl font-bold tracking-tight uppercase sm:text-2xl md:text-3xl'
-          >
-            Ближайшие мероприятия
-          </h2>
-          {data?.length ? (
-            <p className='leading-relaxed text-muted-foreground'>
-              Нажмите на мероприятие, чтобы увидеть подробности
-            </p>
-          ) : null}
-        </div>
-        {pathname === '/' && (
-          <Button asChild variant='link' className='px-0'>
-            <Link to='/event'>
-              Весь календарь <ArrowRight />
-            </Link>
-          </Button>
-        )}
+      <div className='flex flex-col gap-2'>
+        <h2
+          id='events-title'
+          className='font-display text-xl font-bold tracking-tight uppercase sm:text-2xl md:text-3xl'
+        >
+          {isAuthenticated ? 'Мероприятия' : 'Ближайшие мероприятия'}
+        </h2>
+        {isAuthenticated ? (
+          <p className='text-base text-muted-foreground'>
+            Календарь событий Центра альпинистской подготовки
+          </p>
+        ) : data?.length ? (
+          <p className='leading-relaxed text-muted-foreground'>
+            Нажмите на мероприятие, чтобы увидеть подробности
+          </p>
+        ) : null}
       </div>
+      {isAuthenticated && (
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <div
+            role='group'
+            aria-label='Период мероприятий'
+            className='flex w-full gap-1 rounded-lg bg-accent p-1 sm:w-auto'
+          >
+            {[
+              { label: 'Предстоящие', value: false },
+              { label: 'Прошедшие', value: true },
+            ].map(({ label, value }) => (
+              <button
+                type='button'
+                key={label}
+                aria-pressed={past === value}
+                onClick={() => {
+                  if (past !== value) {
+                    setExpanded(null)
+                    setPast(value)
+                  }
+                }}
+                className='h-10 flex-1 rounded-md border border-transparent px-2 text-sm font-semibold text-muted-foreground aria-pressed:border-border aria-pressed:bg-white aria-pressed:text-foreground sm:min-w-[142px] sm:text-[15px]'
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className='text-sm text-muted-foreground'>
+            {past ? 'Сначала последние по дате начала' : 'Сначала ближайшие по дате начала'}
+          </p>
+        </div>
+      )}
       {isLoading && <p role='status'>Загружаем мероприятия…</p>}
       {isError && (
         <div role='alert'>
@@ -190,7 +221,9 @@ export function MainPageEventListTable() {
           </Button>
         </div>
       )}
-      {!isError && data?.length === 0 && <p>Пока нет запланированных мероприятий.</p>}
+      {!isError && data?.length === 0 && (
+        <p>{past ? 'Прошедших мероприятий пока нет.' : 'Пока нет запланированных мероприятий.'}</p>
+      )}
       <ul className='flex flex-col gap-3'>
         {data?.map((event) => {
           const open = expanded === event.id

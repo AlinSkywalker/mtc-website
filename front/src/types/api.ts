@@ -154,6 +154,7 @@ export interface TrainingProgramItem {
 // ============================================
 
 export interface MemberItem {
+  member_photo?: string | null
   id: number
   user_id?: number
   fio: string
@@ -197,8 +198,8 @@ export interface MemberExamItem {
   zachmemb?: number
   zach_name?: string
   zach_note?: string
-  zach_e2?: number
-  zach_e1?: number
+  zach_e2?: string | number
+  zach_e1?: string | number
   zach_grade?: string
   zach_date?: string
   updated_date?: string
@@ -208,7 +209,7 @@ export interface MemberSportCategoryItem {
   id: number
   member: number
   type?: string
-  ball?: number
+  ball?: string | number
   date_pr?: string
   date_completion?: string
   nomer_prik?: string
@@ -221,7 +222,10 @@ export interface MemberLabaAscentItem {
   depart_plan?: number
   ascent_member?: number
   ascent_date?: string
-  ascent_belay?: number
+  ascent_belay?: string
+  laba_name?: string
+  labatr_name?: string
+  labatr_sl?: string
   ascent_type?: string
   laba_route?: number
   updated_date?: string
@@ -554,6 +558,7 @@ export interface MembershipApplicationItem {
   updated_date?: string
   // Joined fields
   fio?: string
+  votes?: { memberId: number; fio: string; vote: 'yes' | 'no' }[]
   votingResultsWithFio?: string
 }
 
@@ -564,6 +569,7 @@ export interface MembershipApplicationItem {
 export interface CompanyDataItem {
   id?: number
   company_name?: string
+  company_charter?: string | null
   company_charter_file_path?: string
   company_charter_file_name?: string
   [key: string]: unknown

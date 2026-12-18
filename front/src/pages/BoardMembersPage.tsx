@@ -1,47 +1,37 @@
-import { Typography, Grid, Container } from '@mui/material'
 import { useFetchBoardMembers } from '../queries/boardMembers'
 import DefaultImage from '../assets/default_profile.jpg'
-import type { BoardMemberItem } from '../types/api'
+import { ClubPage, Contacts } from '../components/ClubPage'
+import { panel } from '../components/publicEvent/shared'
 
-export const BoardMembersPage = () => {
-  const { data } = useFetchBoardMembers()
-
-  const renderBoardMember = (boardMember: BoardMemberItem) => {
-    return (
-      <Grid key={boardMember.id} sx={{ mb: 1 }}>
-        <Typography variant='h5' fontWeight={600} sx={{ mb: 1 }}>
-          {boardMember.position}
-        </Typography>
-        <Grid container>
-          <Grid sx={{ mr: 2 }}>
-            <img alt='' src={boardMember?.photo_preview || DefaultImage} width='100' height='100' />
-          </Grid>
-          <Grid>
-            <Typography variant='h6'>{boardMember.fio}</Typography>
-            <Typography>Телефон: {boardMember.tel_1}</Typography>
-            <Typography>Email: {boardMember.memb_email}</Typography>
-          </Grid>
-        </Grid>
-      </Grid>
-    )
-  }
-
+export function BoardMembersPage() {
+  const query = useFetchBoardMembers()
   return (
-    <Container
-      maxWidth={false}
-      sx={{
-        height: '100vh',
-        backgroundColor: '#fff',
-        border: '1px solid transparent',
-      }}
+    <ClubPage
+      title='Члены правления'
+      subtitle='Контакты членов правления ЦАП'
+      query={query}
+      empty='Список членов правления пока пуст'
     >
-      <Grid container justifyContent={'center'} sx={{ m: 2 }}>
-        <Typography variant='h4' alignContent={'center'}>
-          Члены правления
-        </Typography>
-      </Grid>
-
-      {data?.map(renderBoardMember)}
-    </Container>
+      {query.data?.map((member) => (
+        <li key={member.id} className={`${panel} flex flex-col gap-3 p-4 md:p-5`}>
+          <div className='flex items-center gap-3 border-b border-[#e4eaef] pb-3 md:gap-4'>
+            <img
+              className='size-16 shrink-0 rounded-md object-cover md:size-[76px]'
+              alt=''
+              src={member.photo_preview || DefaultImage}
+            />
+            <div className='min-w-0'>
+              <p className='text-[13px] leading-[17px] text-muted-foreground md:text-sm md:leading-[19px]'>
+                {member.position}
+              </p>
+              <h2 className='mt-1 text-[17px] leading-[22px] font-semibold md:text-xl md:leading-[26px]'>
+                {member.fio || '—'}
+              </h2>
+            </div>
+          </div>
+          <Contacts phone={member.tel_1} email={member.memb_email} />
+        </li>
+      ))}
+    </ClubPage>
   )
 }

@@ -2,9 +2,21 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source "./components/ui";
+@source "./components/ClubPage.tsx";
+@source "./components/FileCard.tsx";
+@source "./pages/BoardMembersPage.tsx";
+@source "./pages/CompanyCharterPage.tsx";
+@source "./pages/PersonalDataConsentPage.tsx";
+@source "./pages/MembershipPage.tsx";
+@source "./pages/PublicMembershipApplications.tsx";
+@source "./pages/ErrorPage.tsx";
+@source "./pages/RegionalOfficesPage.tsx";
 @source "./components/publicEvent";
 @source "./components/memberTabs/ProfileEquipment.tsx";
 @source "./components/memberTabs/ProfileAscents.tsx";
+@source "./components/memberTabs/ProfileQualifications.tsx";
+@source "./components/memberTabs/ProfileActivity.tsx";
+@source "./components/memberTabs/ProfileRecords.tsx";
 @source "./components/forms/EquipmentForm.tsx";
 @source "./pages/PublicEventPage.tsx";
 @source "./components/SiteNav.tsx";
@@ -16,6 +28,8 @@
 @source "./components/AuthPage.tsx";
 @source "./components/forms/AuthFields.tsx";
 @source "./components/forms/ProfileForm.tsx";
+@source "./components/forms/ProfileFormImage.tsx";
+@source "./components/EventMemberPopover.tsx";
 @source "./components/forms/RegistrationForm.tsx";
 
 @theme {
@@ -66,4 +80,8 @@
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
   }
+}
+
+html:has(.site-nav) {
+  scrollbar-gutter: stable;
 }

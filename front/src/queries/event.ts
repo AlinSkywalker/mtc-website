@@ -38,11 +38,13 @@ export interface UpcomingEvent extends EventItem {
   depart_instructors_id_list?: string[]
 }
 
-export function useFetchMainPageEventList() {
+export function useFetchMainPageEventList(past = false) {
   return useQuery({
-    queryKey: ['mainPageEventList'],
+    queryKey: past ? ['eventList', 'past'] : ['mainPageEventList'],
     queryFn: async (): Promise<UpcomingEvent[]> => {
-      const { data } = await apiClient.get<UpcomingEvent[]>(`/api/mainPageEventList`)
+      const { data } = await apiClient.get<UpcomingEvent[]>(
+        past ? '/api/eventList?show=past' : '/api/mainPageEventList',
+      )
       return data
     },
   })

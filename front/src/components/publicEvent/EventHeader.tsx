@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react'
+import { ArrowLeft, CalendarDays, MapPin, Pencil } from 'lucide-react'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import mountains from '../../assets/mountains-hero.png'
 import { EventApplicationDialog } from '../eventTabs/dialogs/EventApplicationDialog'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { Button } from '../ui/button'
 import type { CardData } from './shared'
 
@@ -17,6 +18,7 @@ export function EventHeader({
   guest: boolean
   levels?: string[]
 }) {
+  const isAdmin = useIsAdmin()
   const [open, setOpen] = useState(false)
   const range = [event.event_start, event.event_finish]
     .map((day) => format(day, 'd MMMM yyyy', { locale: ru }))
@@ -30,13 +32,27 @@ export function EventHeader({
         <img className='absolute inset-0 -z-10 size-full object-cover' alt='' src={mountains} />
         <div className='absolute inset-0 -z-10 bg-linear-to-b from-secondary/75 via-secondary/90 to-secondary' />
         <div className='mx-auto max-w-6xl px-4 py-8 md:px-6 md:pb-12'>
-          <Link
-            to='/event'
-            className='inline-flex items-center gap-2 text-sm font-medium text-white/75 hover:text-white'
-          >
-            <ArrowLeft size={16} />
-            Все мероприятия
-          </Link>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/'
+              className='inline-flex items-center gap-2 text-sm font-medium text-white/75 hover:text-white'
+            >
+              <ArrowLeft size={16} />
+              Все мероприятия
+            </Link>
+            {!guest && isAdmin && (
+              <Button
+                asChild
+                variant='outline'
+                className='border-white/50 bg-secondary/50 text-white hover:bg-white hover:text-foreground'
+              >
+                <Link to={`/crm/event/${event.id}`}>
+                  <Pencil />
+                  Редактировать мероприятие
+                </Link>
+              </Button>
+            )}
+          </div>
           <div className='mt-10 flex flex-wrap items-center gap-3 md:mt-14'>
             {typeof event.event_type === 'string' && (
               <span className='text-xs font-semibold tracking-widest text-primary uppercase'>
@@ -73,9 +89,7 @@ export function EventHeader({
             <div className='fixed inset-x-0 bottom-0 z-[1100] flex items-center justify-end gap-4 border-t bg-white p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground md:static md:mt-8 md:justify-start md:border-0 md:bg-transparent md:p-0 md:text-white'>
               {guest ? (
                 <Button asChild className={action}>
-                  <Link to='/crm/login'>
-                    Войти для участия
-                  </Link>
+                  <Link to='/crm/login'>Войти для участия</Link>
                 </Button>
               ) : (
                 <Button className={action} onClick={() => setOpen(true)}>
@@ -86,7 +100,7 @@ export function EventHeader({
           )}
         </div>
       </header>
-      {open && !guest && <EventApplicationDialog eventId={event.id} open setOpen={setOpen} />}
+      {open && !guest && <EventApplicationDialog event={event} onClose={() => setOpen(false)} />}
     </>
   )
 }

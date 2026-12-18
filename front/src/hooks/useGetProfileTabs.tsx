@@ -1,8 +1,6 @@
 import { ProfileAscents } from '../components/memberTabs/ProfileAscents'
-import { MemberLabaAscentTab } from '../components/memberTabs/MemberLabaAscentTab'
-import { MemberExamTab } from '../components/memberTabs/MemberExamTab'
-import { MemberSportCategoryTab } from '../components/memberTabs/MemberSportCategoryTab'
-import { MemberEventTab } from '../components/memberTabs/MemberEventTab'
+import { ProfileTraining, ProfileEvents } from '../components/memberTabs/ProfileActivity'
+import { ProfileExams, ProfileRanks } from '../components/memberTabs/ProfileQualifications'
 import { ProfileEquipment } from '../components/memberTabs/ProfileEquipment'
 
 export const useGetProfileTabs = (currentMemberId: number) => {
@@ -15,7 +13,7 @@ export const useGetProfileTabs = (currentMemberId: number) => {
     {
       name: 'labaAscents',
       label: 'Тренировки',
-      component: <MemberLabaAscentTab memberId={currentMemberId} />,
+      component: <ProfileTraining memberId={currentMemberId} />,
     },
     {
       name: 'equipment',
@@ -25,17 +23,17 @@ export const useGetProfileTabs = (currentMemberId: number) => {
     {
       name: 'exam',
       label: 'Зачёты',
-      component: <MemberExamTab memberId={currentMemberId} />,
+      component: <ProfileExams memberId={currentMemberId} />,
     },
     {
       name: 'sportCategory',
       label: 'Разряды и категории',
-      component: <MemberSportCategoryTab memberId={currentMemberId} />,
+      component: <ProfileRanks memberId={currentMemberId} />,
     },
     {
       name: 'event',
       label: 'Мероприятия',
-      component: <MemberEventTab memberId={currentMemberId} />,
+      component: <ProfileEvents memberId={currentMemberId} />,
     },
   ]
 }

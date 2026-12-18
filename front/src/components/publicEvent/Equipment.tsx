@@ -27,6 +27,8 @@ export function Equipment({ id, guest }: { id: number; guest: boolean }) {
       <Status
         loading={query.isLoading}
         error={query.isError}
+        retry={query.refetch}
+        subject='список снаряжения'
         empty='Список снаряжения пока не опубликован'
       />
     )

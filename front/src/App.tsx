@@ -32,6 +32,7 @@ import { MembershipPage } from './pages/MembershipPage'
 import { MembershipApplicationListPage } from './pages/MembershipApplicationListPage'
 import CloseIcon from '@mui/icons-material/Close'
 import { useIsBoardMember } from './hooks/useIsAdmin'
+import { PublicMembershipApplications } from './pages/PublicMembershipApplications'
 import { ForbiddenPage } from './pages/ForbiddenPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ruRU } from '@mui/x-date-pickers/locales'
@@ -45,10 +46,16 @@ const queryClient = new QueryClient({
   },
 })
 
-const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated } = useAuth()
-  return isAuthenticated ? <MainLayout>{children}</MainLayout> : <Navigate to='/crm/login' />
+  return isAuthenticated ? <>{children}</> : <Navigate to='/crm/login' />
 }
+
+const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <RequireAuth>
+    <MainLayout>{children}</MainLayout>
+  </RequireAuth>
+)
 
 const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, userInfo } = useAuth()
@@ -58,7 +65,7 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }
   if (userInfo.role !== 'ADMIN_ROLE') {
     return (
-      <MainLayout>
+      <MainLayout publicNav>
         <ForbiddenPage />
       </MainLayout>
     )
@@ -74,7 +81,7 @@ const MemberRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }
   if (!userInfo.isClubMember) {
     return (
-      <MainLayout>
+      <MainLayout publicNav>
         <ForbiddenPage />
       </MainLayout>
     )
@@ -91,7 +98,7 @@ const BoardMemberRoute: React.FC<{ children: React.ReactNode }> = ({ children })
   }
   if (!isBoardMember) {
     return (
-      <MainLayout>
+      <MainLayout publicNav>
         <ForbiddenPage />
       </MainLayout>
     )
@@ -188,17 +195,17 @@ const App = () => {
                   <Route
                     path='/crm/event'
                     element={
-                      <PrivateRoute>
+                      <AdminRoute>
                         <EventListPage />
-                      </PrivateRoute>
+                      </AdminRoute>
                     }
                   />
                   <Route
                     path='/crm/event/:id/*'
                     element={
-                      <PrivateRoute>
+                      <RequireAuth>
                         <EventInfoPage />
-                      </PrivateRoute>
+                      </RequireAuth>
                     }
                   />
                   <Route
@@ -212,9 +219,9 @@ const App = () => {
                   <Route
                     path='/crm/member/:id'
                     element={
-                      <PrivateRoute>
+                      <AdminRoute>
                         <MemberInfoPage />
-                      </PrivateRoute>
+                      </AdminRoute>
                     }
                   />
                   <Route
@@ -298,6 +305,14 @@ const App = () => {
                     }
                   />
                   <Route
+                    path='/membershipApplication'
+                    element={
+                      <BoardMemberRoute>
+                        <PublicMembershipApplications />
+                      </BoardMemberRoute>
+                    }
+                  />
+                  <Route
                     path='/crm/membershipApplication'
                     element={
                       <BoardMemberRoute>
@@ -306,7 +321,14 @@ const App = () => {
                     }
                   />
 
-                  <Route path='*' element={<NotFoundPage />} />
+                  <Route
+                    path='*'
+                    element={
+                      <MainLayout publicNav>
+                        <NotFoundPage />
+                      </MainLayout>
+                    }
+                  />
                 </Routes>
               </BrowserRouter>
             </AuthProvider>

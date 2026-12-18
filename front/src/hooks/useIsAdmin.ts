@@ -18,5 +18,6 @@ export const useIsBoardMember = () => {
   const {
     userInfo: { isBoardMember },
   } = useAuth()
-  return isBoardMember || useIsMainAdmin()
+  const isMainAdmin = useIsMainAdmin()
+  return isBoardMember || isMainAdmin
 }

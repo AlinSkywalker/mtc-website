@@ -13,9 +13,17 @@ function priority(role?: string) {
 }
 
 export function Members({ event }: { event: EventDetails }) {
-  const { data, isLoading, isError } = useFetchEventMemberList(event.id)
+  const { data, isLoading, isError, refetch } = useFetchEventMemberList(event.id)
   if (!data?.length)
-    return <Status loading={isLoading} error={isError} empty='Пока никто не записался' />
+    return (
+      <Status
+        loading={isLoading}
+        error={isError}
+        retry={refetch}
+        subject='список участников'
+        empty='Пока никто не записался'
+      />
+    )
   const people = [...data].sort(
     (a, b) =>
       priority(a.eventmemb_role) - priority(b.eventmemb_role) ||

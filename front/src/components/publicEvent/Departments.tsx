@@ -184,6 +184,11 @@ function Roster({
       <Status
         loading={assignments.isLoading || people.isLoading}
         error={assignments.isError || people.isError}
+        subject='состав отделений'
+        retry={() => {
+          if (assignments.isError) void assignments.refetch()
+          if (people.isError) void people.refetch()
+        }}
       />
     )
   const byId = new Map(people.data?.map((person) => [person.id, person]))
@@ -284,8 +289,9 @@ function PlanCell({ plans }: { plans?: DepartPlanItem[] }) {
 }
 
 function Plans({ event, departments }: { event: EventDetails; departments: DepartmentItem[] }) {
-  const { data, isLoading, isError } = useFetchEventAllDepartmentPlanList(event.id)
-  if (!data) return <Status loading={isLoading} error={isError} />
+  const { data, isLoading, isError, refetch } = useFetchEventAllDepartmentPlanList(event.id)
+  if (!data)
+    return <Status loading={isLoading} error={isError} retry={refetch} subject='планы отделений' />
   const days = eachDayOfInterval({ start: event.event_start, end: event.event_finish })
   const cells = new Map<string, DepartPlanItem[]>()
   for (const plan of data) {
@@ -343,9 +349,17 @@ function Plans({ event, departments }: { event: EventDetails; departments: Depar
 }
 
 export function Departments({ event, view }: { event: EventDetails; view: string }) {
-  const { data, isLoading, isError } = useFetchEventDepartmentList(event.id)
+  const { data, isLoading, isError, refetch } = useFetchEventDepartmentList(event.id)
   if (!data?.length)
-    return <Status loading={isLoading} error={isError} empty='Отделения пока не объявлены' />
+    return (
+      <Status
+        loading={isLoading}
+        error={isError}
+        retry={refetch}
+        subject='отделения'
+        empty='Отделения пока не объявлены'
+      />
+    )
   return view === 'plans' ? (
     <Plans event={event} departments={data} />
   ) : (

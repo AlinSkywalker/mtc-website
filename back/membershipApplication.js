@@ -3,11 +3,27 @@ const pool = require("./mysql");
 const checkAdminAccess = require('./authAdminRoleMiddleware');
 const sendTelegramMessage = require("./telegram");
 
-// Route the app
+// Keep the existing CRM exceptions in sync with useIsMainAdmin.
+const isMainAdmin = req => [1, 4].includes(Number(req.user.user_member_id));
+
+function requireBoardAccess(req, res, next) {
+  if (isMainAdmin(req)) return next();
+  pool.query(
+    'SELECT position FROM board_members WHERE member_id = ? LIMIT 1',
+    [req.user.user_member_id],
+    (error, rows) => {
+      if (error) return next(error);
+      if (!rows[0]?.position) return res.sendStatus(403);
+      next();
+    }
+  );
+}
+
 const membershipApplicationRouter = (app, passport) => {
   app.get(
     "/membershipApplication/",
     passport.authenticate("jwt", { session: false }),
+    requireBoardAccess,
     (req, res) => {
       pool.query(
         `SELECT m_a.*, m.fio 
@@ -33,13 +49,15 @@ const membershipApplicationRouter = (app, passport) => {
               }
 
               const fullResult = result_ma.map(item => {
-                if (!item.voting_results) return item
-                const votingResultsWithFio = Object.entries(item.voting_results).reduce((acc, [votingMember, votingResult]) => {
-                  const fio = result_bm.find(member => member.id === Number(votingMember))?.fio || votingMember
-                  acc.push(`${fio}: ${votingResult === 'yes' ? 'Да' : 'Нет'}`)
-                  return acc
-                }, []).join(', ')
-                return { ...item, votingResultsWithFio }
+                const votes = Object.entries(item.voting_results || {}).map(([id, vote]) => ({
+                  memberId: Number(id),
+                  fio: result_bm.find(member => member.id === Number(id))?.fio || id,
+                  vote,
+                }));
+                const votingResultsWithFio = votes
+                  .map(({ fio, vote }) => `${fio}: ${vote === 'yes' ? 'Да' : 'Нет'}`)
+                  .join(', ');
+                return { ...item, votes, votingResultsWithFio };
               })
 
               res.send(fullResult);
@@ -95,7 +113,9 @@ const membershipApplicationRouter = (app, passport) => {
   app.post('/membershipApplication/:id/confirmPayment',
     passport.authenticate('jwt', { session: false }),
     (req, res) => {
+      if (!isMainAdmin(req)) return res.sendStatus(403);
       const { id } = req.params;
+      if (!/^\d+$/.test(id)) return res.sendStatus(400);
       pool.query(
         `SELECT m_a.*
           FROM membership_application m_a
@@ -139,7 +159,7 @@ const membershipApplicationRouter = (app, passport) => {
                     return;
                   }
                   if (needToSetMembership) {
-                    pool.query(
+                    return pool.query(
                       `UPDATE member SET 
                         memb=1,
                         updated_date=CURRENT_TIMESTAMP
@@ -167,8 +187,10 @@ const membershipApplicationRouter = (app, passport) => {
   app.post(
     '/membershipApplication/:id/vote/:vote',
     passport.authenticate('jwt', { session: false }),
+    requireBoardAccess,
     (req, res) => {
       const { id, vote } = req.params;
+      if (!/^\d+$/.test(id) || !['yes', 'no'].includes(vote)) return res.sendStatus(400);
       const currentUserMemberId = req.user.user_member_id
       pool.query(
         `SELECT m_a.*
@@ -215,7 +237,7 @@ const membershipApplicationRouter = (app, passport) => {
                     return;
                   }
                   if (needToSetMembership) {
-                    pool.query(
+                    return pool.query(
                       `UPDATE member SET 
                         memb=1,
                         updated_date=CURRENT_TIMESTAMP

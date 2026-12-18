@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Dialog } from '@mui/material'
+import { Button } from '../ui/button'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { enqueueSnackbar } from 'notistack'
@@ -18,6 +20,7 @@ export function ProfileEquipment({ memberId }: { memberId: number }) {
   const query = useFetchMemberEquipmentList(memberId)
   const client = useQueryClient()
   const [editing, setEditing] = useState<EquipmentItem | null>()
+  const [deleting, setDeleting] = useState<EquipmentItem | null>(null)
   const path = '/api/memberList/' + memberId + '/equipment'
   const mutation = useMutation({
     mutationFn: async ({ id, values }: { id?: number; values?: EquipmentValues }) => {
@@ -28,9 +31,12 @@ export function ProfileEquipment({ memberId }: { memberId: number }) {
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ['member', memberId, 'equipment'] })
       setEditing(undefined)
+      setDeleting(null)
     },
-    onError: () =>
-      enqueueSnackbar('Не удалось сохранить изменения. Попробуйте ещё раз.', { variant: 'error' }),
+    onError: (_, { values }) => {
+      if (values)
+        enqueueSnackbar('Не удалось сохранить изменения. Попробуйте ещё раз.', { variant: 'error' })
+    },
   })
   if (!query.data) return <Status loading={query.isLoading} error={query.isError} />
   const rows = query.data
@@ -78,8 +84,8 @@ export function ProfileEquipment({ memberId }: { memberId: number }) {
                       <Menu.Item
                         className='cursor-pointer rounded px-3 py-2 text-destructive data-highlighted:bg-accent'
                         onSelect={() => {
-                          if (window.confirm('Удалить «' + item.equip_name + '»?'))
-                            mutation.mutate({ id: item.id })
+                          mutation.reset()
+                          setDeleting(item)
                         }}
                       >
                         Удалить
@@ -122,6 +128,61 @@ export function ProfileEquipment({ memberId }: { memberId: number }) {
           </div>
         )}
       />
+      {editable && deleting && (
+        <Dialog
+          open
+          role='alertdialog'
+          aria-labelledby='delete-equipment-title'
+          aria-describedby='delete-equipment-description'
+          onClose={mutation.isPending ? undefined : () => setDeleting(null)}
+          slotProps={{
+            backdrop: { sx: { backgroundColor: '#131b2687' } },
+            paper: { sx: { width: 440, m: '16px', borderRadius: '8px', boxShadow: 'none' } },
+          }}
+        >
+          <div className='club bg-white'>
+            <div className='p-4 sm:p-6'>
+              <h2
+                id='delete-equipment-title'
+                className='font-display text-[17px] leading-snug font-bold sm:text-xl'
+              >
+                Удалить снаряжение?
+              </h2>
+              <p
+                id='delete-equipment-description'
+                className='mt-3 text-[15px] leading-[22px] text-muted-foreground [overflow-wrap:anywhere]'
+              >
+                «{deleting.equip_name}» будет удалено из вашего списка. Это действие нельзя
+                отменить.
+              </p>
+              {mutation.isError && (
+                <p role='alert' className='mt-3 text-sm text-destructive'>
+                  Не удалось удалить снаряжение. Попробуйте ещё раз.
+                </p>
+              )}
+            </div>
+            <div className='flex justify-end gap-2 border-t p-4 sm:px-6'>
+              <Button
+                autoFocus
+                variant='outline'
+                className='h-11 flex-1 sm:flex-none'
+                disabled={mutation.isPending}
+                onClick={() => setDeleting(null)}
+              >
+                Отмена
+              </Button>
+              <Button
+                variant='destructive'
+                className='h-11 flex-1 sm:flex-none'
+                disabled={mutation.isPending}
+                onClick={() => mutation.mutate({ id: deleting.id })}
+              >
+                {mutation.isPending ? 'Удаление…' : 'Удалить'}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
       {editing !== undefined && (
         <EquipmentForm
           item={editing}

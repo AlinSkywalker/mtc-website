@@ -1,9 +1,10 @@
+import { MainLayout } from '../components/MainLayout'
 import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid'
+import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
 import Container from '@mui/material/Container'
 import { useFetchEvent } from '../queries/event'
 import { useLocation, useParams, Navigate, Route, Routes, Link } from 'react-router-dom'
-import { CircularProgress, Typography } from '@mui/material'
+import { Button, CircularProgress, Typography } from '@mui/material'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
@@ -34,72 +35,89 @@ export const EventInfoPage = () => {
       (tab.path !== '/' && location.pathname.startsWith(`${basePath}${tab.path}`)),
   )
 
-  if (isError || (!isLoading && !data?.id)) return <NotFoundPage />
+  if (isError || (!isLoading && !data?.id))
+    return (
+      <MainLayout publicNav>
+        <NotFoundPage />
+      </MainLayout>
+    )
   if (isLoading || userInfo.id === -1) {
     return (
-      <Container
-        maxWidth={false}
-        sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-      >
-        <CircularProgress />
-      </Container>
+      <MainLayout>
+        <Container
+          maxWidth={false}
+          sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
+        >
+          <CircularProgress />
+        </Container>
+      </MainLayout>
     )
   }
   if (!data) return null
 
   if (!isAdmin && !isCurrentMemberST) {
-    return <Navigate replace to={{ ...location, pathname: location.pathname.replace(/^\/crm/, '') }} />
+    return (
+      <Navigate replace to={{ ...location, pathname: location.pathname.replace(/^\/crm/, '') }} />
+    )
   }
 
   const eventData = data
 
   return (
-    <Container
-      maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-    >
-      <Card>
-        <Grid
-          container
-          flexDirection='row'
-          sx={{ margin: '8px 0' }}
-          alignItems={'center'}
-        >
-          <Grid size={12}>
-            <Typography variant='h5' sx={{ paddingLeft: 2 }}>
-              {eventData.event_name}
-            </Typography>
-          </Grid>
-          <Grid size={12}>
-            <Typography
-              variant='h6'
-              sx={{ paddingLeft: 2 }}
+    <MainLayout>
+      <Container
+        maxWidth={false}
+        sx={{ minHeight: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
+      >
+        <Card>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              px: 2,
+              py: 1,
+            }}
+          >
+            <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <Typography variant='h5'>{eventData.event_name}</Typography>
+              <Typography variant='h6'>
+                {eventData.event_start && eventData.event_finish
+                  ? `${format(eventData.event_start, 'dd.MM.yyyy')} - ${format(eventData.event_finish, 'dd.MM.yyyy')}`
+                  : ''}
+              </Typography>
+            </Box>
+            <Button
+              component={Link}
+              to={`/event/${eventData.id}`}
+              variant='outlined'
+              startIcon={<VisibilityOutlined />}
             >
-              {eventData.event_start && eventData.event_finish
-                ? `${format(eventData.event_start, 'dd.MM.yyyy')} - ${format(eventData.event_finish, 'dd.MM.yyyy')}`
-                : ''}
-            </Typography>
-          </Grid>
-        </Grid>
-      </Card>
+              Посмотреть мероприятие
+            </Button>
+          </Box>
+        </Card>
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs
-          value={currentTab !== -1 ? currentTab : false}
-          variant='scrollable'
-          scrollButtons='auto'
-          allowScrollButtonsMobile
-        >
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Tabs
+            value={currentTab !== -1 ? currentTab : false}
+            variant='scrollable'
+            scrollButtons='auto'
+            allowScrollButtonsMobile
+          >
+            {tabs.map((tab, index) => (
+              <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+            ))}
+          </Tabs>
+        </Box>
+        <Routes>
           {tabs.map((tab, index) => (
-            <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+            <Route key={index} path={`${tab.path}/*`} element={tab.component} />
           ))}
-        </Tabs>
-      </Box>
-      <Routes>
-        {tabs.map((tab, index) => (
-          <Route key={index} path={`${tab.path}/*`} element={tab.component} />
-        ))}
-      </Routes>
-    </Container>
+        </Routes>
+      </Container>
+    </MainLayout>
   )
 }

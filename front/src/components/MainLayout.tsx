@@ -11,11 +11,15 @@ import { PageItem } from '../types/page'
 
 interface MainLayoutProps {
   children?: React.ReactNode
+  publicNav?: boolean
   withProfile?: boolean
 }
 
-export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = true }) => {
-  const publicEvent = useMatch('/event/:id/*')
+export const MainLayout: React.FC<MainLayoutProps> = ({
+  children,
+  withProfile = true,
+  publicNav,
+}) => {
   const crm = useMatch('/crm/*')
   const isMobile = useIsMobile()
   const isAdmin = useIsAdmin()
@@ -25,8 +29,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
     userInfo: { isClubMember },
   } = useAuth()
 
+  const location = useLocation()
+  const authPage = /^\/crm\/(login|register|reset-password|profile)\/?$/.test(location.pathname)
+  const membershipPage = useMatch('/crm/membership')
+  const showCrmToolbar = Boolean(!publicNav && crm && withProfile && !authPage && !membershipPage)
+
   let pages: PageItem[] = []
-  if (isAuthenticated && isAdmin) {
+  if (showCrmToolbar && isAuthenticated && isAdmin) {
     pages = [
       { name: 'eventList', url: '/crm/event', label: 'Мероприятия' },
       { name: 'memberList', url: '/crm/member', label: 'Тритонны' },
@@ -38,13 +47,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
   } else {
     pages = [{ name: 'main', url: '/#events', label: 'Мероприятия' }]
   }
-  if (isClubMember) {
+  if (isAuthenticated && isClubMember) {
     pages.push({ name: 'minutesOfMeeting', url: '/minutesOfMeeting', label: 'Протоколы собраний' })
   }
-  if (isBoardMember) {
+  if (isAuthenticated && isBoardMember) {
     pages.push({
       name: 'membershipApplication',
-      url: '/crm/membershipApplication',
+      url: showCrmToolbar ? '/crm/membershipApplication' : '/membershipApplication',
       label: 'Заявки на членство',
     })
   }
@@ -59,9 +68,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
     ],
   })
 
-  const location = useLocation()
-  const authPage = /^\/crm\/(login|register|reset-password|profile)\/?$/.test(location.pathname)
-  const home = location.pathname === '/'
+  const eventList = useMatch('/event')
+  const home = location.pathname === '/' || Boolean(eventList)
   useEffect(() => {
     if (home && location.hash === '#events') {
       document.getElementById('events')?.scrollIntoView()
@@ -69,9 +77,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, withProfile = 
       window.scrollTo(0, 0)
     }
   }, [home, location.key, location.hash])
-  if (publicEvent) return <>{children}</>
 
-  if (crm && withProfile && !authPage) {
+  if (showCrmToolbar) {
     const currentPage = pages.find(
       (page) => location.pathname === page.url || location.pathname.startsWith(`${page.url}/`),
     )
