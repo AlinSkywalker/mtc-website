@@ -43,10 +43,13 @@ function useSaveResult({ eventId, departmentId, plan, onClose }: Props) {
   const client = useQueryClient()
   const base = '/api/eventList/' + eventId + '/department/' + departmentId + '/plan/' + plan.id
   return useMutation({
-    mutationFn: (result: Result) => {
-      if ('acceptedMember' in result) return apiClient.post(base + '/accept', result)
+    mutationFn: async (result: Result) => {
+      if ('acceptedMember' in result) {
+        await apiClient.post(base + '/accept', result)
+        return
+      }
       // Only include the flag when awarding credit. The server checks its presence.
-      return apiClient.put(base + '/labaAscents' + (result.accept ? '?withAccept=true' : ''), {
+      await apiClient.put(base + '/labaAscents' + (result.accept ? '?withAccept=true' : ''), {
         data: result.data,
         ascent_date: plan.start,
       })
