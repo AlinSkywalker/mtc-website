@@ -227,7 +227,9 @@ const eventDepartmentPlanRouter = (app, passport) => {
       ascent_head=?,
       place=?,
       comment=?,
-      updated_date=CURRENT_TIMESTAMP WHERE id=${id}`,
+      updated_date=CURRENT_TIMESTAMP
+      WHERE id=? AND department=? AND approved_st=0
+        AND (accepted IS NULL OR accepted <> 'Зачтено')`,
         [
           route || null,
           start,
@@ -236,13 +238,18 @@ const eventDepartmentPlanRouter = (app, passport) => {
           laba || null,
           ascent_head || null,
           place,
-          comment
+          comment,
+          id,
+          req.params.departmentId,
         ],
         (error, result) => {
           if (error) {
             console.log(error);
             res.status(500).json({ success: false, message: error });
             return;
+          }
+          if (!result.affectedRows) {
+            return res.status(409).json({ success: false, message: 'План уже зачтён или подтверждён' });
           }
           // The quick editor does not submit the training program.
           if (program_id_list === undefined) return res.json({ success: true });

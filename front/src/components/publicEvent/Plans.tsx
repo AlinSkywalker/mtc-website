@@ -10,6 +10,7 @@ import { useFetchEventAllDepartmentPlanList } from '../../queries/eventDepartmen
 import type { DepartmentItem, DepartPlanItem } from '../../types/api'
 import { EventDepartmentPlanDialog } from '../eventTabs/dialogs/EventDepartmentPlanDialog'
 import { PlanResultDialog, planResultState } from '../eventTabs/dialogs/PlanResultDialog'
+import { isPlanEditable } from '../../utils/isPlanEditable'
 import { Status } from './shared'
 
 type Selection = { departmentId: number } & (
@@ -121,9 +122,10 @@ function PlanCell({
               {canManage && (
                 <button
                   type='button'
+                  disabled={!isPlanEditable(plan)}
                   title='Редактировать'
                   aria-label={`Редактировать: ${plan.type}`}
-                  className='rounded bg-[#edf2f5] px-1.5 py-1 hover:bg-accent'
+                  className='rounded bg-[#edf2f5] px-1.5 py-1 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40'
                   onClick={() => select({ kind: 'edit', departmentId, date, plan })}
                 >
                   <Pencil size={16} />
@@ -138,7 +140,9 @@ function PlanCell({
             )}
             {(canApprove || result !== 'hidden') && (
               <div className='flex flex-wrap gap-1.5 pt-[3px] text-xs leading-[18px] font-semibold'>
-                {canApprove && <ApprovePlan eventId={eventId} departmentId={departmentId} plan={plan} />}
+                {canApprove && (
+                  <ApprovePlan eventId={eventId} departmentId={departmentId} plan={plan} />
+                )}
                 {result !== 'hidden' && (
                   <button
                     type='button'
@@ -168,6 +172,9 @@ function PlanCell({
   )
 }
 
+const dateColumn =
+  'md:sticky md:left-0 md:z-10 md:min-w-[100px] md:text-center md:shadow-[1px_0_0_#d1d9df]'
+
 export function Plans({
   event,
   departments,
@@ -183,6 +190,9 @@ export function Plans({
   const canApprove = admin || (!!memberId && memberId === event.event_st)
   const today = startOfToday()
   const [all, setAll] = useState(() => new Date(event.event_finish) < today)
+  const [departmentId, setDepartmentId] = useState('')
+  const selectedDepartment = departments.find((d) => String(d.id) === departmentId)
+  const visibleDepartments = selectedDepartment ? [selectedDepartment] : departments
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({})
   const [selection, select] = useState<Selection>()
   if (!data)
@@ -203,42 +213,67 @@ export function Plans({
   }
   return (
     <>
-      <div
-        role='group'
-        aria-label='Период'
-        className='mb-4 flex flex-wrap items-center gap-2.5 text-sm font-semibold'
-      >
-        <span className='text-[13px] text-muted-foreground'>Период</span>
-        <div className='flex rounded-md bg-[#edf2f5]'>
-          {[false, true].map((value) => (
-            <button
-              type='button'
-              key={String(value)}
-              aria-pressed={all === value}
-              onClick={() => setAll(value)}
-              className='min-h-8 rounded-md border border-transparent px-[11px] py-[5px] text-muted-foreground aria-pressed:border-border aria-pressed:bg-white aria-pressed:text-foreground'
-            >
-              {value ? 'Все даты' : 'Будущие даты'}
-            </button>
-          ))}
+      <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+        <div
+          role='group'
+          aria-label='Период'
+          className='flex flex-wrap items-center gap-2.5 text-sm font-semibold'
+        >
+          <span className='text-[13px] text-muted-foreground'>Период</span>
+          <div className='flex rounded-md bg-[#edf2f5]'>
+            {[false, true].map((value) => (
+              <button
+                type='button'
+                key={String(value)}
+                aria-pressed={all === value}
+                onClick={() => setAll(value)}
+                className='min-h-8 rounded-md border border-transparent px-[11px] py-[5px] text-muted-foreground aria-pressed:border-border aria-pressed:bg-white aria-pressed:text-foreground'
+              >
+                {value ? 'Все даты' : 'Будущие даты'}
+              </button>
+            ))}
+          </div>
         </div>
+        <label className='flex w-full min-w-0 items-center gap-2.5 text-[13px] font-semibold text-muted-foreground sm:w-auto'>
+          Отделение
+          <span className='relative min-w-0 flex-1'>
+            <select
+              className='min-h-11 w-full cursor-pointer appearance-none truncate rounded-md border bg-white py-1.5 pr-9 pl-3 text-sm font-semibold text-foreground sm:min-h-8 sm:w-64'
+              value={selectedDepartment?.id ?? ''}
+              onChange={(e) => setDepartmentId(e.target.value)}
+            >
+              <option value=''>Все отделения</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {[d.depart_tip, d.depart_name].filter(Boolean).join(' ') || `Отделение №${d.id}`}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden
+              className='pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2'
+            />
+          </span>
+        </label>
       </div>
       {!days.length ? (
         <Status empty='Будущих дат нет. Выберите «Все даты», чтобы посмотреть планы.' />
       ) : (
-        <div className='md:overflow-x-auto md:rounded-lg md:border md:bg-white'>
-          <table className='block w-full border-collapse text-left text-sm md:table'>
+        <div
+          style={{ '--plan-columns': visibleDepartments.length } as React.CSSProperties}
+          className='md:max-w-[calc(102px+250px*var(--plan-columns))] md:overflow-x-auto md:rounded-lg md:border md:bg-white'
+        >
+          <table className='block w-full border-collapse text-left text-sm md:table md:min-w-[calc(100px+210px*var(--plan-columns))] md:table-fixed'>
             <thead className='hidden bg-[#edf2f5] md:table-header-group'>
               <tr>
-                <th scope='col' className='w-[100px] min-w-[100px] p-3 text-center font-semibold'>
+                <th
+                  scope='col'
+                  className={`${dateColumn} w-[100px] bg-[#edf2f5] p-3 font-semibold`}
+                >
                   Дата
                 </th>
-                {departments.map((d) => (
-                  <th
-                    scope='col'
-                    key={d.id}
-                    className='min-w-[210px] border-l p-[11px] font-semibold'
-                  >
+                {visibleDepartments.map((d) => (
+                  <th scope='col' key={d.id} className='border-l p-[11px] font-semibold'>
                     <div className='flex items-center gap-[7px]'>
                       <span className='rounded bg-secondary px-1.5 py-[3px] text-xs text-white'>
                         {d.depart_tip}
@@ -256,11 +291,11 @@ export function Plans({
                 return (
                   <tr
                     key={iso}
-                    className='block overflow-hidden rounded-lg border bg-white align-top md:table-row md:rounded-none md:border-0 md:border-t'
+                    className='block overflow-hidden rounded-lg border bg-white align-top md:table-row md:overflow-visible md:rounded-none md:border-0 md:border-t'
                   >
                     <th
                       scope='row'
-                      className='block bg-[#f6f8fa] font-display font-bold md:table-cell md:min-w-[100px] md:p-[11px] md:text-center'
+                      className={`${dateColumn} block bg-[#f6f8fa] font-display font-bold md:table-cell md:p-[11px]`}
                     >
                       <span className='hidden md:inline'>{format(day, 'dd.MM')}</span>
                       <button
@@ -279,7 +314,7 @@ export function Plans({
                         />
                       </button>
                     </th>
-                    {departments.map((d) => (
+                    {visibleDepartments.map((d) => (
                       <td
                         key={d.id}
                         className={`${expanded ? 'grid' : 'hidden'} gap-2 border-t p-2 md:table-cell md:border-t-0 md:border-l`}

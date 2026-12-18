@@ -1,3 +1,4 @@
+import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState, useCallback } from 'react'
 import {
   useFetchEventDepartmentPlanList,
@@ -32,6 +33,8 @@ interface EventDepartmentPlansTableProps {
 
 interface ExtendedDepartPlanItem extends Omit<DepartPlanItem, 'id'> {
   id: GridRowId
+  accepted?: DepartPlanItem['accepted']
+  approved_st?: DepartPlanItem['approved_st']
   isNew?: boolean
   [key: string]: unknown
 }
@@ -229,6 +232,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     <>
       <EditableTable<ExtendedDepartPlanItem>
         rows={rows}
+        isRowEditable={isPlanEditable}
+        isCellEditable={({ row }) => isPlanEditable(row)}
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}

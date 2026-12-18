@@ -1,3 +1,4 @@
+import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   useFetchEventAllDepartmentPlanList,
@@ -180,6 +181,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                                 </span>
                                 <IconButton
                                   size='small'
+                                  disabled={!isPlanEditable(plan)}
                                   onClick={handleOpenDialog(department.id, dateStr, plan)}
                                   className='mobile-edit-btn'
                                 >

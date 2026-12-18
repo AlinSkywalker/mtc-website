@@ -1,3 +1,4 @@
+import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState } from 'react'
 import {
   useFetchEventAllDepartmentPlanList,
@@ -94,6 +95,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
               </Grid>
               <IconButton
                 size='small'
+                disabled={!isPlanEditable(plan)}
                 onClick={handleOpenDialog(department.id, date, plan)}
                 className='editDepPlanButton'
               >
