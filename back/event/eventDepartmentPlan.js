@@ -1,3 +1,4 @@
+const requirePlanAccess = require("./requirePlanAccess");
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
@@ -8,38 +9,54 @@ const eventDepartmentPlanRouter = (app, passport) => {
     "/eventList/:eventId/departments/allDepartmentPlan/",
     passport.authenticate("jwt", { session: false }),
     (req, res) => {
-      const { eventId, departmentId } = req.params;
       pool.query(
-        `SELECT * FROM eventalp WHERE id=${eventId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          pool.query(
-            `SELECT dp.*, l.laba_name, r.rout_name, m.mount_name, r.rout_comp, memb.fio as ascent_head_fio
-                  FROM depart_plan dp 
-                  LEFT JOIN depart d ON dp.department=d.id
-                  LEFT JOIN laba l on l.id=dp.laba
-                  LEFT JOIN route r on r.id=dp.route
-                  LEFT JOIN mount m on m.id=r.rout_mount
-                  LEFT JOIN member memb on memb.id=dp.ascent_head
-                  WHERE d.depart_event=${eventId}
-                  `,
-            (error, result) => {
-              if (error) {
-                console.log(error);
-                res.status(500).json({ success: false, message: error });
-                return;
-              }
-              res.send(result);
-            }
-          );
+        `SELECT dp.*, l.laba_name, r.rout_name, r.rout_mount, m.mount_name, r.rout_comp,
+                memb.fio AS ascent_head_fio
+         FROM depart_plan dp
+         JOIN depart d ON dp.department = d.id
+         LEFT JOIN laba l ON l.id = dp.laba
+         LEFT JOIN route r ON r.id = dp.route
+         LEFT JOIN mount m ON m.id = r.rout_mount
+         LEFT JOIN member memb ON memb.id = dp.ascent_head
+         WHERE d.depart_event = ?
+         ORDER BY dp.start, dp.id`,
+        [req.params.eventId],
+        (error, rows) => {
+          if (error) return res.sendStatus(500);
+          res.json(rows);
         }
       );
     }
   );
+
+  app.post(
+    "/eventList/:eventId/department/:departmentId/plan/:id/approve",
+    passport.authenticate("jwt", { session: false }),
+    (req, res) => {
+      const { eventId, departmentId, id } = req.params;
+      if (![eventId, departmentId, id].every(value => /^[1-9]\d*$/.test(value))) {
+        return res.sendStatus(400);
+      }
+      const memberId = req.user.user_member_id;
+      const isAdmin = req.user.user_role === "ADMIN_ROLE";
+      if (!isAdmin && !memberId) return res.sendStatus(403);
+      pool.query(
+        `UPDATE depart_plan dp
+         JOIN depart d ON d.id = dp.department
+         JOIN eventalp e ON e.id = d.depart_event
+         SET dp.approved_st = 1, dp.updated_date = CURRENT_TIMESTAMP
+         WHERE dp.id = ? AND d.id = ? AND e.id = ? AND (? = 1 OR e.event_st = ?)
+           AND dp.approved_st = 0`,
+        [id, departmentId, eventId, Number(isAdmin), memberId ?? null],
+        (error, result) => {
+          if (error) return res.sendStatus(500);
+          if (!result.affectedRows) return res.sendStatus(403);
+          res.json({ approved_st: 1 });
+        }
+      );
+    }
+  );
+
   app.get(
     "/eventList/:eventId/departments/departmentWithPlan/:date",
     passport.authenticate("jwt", { session: false }),
@@ -122,6 +139,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
   app.put(
     "/eventList/:eventId/department/:departmentId/plan/",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { eventId, departmentId } = req.params;
       const {
@@ -182,6 +200,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
   app.post(
     "/eventList/:eventId/department/:departmentId/plan/:id",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { id } = req.params;
       const {
@@ -225,6 +244,8 @@ const eventDepartmentPlanRouter = (app, passport) => {
             res.status(500).json({ success: false, message: error });
             return;
           }
+          // The quick editor does not submit the training program.
+          if (program_id_list === undefined) return res.json({ success: true });
           pool.query(
             `DELETE FROM progrp_in_depart_plan WHERE depart_plan=${id}`,
             (error, result) => {
@@ -257,6 +278,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
   app.delete(
     "/eventList/:eventId/department/:departmentId/plan/:id",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { id } = req.params;
       pool.query(`DELETE FROM depart_plan WHERE id=${id}`, (error, result) => {
@@ -272,6 +294,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
   app.post(
     "/eventList/:eventId/department/:departmentId/plan/:id/unaccepted",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { id } = req.params;
       pool.query(
@@ -289,6 +312,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
   app.post(
     "/eventList/:eventId/department/:departmentId/plan/:id/accept",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { id, departmentId, eventId } = req.params;
       const { acceptedMember, start: ascent_start, finish: ascent_finish } = req.body;

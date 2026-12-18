@@ -23,7 +23,6 @@ interface PlanAscentAcceptDayDialogProps {
   open: boolean
   setOpen: Dispatch<SetStateAction<boolean>>
   selectedDate: string | undefined | null
-  setSelectedDate: (date: string | undefined | null) => void
   selectedPlan: { id?: number } | null
 }
 
@@ -33,7 +32,6 @@ export const PlanAscentAcceptDayDialog: React.FC<PlanAscentAcceptDayDialogProps>
   open,
   setOpen,
   selectedDate,
-  setSelectedDate,
   selectedPlan,
 }) => {
   const queryClient = useQueryClient()
@@ -85,13 +83,15 @@ export const PlanAscentAcceptDayDialog: React.FC<PlanAscentAcceptDayDialogProps>
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
         })
+        queryClient.invalidateQueries({
+          queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
+        })
         handleClose()
       })
   }
 
   const handleClose = () => {
     setOpen(false)
-    setSelectedDate(null)
   }
 
   return (

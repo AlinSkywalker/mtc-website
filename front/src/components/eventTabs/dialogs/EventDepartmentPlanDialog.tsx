@@ -12,7 +12,7 @@ import {
 } from '@mui/material'
 import React from 'react'
 import CloseIcon from '@mui/icons-material/Close'
-import { useForm, Controller, useWatch, type FieldValues } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import apiClient from '../../../api/api'
 import { eventDepartmentPlanValidationSchema } from '../../../validations/eventDepartmentPlanValidation'
@@ -23,9 +23,11 @@ import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartm
 import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
 import { useFetchDictionaryByName } from '../../../queries/dictionary'
 import { useIsMobile } from '../../../hooks/useIsMobile'
-import type { DepartPlanItem, RouteItem, SummitItem } from '../../../types/api'
+import { PublicPlanForm } from '../../publicEvent/PublicPlanForm'
+import type { DepartmentItem, DepartPlanItem, RouteItem, SummitItem } from '../../../types/api'
 
 interface EventDepartmentPlanDialogProps {
+  publicDepartment?: DepartmentItem
   eventId: number | undefined | null
   departmentId: number | undefined | null
   date: string
@@ -35,7 +37,7 @@ interface EventDepartmentPlanDialogProps {
   setOpen: (open: boolean) => void
 }
 
-interface DepartmentPlanFormData extends FieldValues {
+export interface DepartmentPlanFormData {
   type: string
   laba_name: string
   laba: string | number
@@ -49,7 +51,9 @@ interface DepartmentPlanFormData extends FieldValues {
   start?: string
 }
 
-const defaultValues: Omit<DepartmentPlanFormData, 'laba' | 'mount_id' | 'ascent_head_id' | 'route_id'> = {
+const defaultValues: DepartmentPlanFormData = {
+  route_id: '',
+  ascent_head_id: '',
   type: '',
   laba_name: '',
   laba: '',
@@ -62,6 +66,7 @@ const defaultValues: Omit<DepartmentPlanFormData, 'laba' | 'mount_id' | 'ascent_
 }
 
 export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps> = ({
+  publicDepartment,
   eventId,
   departmentId,
   date,
@@ -75,16 +80,17 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
   const isEdit = !!plan
   const isMobile = useIsMobile()
 
+  const form = useForm<DepartmentPlanFormData>({
+    defaultValues,
+    resolver: yupResolver(eventDepartmentPlanValidationSchema) as any,
+  })
   const {
     handleSubmit,
     control,
     setValue,
     formState: { errors },
     reset,
-  } = useForm({
-    defaultValues,
-    resolver: yupResolver(eventDepartmentPlanValidationSchema) as any,
-  })
+  } = form
 
   const watchType = useWatch({ name: 'type', control })
   const selectedMountId = useWatch({ name: 'mount_id', control, defaultValue: '' })
@@ -134,10 +140,12 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
           rout_name: plan.rout_name || '',
           mount_name: plan.mount_name || '',
           mount_id: plan.rout_mount || '',
+          route_id: plan.route || '',
+          ascent_head_id: plan.ascent_head || '',
           ascent_head_fio: plan.ascent_head_fio || '',
           comment: plan.comment || '',
           start: plan.start,
-        } as any)
+        })
       } else {
         reset({ ...defaultValues, start: date })
       }
@@ -149,7 +157,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
     setOpen(false)
   }
 
-  const onSubmit = (data: DepartmentPlanFormData) => {
+  const onSubmit = async (data: DepartmentPlanFormData) => {
     const postData = {
       department: departmentId,
       start: isEdit ? plan?.start : date,
@@ -168,6 +176,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
       mount_name: data.type === 'Восхождение' ? data.mount_name : null,
       ascent_head_fio: data.type === 'Восхождение' ? data.ascent_head_fio : null,
       ascent_head: data.type === 'Восхождение' ? data.ascent_head_id : null,
+      place: plan?.place,
       comment: data.comment,
       ob_agreement: 0,
     }
@@ -177,7 +186,8 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
       : `/api/eventList/${eventId}/department/${departmentId}/plan/`
     const method = isEdit ? 'post' : 'put'
 
-    apiClient[method](url, postData).then(() => {
+    try {
+      await apiClient[method](url, postData)
       queryClient.invalidateQueries({
         queryKey: ['event', eventId, 'department', departmentId, 'plan'],
       })
@@ -188,7 +198,32 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
         variant: 'success',
       })
       handleClose()
-    })
+    } catch {
+      const message = 'Не удалось сохранить план. Попробуйте ещё раз.'
+      if (publicDepartment) form.setError('root', { message })
+      else enqueueSnackbar(message, { variant: 'error' })
+    }
+  }
+
+  if (publicDepartment) {
+    return (
+      <PublicPlanForm
+        form={form}
+        department={publicDepartment}
+        date={date}
+        editing={isEdit}
+        laboratories={showLaba ? labaOptions ?? [] : undefined}
+        summits={summitOptions ?? []}
+        routes={routeOptions}
+        members={membersOptions ?? []}
+        onCancel={handleClose}
+        onSubmit={handleSubmit(onSubmit, () => {
+          if (showAscent && !selectedMountId) {
+            form.setError('mount_name', { message: 'Выберите гору' })
+          }
+        })}
+      />
+    )
   }
 
   return (
@@ -211,7 +246,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit as any)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent sx={{ minWidth: '300px' }}>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -301,6 +336,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                         const selected = summitOptions?.find((s) => s.name === e.target.value)
                         setValue('mount_id', selected?.id || '')
                         setValue('rout_name', '')
+                        setValue('route_id', '')
                         field.onChange(e)
                       }}
                       error={!!errors.mount_name}

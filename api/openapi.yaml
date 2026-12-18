@@ -5,6 +5,43 @@ info:
 servers:
   - url: /api
 paths:
+  /eventList/{eventId}/departments/allDepartmentPlan/:
+    get:
+      operationId: listEventPlans
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Department plans for the event
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DepartmentPlan'
+  /eventList/{eventId}/department/{departmentId}/plan/{id}/approve:
+    post:
+      operationId: approveDepartmentPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: departmentId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Approved by the event head coach or an administrator
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [approved_st]
+                properties:
+                  approved_st: { type: integer, enum: [1] }
+        '400': { description: Invalid identifier }
+        '401': { description: Authentication required }
+        '403': { description: Plan unavailable for approval by this member }
+        '500': { description: Database error }
   /regionalOffices/:
     get:
       operationId: listRegionalOffices
@@ -199,6 +236,11 @@ paths:
           $ref: '#/components/responses/ApplicationError'
 components:
   parameters:
+    EventId:
+      name: eventId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
     ApplicationId:
       name: id
       in: path
@@ -247,6 +289,16 @@ components:
           schema:
             $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    DepartmentPlan:
+      type: object
+      required: [id, department, start, type, approved_st]
+      properties:
+        id: { type: integer }
+        department: { type: integer }
+        start: { type: string, format: date }
+        type: { type: string }
+        approved_st: { type: integer, enum: [0, 1], readOnly: true }
+      additionalProperties: true
     ApplicationEdit:
       type: object
       required: [date_start, date_finish, department_type]

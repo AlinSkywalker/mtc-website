@@ -1,3 +1,4 @@
+const requirePlanAccess = require("./requirePlanAccess");
 // Load the MySQL pool connection
 const pool = require("../mysql")
 
@@ -18,6 +19,7 @@ const eventDepartPlanLabaAscentRouter = (app, passport) => {
   app.put(
     "/eventList/:eventId/department/:departmentId/plan/:planId/labaAscents",
     passport.authenticate("jwt", { session: false }),
+    requirePlanAccess,
     (req, res) => {
       const { planId } = req.params;
       const { withAccept } = req.query;

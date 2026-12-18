@@ -20,7 +20,6 @@ interface PlanLabaAcceptDayDialogProps {
   open: boolean
   setOpen: (open: boolean) => void
   selectedDate: string | undefined | null
-  setSelectedDate: (date: string | undefined | null) => void
   selectedPlan: { laba?: number | null; type?: string; id?: number } | null
   lecturesLabaId?: number | null
   practiceLabaId?: number | null
@@ -51,7 +50,6 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
   open,
   setOpen,
   selectedDate,
-  setSelectedDate,
   selectedPlan,
   lecturesLabaId,
   practiceLabaId,
@@ -168,13 +166,15 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
         })
+        queryClient.invalidateQueries({
+          queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
+        })
         handleClose()
       })
   }
 
   const handleClose = () => {
     setOpen(false)
-    setSelectedDate(null)
   }
 
   const membersColumns = [

@@ -2,7 +2,7 @@ import { MainPageEventListTable } from '../components/eventTabs/tables/MainPageE
 
 export const MainPage = () => (
   <div className='club bg-background'>
-    <main className='mx-auto min-h-[40vh] max-w-4xl px-4 py-14 md:px-6 md:py-20'>
+    <main className='mx-auto min-h-[40vh] max-w-6xl px-4 py-14 md:px-6 md:py-20'>
       <MainPageEventListTable />
     </main>
     <footer className='border-t'>

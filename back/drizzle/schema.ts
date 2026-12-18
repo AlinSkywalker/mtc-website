@@ -198,6 +198,7 @@ export const departPlan = mysqlTable("depart_plan", {
 	route: int().references(() => route.id, { onDelete: "restrict", onUpdate: "cascade" } ),
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
 	start: date({ mode: 'string' }).notNull(),
+	approvedSt: tinyint("approved_st").default(0).notNull(),
 	obAgreement: tinyint("ob_agreement").default(0).notNull(),
 	createdDate: datetime("created_date", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 	updatedDate: datetime("updated_date", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),

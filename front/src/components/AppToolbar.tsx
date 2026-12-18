@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import MtcImage from '../assets/mtc.png'
+import MtcImage from '../assets/mtc_black.png'
 import './AdminLayoutStyles.css'
 import { Grid, Box, Toolbar, AppBar, Typography } from '@mui/material'
 import { AppToolbarProfileMenu } from './AppToolbarProfileMenu'
@@ -24,12 +24,27 @@ export const AppToolbar: React.FC<AppToolbarProps> = ({ children, pages, withPro
     <AppBar position='fixed'>
       <Toolbar className='AppBarToolbar'>
         <Grid onClick={handleGoToMainPage} sx={{ cursor: 'pointer' }}>
-          <img src={MtcImage} alt='ЦАП' height='55px' />
+          <img src={MtcImage} alt='ЦАП' height='44' style={{ display: 'block' }} />
           <Typography variant='h1' sx={{ display: 'none' }}>
             ЦАП — Центр альпинистской подготовки | Обучение альпинизму
           </Typography>
         </Grid>
-        <Box sx={{ flexGrow: 1, display: 'flex', marginLeft: 3 }}>{children}</Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flex: 1,
+            alignItems: 'center',
+            gap: 0.5,
+            ml: { xs: 1.5, md: 3 },
+            mr: 1,
+            minWidth: 0,
+            overflowX: 'auto',
+            scrollbarWidth: 'thin',
+            '& > button': { flexShrink: 0 },
+          }}
+        >
+          {children}
+        </Box>
         <AppToolbarMainMenuMobile pages={pages} />
         {withProfile && <AppToolbarProfileMenu />}
       </Toolbar>

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Link, useLocation, useMatch } from 'react-router-dom'
-import { Toolbar, Typography } from '@mui/material'
+import { Box, ThemeProvider, Toolbar, Typography } from '@mui/material'
+import adminTheme from '../api/adminTheme'
 import { AppToolbar } from './AppToolbar'
 import { AppToolbarDesktopMenuItem } from './AppToolbarDesktopMenuItem'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -83,27 +84,36 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
       (page) => location.pathname === page.url || location.pathname.startsWith(`${page.url}/`),
     )
     return (
-      <>
-        <AppToolbar pages={pages} withProfile>
-          {isMobile
-            ? currentPage && (
-                <Typography>
-                  <Link to={currentPage.url} className='pageLink'>
-                    {currentPage.label}
-                  </Link>
-                </Typography>
-              )
-            : pages.map((page) => (
-                <AppToolbarDesktopMenuItem
-                  key={page.name}
-                  menuItem={page}
-                  isCurrentPage={currentPage?.name === page.name}
-                />
-              ))}
-        </AppToolbar>
-        <Toolbar />
-        {children}
-      </>
+      <ThemeProvider theme={adminTheme}>
+        <Box
+          sx={{
+            minHeight: '100dvh',
+            bgcolor: 'background.default',
+            color: 'text.primary',
+            typography: 'body1',
+          }}
+        >
+          <AppToolbar pages={pages} withProfile>
+            {isMobile
+              ? currentPage && (
+                  <Typography>
+                    <Link to={currentPage.url} className='pageLink'>
+                      {currentPage.label}
+                    </Link>
+                  </Typography>
+                )
+              : pages.map((page) => (
+                  <AppToolbarDesktopMenuItem
+                    key={page.name}
+                    menuItem={page}
+                    isCurrentPage={currentPage?.name === page.name}
+                  />
+                ))}
+          </AppToolbar>
+          <Toolbar />
+          {children}
+        </Box>
+      </ThemeProvider>
     )
   }
 

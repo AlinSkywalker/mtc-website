@@ -2,6 +2,7 @@ import { type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { enqueueSnackbar } from 'notistack'
+import { ApplicationIndicator } from './ApplicationIndicator'
 import { useAuth } from '../hooks/useAuth'
 import { useIsAdmin } from '../hooks/useIsAdmin'
 import apiClient from '../api/api'
@@ -66,11 +67,12 @@ function NavMenu({ profile, children }: { profile?: boolean; children: ReactNode
   )
 }
 
-function MenuLink({ url, label }: Pick<PageItem, 'url' | 'label'>) {
+function MenuLink({ url, label, name }: Pick<PageItem, 'url' | 'label'> & { name?: string }) {
   return (
     <Menu.Item asChild>
       <NavLink end={url === '/'} className={itemStyle} to={url}>
         {label}
+        <ApplicationIndicator name={name} />
       </NavLink>
     </Menu.Item>
   )

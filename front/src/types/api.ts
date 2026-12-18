@@ -354,7 +354,7 @@ export interface EventDepartPlanLabaAscentItem {
   depart_plan?: number
   ascent_member?: number
   ascent_date?: string
-  ascent_belay?: number
+  ascent_belay?: string
   ascent_type?: string
   laba_route?: number
   updated_date?: string
@@ -455,6 +455,8 @@ export interface DepartmentItem {
 }
 
 export interface DepartmentMemberItem {
+  member_id?: number
+  member_fio?: string
   id: number
   membd_dep?: number
   membd_memb?: number
@@ -465,6 +467,11 @@ export interface DepartmentMemberItem {
 }
 
 export interface DepartPlanItem {
+  approved_st: import('../../../api/openapi').components['schemas']['DepartmentPlan']['approved_st']
+  rout_mount?: number
+  mount_name?: string
+  rout_name?: string
+  rout_comp?: string
   id: number
   department?: number
   route?: number

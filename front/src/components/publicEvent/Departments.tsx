@@ -6,9 +6,9 @@ import { useFetchEventMemberList, type EventDetails, type UpcomingEvent } from '
 import {
   useFetchEventAllDepartmentMembersList,
   useFetchEventDepartmentList,
-  useFetchEventAllDepartmentPlanList,
 } from '../../queries/eventDepartment'
-import type { DepartmentItem, DepartPlanItem } from '../../types/api'
+import type { DepartmentItem } from '../../types/api'
+import { Plans } from './Plans'
 import { Badge, dateLabel, label, panel, Status } from './shared'
 
 function SquadTitle({ dept }: { dept: DepartmentItem }) {
@@ -253,101 +253,6 @@ function Roster({
   )
 }
 
-function PlanCell({ plans }: { plans?: DepartPlanItem[] }) {
-  if (!plans?.length) return <span className='text-muted-foreground'>—</span>
-  return (
-    <div className='grid gap-2'>
-      {plans.map((plan) => {
-        const tone =
-          plan.type === 'Восхождение'
-            ? 'orange'
-            : ['Заезд', 'Отъезд', 'Выезд'].includes(plan.type || '')
-              ? 'dark'
-              : plan.type === 'Отдых'
-                ? 'gray'
-                : 'soft'
-        return (
-          <div key={plan.id}>
-            <Badge tone={tone}>{plan.type}</Badge>
-            <p className='mt-1 text-sm'>
-              {[
-                plan.mount_name,
-                plan.rout_name,
-                plan.rout_comp,
-                plan.laba_name,
-                plan.place,
-                plan.comment,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function Plans({ event, departments }: { event: EventDetails; departments: DepartmentItem[] }) {
-  const { data, isLoading, isError, refetch } = useFetchEventAllDepartmentPlanList(event.id)
-  if (!data)
-    return <Status loading={isLoading} error={isError} retry={refetch} subject='планы отделений' />
-  const days = eachDayOfInterval({ start: event.event_start, end: event.event_finish })
-  const cells = new Map<string, DepartPlanItem[]>()
-  for (const plan of data) {
-    const key = `${plan.start?.slice(0, 10)}-${plan.department}`
-    const items = cells.get(key) || []
-    items.push(plan)
-    cells.set(key, items)
-  }
-  return (
-    <div className='space-y-3 md:overflow-x-auto md:rounded-lg md:border md:bg-white'>
-      <table className='block w-full border-collapse text-left text-sm md:table'>
-        <thead className='hidden bg-accent/50 md:table-header-group'>
-          <tr>
-            <th className={`${label} w-24 px-4 py-3`}>Дата</th>
-            {departments.map((d) => (
-              <th key={d.id} className='min-w-48 px-4 py-2'>
-                <SquadTitle dept={d} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className='grid gap-3 md:table-row-group'>
-          {days.map((day) => {
-            const iso = format(day, 'yyyy-MM-dd')
-            return (
-              <tr
-                key={iso}
-                className='block overflow-hidden rounded-lg border bg-white align-top md:table-row md:rounded-none md:border-0 md:border-t'
-              >
-                <th
-                  scope='row'
-                  className='flex items-center gap-2 bg-accent/50 px-4 py-2 font-display font-bold md:table-cell md:bg-white md:py-3'
-                >
-                  <CalendarDays className='size-4 md:hidden' />
-                  {format(day, 'dd.MM')}
-                </th>
-                {departments.map((d) => (
-                  <td
-                    key={d.id}
-                    className='grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 border-t px-4 py-3 md:table-cell md:border-t-0 md:border-l'
-                  >
-                    <span className='font-medium md:hidden'>
-                      {d.depart_tip} {d.depart_name}
-                    </span>
-                    <PlanCell plans={cells.get(`${iso}-${d.id}`)} />
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
 export function Departments({ event, view }: { event: EventDetails; view: string }) {
   const { data, isLoading, isError, refetch } = useFetchEventDepartmentList(event.id)
   if (!data?.length)
@@ -361,7 +266,7 @@ export function Departments({ event, view }: { event: EventDetails; view: string
       />
     )
   return view === 'plans' ? (
-    <Plans event={event} departments={data} />
+    <Plans key={event.id} event={event} departments={data} />
   ) : (
     <Roster
       key={event.id}

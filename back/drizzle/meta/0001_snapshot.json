@@ -1,0 +1,6340 @@
+{
+  "id": "e93bb805-810c-415b-bd24-a8cdb3f00282",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "5",
+  "dialect": "mysql",
+  "tables": {
+    "ascent": {
+      "name": "ascent",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asc_event": {
+          "autoincrement": false,
+          "name": "asc_event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "asc_memb": {
+          "autoincrement": false,
+          "name": "asc_memb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asc_route": {
+          "autoincrement": false,
+          "name": "asc_route",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asc_date": {
+          "autoincrement": false,
+          "name": "asc_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asc_typ": {
+          "autoincrement": false,
+          "name": "asc_typ",
+          "type": "enum('Участник','Инструктор','Руководитель','Стажёр')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asc_kolu": {
+          "autoincrement": false,
+          "name": "asc_kolu",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "asc_ruk": {
+          "autoincrement": false,
+          "name": "asc_ruk",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "asc_times": {
+          "autoincrement": false,
+          "name": "asc_times",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "asc_timesf": {
+          "autoincrement": false,
+          "name": "asc_timesf",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "ascent_id": {
+          "name": "ascent_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ascent_eventalp_FK": {
+          "name": "ascent_eventalp_FK",
+          "tableFrom": "ascent",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "asc_event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ascent_member_FK": {
+          "name": "ascent_member_FK",
+          "tableFrom": "ascent",
+          "tableTo": "member",
+          "columnsFrom": [
+            "asc_memb"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ascent_route_FK": {
+          "name": "ascent_route_FK",
+          "tableFrom": "ascent",
+          "tableTo": "route",
+          "columnsFrom": [
+            "asc_route"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "base": {
+      "name": "base",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_rai": {
+          "autoincrement": false,
+          "name": "base_rai",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_name": {
+          "autoincrement": false,
+          "name": "base_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_adres": {
+          "autoincrement": false,
+          "name": "base_adres",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "base_desc": {
+          "autoincrement": false,
+          "name": "base_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "base_sait": {
+          "autoincrement": false,
+          "name": "base_sait",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "base_id": {
+          "name": "base_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_raion_FK": {
+          "name": "base_raion_FK",
+          "tableFrom": "base",
+          "tableTo": "raion",
+          "columnsFrom": [
+            "base_rai"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "base_house": {
+      "name": "base_house",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basefd_base": {
+          "autoincrement": false,
+          "name": "basefd_base",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basefd_name": {
+          "autoincrement": false,
+          "name": "basefd_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basefd_stol": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basefd_stol",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basefd_kuh": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basefd_kuh",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "base_house_id": {
+          "name": "base_house_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_fonddom_base_FK": {
+          "name": "base_fonddom_base_FK",
+          "tableFrom": "base_house",
+          "tableTo": "base",
+          "columnsFrom": [
+            "basefd_base"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "base_house_room": {
+      "name": "base_house_room",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_fd": {
+          "autoincrement": false,
+          "name": "basenom_fd",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_mest": {
+          "default": 2,
+          "autoincrement": false,
+          "name": "basenom_mest",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_ud": {
+          "autoincrement": false,
+          "name": "basenom_ud",
+          "type": "enum('В номере','На этаже','На улице')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_bal": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basenom_bal",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_sem": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basenom_sem",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_pod": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basenom_pod",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_prais": {
+          "default": 1000,
+          "autoincrement": false,
+          "name": "basenom_prais",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_akt": {
+          "default": "(curdate())",
+          "autoincrement": false,
+          "name": "basenom_akt",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_name": {
+          "autoincrement": false,
+          "name": "basenom_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basenom_koi": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "basenom_koi",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "base_house_room_id": {
+          "name": "base_house_room_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_house_room_base_house_FK": {
+          "name": "base_house_room_base_house_FK",
+          "tableFrom": "base_house_room",
+          "tableTo": "base_house",
+          "columnsFrom": [
+            "basenom_fd"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "base_in_eventalp": {
+      "name": "base_in_eventalp",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_m": {
+          "autoincrement": false,
+          "name": "base_m",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_m": {
+          "autoincrement": false,
+          "name": "event_m",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "base_in_eventalp_id": {
+          "name": "base_in_eventalp_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_eventalp_base_FK": {
+          "name": "base_eventalp_base_FK",
+          "tableFrom": "base_in_eventalp",
+          "tableTo": "base",
+          "columnsFrom": [
+            "base_m"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "base_eventalp_eventalp_FK": {
+          "name": "base_eventalp_eventalp_FK",
+          "tableFrom": "base_in_eventalp",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event_m"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "base_eventalp_unique": {
+          "name": "base_eventalp_unique",
+          "columns": [
+            "base_m",
+            "event_m"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "baseroom_in_event": {
+      "name": "baseroom_in_event",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "basefd": {
+          "autoincrement": false,
+          "name": "basefd",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_st": {
+          "autoincrement": false,
+          "name": "date_st",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_f": {
+          "autoincrement": false,
+          "name": "date_f",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fpay": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "fpay",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ppay": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "ppay",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "baseroom_in_event_id": {
+          "name": "baseroom_in_event_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_event_basefd_nom_FK": {
+          "name": "base_event_basefd_nom_FK",
+          "tableFrom": "baseroom_in_event",
+          "tableTo": "base_house_room",
+          "columnsFrom": [
+            "basefd"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "base_event_eventalp_FK": {
+          "name": "base_event_eventalp_FK",
+          "tableFrom": "baseroom_in_event",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "board_members": {
+      "name": "board_members",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "autoincrement": false,
+          "name": "member_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "autoincrement": false,
+          "name": "position",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "board_members_id": {
+          "name": "board_members_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fk_member": {
+          "name": "fk_member",
+          "tableFrom": "board_members",
+          "tableTo": "member",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "city": {
+      "name": "city",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_city": {
+          "autoincrement": false,
+          "name": "name_city",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "desc_city": {
+          "autoincrement": false,
+          "name": "desc_city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pred_city": {
+          "autoincrement": false,
+          "name": "pred_city",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tel_city": {
+          "autoincrement": false,
+          "name": "tel_city",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "autoincrement": false,
+          "name": "email",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city_sub": {
+          "autoincrement": false,
+          "name": "city_sub",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "city_id": {
+          "name": "city_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "city_subekt_FK": {
+          "name": "city_subekt_FK",
+          "tableFrom": "city",
+          "tableTo": "subekt",
+          "columnsFrom": [
+            "city_sub"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "company_data": {
+      "name": "company_data",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "company_charter": {
+          "autoincrement": false,
+          "name": "company_charter",
+          "type": "longtext",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "legal_address": {
+          "autoincrement": false,
+          "name": "legal_address",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "autoincrement": false,
+          "name": "phone",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "autoincrement": false,
+          "name": "email",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_charter_file_path": {
+          "autoincrement": false,
+          "name": "company_charter_file_path",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "company_data_id": {
+          "name": "company_data_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "contr_in_base": {
+      "name": "contr_in_base",
+      "columns": {
+        "base_base": {
+          "autoincrement": false,
+          "name": "base_base",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_contr": {
+          "autoincrement": false,
+          "name": "base_contr",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "contr_in_base_base_base_base_contr": {
+          "name": "contr_in_base_base_base_base_contr",
+          "columns": [
+            "base_base",
+            "base_contr"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_cont_base_FK": {
+          "name": "base_cont_base_FK",
+          "tableFrom": "contr_in_base",
+          "tableTo": "base",
+          "columnsFrom": [
+            "base_base"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "base_cont_contractor_FK": {
+          "name": "base_cont_contractor_FK",
+          "tableFrom": "contr_in_base",
+          "tableTo": "contractor",
+          "columnsFrom": [
+            "base_contr"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "contractor": {
+      "name": "contractor",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cont_fio": {
+          "autoincrement": false,
+          "name": "cont_fio",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cont_tel1": {
+          "autoincrement": false,
+          "name": "cont_tel1",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cont_tel2": {
+          "autoincrement": false,
+          "name": "cont_tel2",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cont_tel3": {
+          "autoincrement": false,
+          "name": "cont_tel3",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cont_email": {
+          "autoincrement": false,
+          "name": "cont_email",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cont_desc": {
+          "autoincrement": false,
+          "name": "cont_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cont_zan": {
+          "autoincrement": false,
+          "name": "cont_zan",
+          "type": "enum('Администратор','Водитель','Повар')",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "contractor_id": {
+          "name": "contractor_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "country": {
+      "name": "country",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count_name": {
+          "autoincrement": false,
+          "name": "count_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count_desk": {
+          "autoincrement": false,
+          "name": "count_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "country_id": {
+          "name": "country_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "depart": {
+      "name": "depart",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_event": {
+          "autoincrement": false,
+          "name": "depart_event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_tip": {
+          "default": "'НП'",
+          "autoincrement": false,
+          "name": "depart_tip",
+          "type": "enum('СО','НП','УТ','СС','СМ','ХЗ')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "depart_name": {
+          "autoincrement": false,
+          "name": "depart_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_dates": {
+          "autoincrement": false,
+          "name": "depart_dates",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_datef": {
+          "autoincrement": false,
+          "name": "depart_datef",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_inst": {
+          "autoincrement": false,
+          "name": "depart_inst",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "depart_id": {
+          "name": "depart_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "depart_eventalp_FK": {
+          "name": "depart_eventalp_FK",
+          "tableFrom": "depart",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "depart_event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "depart_member_FK": {
+          "name": "depart_member_FK",
+          "tableFrom": "depart",
+          "tableTo": "member",
+          "columnsFrom": [
+            "depart_inst"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "depart_plan": {
+      "name": "depart_plan",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department": {
+          "autoincrement": false,
+          "name": "department",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "route": {
+          "autoincrement": false,
+          "name": "route",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start": {
+          "autoincrement": false,
+          "name": "start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ob_agreement": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "ob_agreement",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "autoincrement": false,
+          "name": "type",
+          "type": "enum('Заезд','Подход/отход','Восхождение','Занятие','Отдых','Отъезд','Лекция','Практика')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba": {
+          "autoincrement": false,
+          "name": "laba",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "accepted": {
+          "autoincrement": false,
+          "name": "accepted",
+          "type": "enum('','Зачтено','Не зачтено')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ascent_head": {
+          "autoincrement": false,
+          "name": "ascent_head",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "place": {
+          "autoincrement": false,
+          "name": "place",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prev_accepted_route": {
+          "autoincrement": false,
+          "name": "prev_accepted_route",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comment": {
+          "autoincrement": false,
+          "name": "comment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approved_st": {
+          "name": "approved_st",
+          "type": "tinyint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "compositePrimaryKeys": {
+        "depart_plan_id": {
+          "name": "depart_plan_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "ascent_plan_depart_FK": {
+          "name": "ascent_plan_depart_FK",
+          "columns": [
+            "department"
+          ],
+          "isUnique": false
+        },
+        "ascent_plan_route_FK": {
+          "name": "ascent_plan_route_FK",
+          "columns": [
+            "route"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ascent_plan_depart_FK_copy": {
+          "name": "ascent_plan_depart_FK_copy",
+          "tableFrom": "depart_plan",
+          "tableTo": "depart",
+          "columnsFrom": [
+            "department"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "restrict"
+        },
+        "ascent_plan_route_FK_copy": {
+          "name": "ascent_plan_route_FK_copy",
+          "tableFrom": "depart_plan",
+          "tableTo": "route",
+          "columnsFrom": [
+            "route"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "depart_plan_laba_FK": {
+          "name": "depart_plan_laba_FK",
+          "tableFrom": "depart_plan",
+          "tableTo": "laba",
+          "columnsFrom": [
+            "laba"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "depart_plan_journal": {
+      "name": "depart_plan_journal",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan": {
+          "autoincrement": false,
+          "name": "plan",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comm_time": {
+          "autoincrement": false,
+          "name": "comm_time",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "place_plan": {
+          "autoincrement": false,
+          "name": "place_plan",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "direction": {
+          "autoincrement": false,
+          "name": "direction",
+          "type": "enum('Подъем','Спуск','Бивуак','Пропуск')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "place_fact": {
+          "autoincrement": false,
+          "name": "place_fact",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "depart_plan_journal_id": {
+          "name": "depart_plan_journal_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "ascplan_zur_ascent_plan_FK": {
+          "name": "ascplan_zur_ascent_plan_FK",
+          "columns": [
+            "plan"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "depart_plan_journal_depart_plan_FK": {
+          "name": "depart_plan_journal_depart_plan_FK",
+          "tableFrom": "depart_plan_journal",
+          "tableTo": "depart_plan",
+          "columnsFrom": [
+            "plan"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "equip": {
+      "name": "equip",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_name": {
+          "autoincrement": false,
+          "name": "equip_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_desc": {
+          "autoincrement": false,
+          "name": "equip_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_type": {
+          "default": "'Альп'",
+          "autoincrement": false,
+          "name": "equip_type",
+          "type": "enum('Альп','Скалы','Лед','Бивуак','Шмотки')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_price": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "equip_price",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_loss_price": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "equip_loss_price",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "equip_id": {
+          "name": "equip_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "equip_mtc": {
+      "name": "equip_mtc",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip": {
+          "autoincrement": false,
+          "name": "equip",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_name": {
+          "autoincrement": false,
+          "name": "equip_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_member": {
+          "autoincrement": false,
+          "name": "equip_member",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_storage": {
+          "autoincrement": false,
+          "name": "equip_storage",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "loss": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "loss",
+          "type": "tinyint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "default": 1,
+          "autoincrement": false,
+          "name": "quantity",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "equip_mtc_id": {
+          "name": "equip_mtc_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "equip_mtc_equip_FK": {
+          "name": "equip_mtc_equip_FK",
+          "tableFrom": "equip_mtc",
+          "tableTo": "equip",
+          "columnsFrom": [
+            "equip"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "equip_mtc_member_FK": {
+          "name": "equip_mtc_member_FK",
+          "tableFrom": "equip_mtc",
+          "tableTo": "member",
+          "columnsFrom": [
+            "equip_member"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "equip_mtc_storage_FK": {
+          "name": "equip_mtc_storage_FK",
+          "tableFrom": "equip_mtc",
+          "tableTo": "storage",
+          "columnsFrom": [
+            "equip_storage"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "equipment_template": {
+      "name": "equipment_template",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "template_name": {
+          "autoincrement": false,
+          "name": "template_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "template_desc": {
+          "autoincrement": false,
+          "name": "template_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "equipment_template_id": {
+          "name": "equipment_template_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_application": {
+      "name": "event_application",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member": {
+          "autoincrement": false,
+          "name": "member",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_start": {
+          "autoincrement": false,
+          "name": "date_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_finish": {
+          "autoincrement": false,
+          "name": "date_finish",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department_type": {
+          "autoincrement": false,
+          "name": "department_type",
+          "type": "enum('СО','НП','УТ','СС','СМ')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department": {
+          "autoincrement": false,
+          "name": "department",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "accepted": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "accepted",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_application_id": {
+          "name": "event_application_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "eventinst_eventalp_FK": {
+          "name": "eventinst_eventalp_FK",
+          "columns": [
+            "event"
+          ],
+          "isUnique": false
+        },
+        "eventinst_member_FK": {
+          "name": "eventinst_member_FK",
+          "columns": [
+            "member"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "eventinst_eventalp_FK_copy_copy": {
+          "name": "eventinst_eventalp_FK_copy_copy",
+          "tableFrom": "event_application",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "eventinst_member_FK_copy_copy": {
+          "name": "eventinst_member_FK_copy_copy",
+          "tableFrom": "event_application",
+          "tableTo": "member",
+          "columnsFrom": [
+            "member"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_application_depart_FK": {
+          "name": "event_application_depart_FK",
+          "tableFrom": "event_application",
+          "tableTo": "depart",
+          "columnsFrom": [
+            "department"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_contractor_service": {
+      "name": "event_contractor_service",
+      "columns": {
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contractor": {
+          "autoincrement": false,
+          "name": "contractor",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tarif": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "tarif",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "default": 1,
+          "autoincrement": false,
+          "name": "count",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transfer": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "transfer",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "residence": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "residence",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_start": {
+          "autoincrement": false,
+          "name": "date_start",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_end": {
+          "autoincrement": false,
+          "name": "date_end",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_type": {
+          "autoincrement": false,
+          "name": "service_type",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_contractor_service_id": {
+          "name": "event_contractor_service_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "contr_in_event_contractor_FK": {
+          "name": "contr_in_event_contractor_FK",
+          "tableFrom": "event_contractor_service",
+          "tableTo": "contractor",
+          "columnsFrom": [
+            "contractor"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "contr_in_event_eventalp_FK": {
+          "name": "contr_in_event_eventalp_FK",
+          "tableFrom": "event_contractor_service",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_equipment": {
+      "name": "event_equipment",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "autoincrement": false,
+          "name": "event_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "template_id": {
+          "autoincrement": false,
+          "name": "template_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "equip_id": {
+          "autoincrement": false,
+          "name": "equip_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quantity": {
+          "default": 1,
+          "autoincrement": false,
+          "name": "quantity",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "default": "'Личное'",
+          "autoincrement": false,
+          "name": "type",
+          "type": "enum('Личное','Групповое')",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_equipment_id": {
+          "name": "event_equipment_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_equipment_equipment_template_FK": {
+          "name": "event_equipment_equipment_template_FK",
+          "tableFrom": "event_equipment",
+          "tableTo": "equipment_template",
+          "columnsFrom": [
+            "template_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "event_equipment_equip_FK": {
+          "name": "event_equipment_equip_FK",
+          "tableFrom": "event_equipment",
+          "tableTo": "equip",
+          "columnsFrom": [
+            "equip_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "event_equipment_eventalp_FK": {
+          "name": "event_equipment_eventalp_FK",
+          "tableFrom": "event_equipment",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_files": {
+      "name": "event_files",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_name": {
+          "autoincrement": false,
+          "name": "file_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_path": {
+          "autoincrement": false,
+          "name": "file_path",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_desc": {
+          "autoincrement": false,
+          "name": "file_desc",
+          "type": "longtext",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_files_id": {
+          "name": "event_files_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_files_eventalp_FK": {
+          "name": "event_files_eventalp_FK",
+          "tableFrom": "event_files",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_instruction_log": {
+      "name": "event_instruction_log",
+      "columns": {
+        "date": {
+          "autoincrement": false,
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instruction": {
+          "autoincrement": false,
+          "name": "instruction",
+          "type": "longtext",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "manual": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "manual",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instruction_order": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "instruction_order",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_instruction_log_id": {
+          "name": "event_instruction_log_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "event_management_staff_eventalp_FK": {
+          "name": "event_management_staff_eventalp_FK",
+          "columns": [
+            "event"
+          ],
+          "isUnique": false
+        },
+        "event_instruction_log_eventalp_FK": {
+          "name": "event_instruction_log_eventalp_FK",
+          "columns": [
+            "event"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "event_management_staff_eventalp_FK_copy": {
+          "name": "event_management_staff_eventalp_FK_copy",
+          "tableFrom": "event_instruction_log",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "restrict"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "event_management_staff": {
+      "name": "event_management_staff",
+      "columns": {
+        "ob": {
+          "autoincrement": false,
+          "name": "ob",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st": {
+          "autoincrement": false,
+          "name": "st",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date": {
+          "autoincrement": false,
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "doctor": {
+          "autoincrement": false,
+          "name": "doctor",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_management_staff_id": {
+          "name": "event_management_staff_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_management_staff_eventalp_FK": {
+          "name": "event_management_staff_eventalp_FK",
+          "tableFrom": "event_management_staff",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "restrict"
+        },
+        "event_management_staff_member_FK": {
+          "name": "event_management_staff_member_FK",
+          "tableFrom": "event_management_staff",
+          "tableTo": "member",
+          "columnsFrom": [
+            "ob"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_management_staff_member_FK_1": {
+          "name": "event_management_staff_member_FK_1",
+          "tableFrom": "event_management_staff",
+          "tableTo": "member",
+          "columnsFrom": [
+            "st"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_management_staff_member_FK_2": {
+          "name": "event_management_staff_member_FK_2",
+          "tableFrom": "event_management_staff",
+          "tableTo": "member",
+          "columnsFrom": [
+            "doctor"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {
+        "event_management_staff_unique": {
+          "name": "event_management_staff_unique",
+          "columns": [
+            "date",
+            "event"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "event_warnings": {
+      "name": "event_warnings",
+      "columns": {
+        "event": {
+          "autoincrement": false,
+          "name": "event",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "autoincrement": false,
+          "name": "type",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_actual": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "is_actual",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "event_warnings_id": {
+          "name": "event_warnings_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_warnings_eventalp_FK": {
+          "name": "event_warnings_eventalp_FK",
+          "tableFrom": "event_warnings",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "eventalp": {
+      "name": "eventalp",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_name": {
+          "autoincrement": false,
+          "name": "event_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_start": {
+          "autoincrement": false,
+          "name": "event_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_finish": {
+          "autoincrement": false,
+          "name": "event_finish",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_st": {
+          "autoincrement": false,
+          "name": "event_st",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_ob": {
+          "autoincrement": false,
+          "name": "event_ob",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_desc": {
+          "autoincrement": false,
+          "name": "event_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price": {
+          "autoincrement": false,
+          "name": "price",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_organizer": {
+          "autoincrement": false,
+          "name": "event_organizer",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_type": {
+          "autoincrement": false,
+          "name": "event_type",
+          "type": "enum('Восхождения','ТрИТОнн','Скалы','Лёд','Спасработы','Лавинка','ОФП')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_doctor": {
+          "autoincrement": false,
+          "name": "event_doctor",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_sport": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "price_sport",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_tourist": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "price_tourist",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_full_desc": {
+          "autoincrement": false,
+          "name": "event_full_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_desc": {
+          "autoincrement": false,
+          "name": "price_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_sport_desc": {
+          "autoincrement": false,
+          "name": "price_sport_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_tourist_desc": {
+          "autoincrement": false,
+          "name": "price_tourist_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "background_color": {
+          "autoincrement": false,
+          "name": "background_color",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sport_prepayment": {
+          "autoincrement": false,
+          "name": "sport_prepayment",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "eventalp_id": {
+          "name": "eventalp_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "eventalp_member_FK": {
+          "name": "eventalp_member_FK",
+          "tableFrom": "eventalp",
+          "tableTo": "member",
+          "columnsFrom": [
+            "event_st"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "eventalp_member_FK_1": {
+          "name": "eventalp_member_FK_1",
+          "tableFrom": "eventalp",
+          "tableTo": "member",
+          "columnsFrom": [
+            "event_ob"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "eventalp_member_FK_2": {
+          "name": "eventalp_member_FK_2",
+          "tableFrom": "eventalp",
+          "tableTo": "member",
+          "columnsFrom": [
+            "event_organizer"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "eventalp_member_FK_3": {
+          "name": "eventalp_member_FK_3",
+          "tableFrom": "eventalp",
+          "tableTo": "member",
+          "columnsFrom": [
+            "event_doctor"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "eventalp_in_raion": {
+      "name": "eventalp_in_raion",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raion_m": {
+          "autoincrement": false,
+          "name": "raion_m",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_m": {
+          "autoincrement": false,
+          "name": "event_m",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "eventalp_in_raion_id": {
+          "name": "eventalp_in_raion_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "base_eventalp_eventalp_FK": {
+          "name": "base_eventalp_eventalp_FK",
+          "columns": [
+            "event_m"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "base_eventalp_eventalp_FK_copy": {
+          "name": "base_eventalp_eventalp_FK_copy",
+          "tableFrom": "eventalp_in_raion",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event_m"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "eventalp_in_raion_raion_FK": {
+          "name": "eventalp_in_raion_raion_FK",
+          "tableFrom": "eventalp_in_raion",
+          "tableTo": "raion",
+          "columnsFrom": [
+            "raion_m"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "base_eventalp_unique": {
+          "name": "base_eventalp_unique",
+          "columns": [
+            "raion_m",
+            "event_m"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "eventmemb": {
+      "name": "eventmemb",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_even": {
+          "autoincrement": false,
+          "name": "eventmemb_even",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_memb": {
+          "autoincrement": false,
+          "name": "eventmemb_memb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_nstrah": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "eventmemb_nstrah",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_nmed": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "eventmemb_nmed",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_dates": {
+          "autoincrement": false,
+          "name": "eventmemb_dates",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_datef": {
+          "autoincrement": false,
+          "name": "eventmemb_datef",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_gen": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "eventmemb_gen",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_pred": {
+          "autoincrement": false,
+          "name": "eventmemb_pred",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eventmemb_opl": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "eventmemb_opl",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eventmemb_role": {
+          "default": "'Участник'",
+          "autoincrement": false,
+          "name": "eventmemb_role",
+          "type": "enum('Участник','Инструктор','Стажёр','Спортсмен','Турист')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "strah_file_path": {
+          "autoincrement": false,
+          "name": "strah_file_path",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "med_file_path": {
+          "autoincrement": false,
+          "name": "med_file_path",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "strah_file_name": {
+          "autoincrement": false,
+          "name": "strah_file_name",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "med_file_name": {
+          "autoincrement": false,
+          "name": "med_file_name",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "eventmemb_id": {
+          "name": "eventmemb_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "eventinst_eventalp_FK": {
+          "name": "eventinst_eventalp_FK",
+          "columns": [
+            "eventmemb_even"
+          ],
+          "isUnique": false
+        },
+        "eventinst_member_FK": {
+          "name": "eventinst_member_FK",
+          "columns": [
+            "eventmemb_memb"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "eventinst_eventalp_FK_copy": {
+          "name": "eventinst_eventalp_FK_copy",
+          "tableFrom": "eventmemb",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "eventmemb_even"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "eventinst_member_FK_copy": {
+          "name": "eventinst_member_FK_copy",
+          "tableFrom": "eventmemb",
+          "tableTo": "member",
+          "columnsFrom": [
+            "eventmemb_memb"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "eventmemb_unique_1": {
+          "name": "eventmemb_unique_1",
+          "columns": [
+            "eventmemb_even",
+            "eventmemb_memb",
+            "eventmemb_dates",
+            "eventmemb_datef"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "eventmember_in_eventroom": {
+      "name": "eventmember_in_eventroom",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_per": {
+          "autoincrement": false,
+          "name": "base_per",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_per": {
+          "autoincrement": false,
+          "name": "event_per",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "per_desk": {
+          "autoincrement": false,
+          "name": "per_desk",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "eventmember_in_eventroom_id": {
+          "name": "eventmember_in_eventroom_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "base_ev_per_base_event_FK": {
+          "name": "base_ev_per_base_event_FK",
+          "tableFrom": "eventmember_in_eventroom",
+          "tableTo": "baseroom_in_event",
+          "columnsFrom": [
+            "base_per"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "restrict"
+        },
+        "eventmember_in_eventroom_eventmemb_FK": {
+          "name": "eventmember_in_eventroom_eventmemb_FK",
+          "tableFrom": "eventmember_in_eventroom",
+          "tableTo": "eventmemb",
+          "columnsFrom": [
+            "event_per"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {
+        "base_ev_per_unique": {
+          "name": "base_ev_per_unique",
+          "columns": [
+            "base_per",
+            "event_per"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "laba": {
+      "name": "laba",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba_rai": {
+          "autoincrement": false,
+          "name": "laba_rai",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba_name": {
+          "autoincrement": false,
+          "name": "laba_name",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba_desk": {
+          "autoincrement": false,
+          "name": "laba_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba_typ": {
+          "autoincrement": false,
+          "name": "laba_typ",
+          "type": "enum('Скалы','Лёд','Ночевки')",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "laba_id": {
+          "name": "laba_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "laba_raion_FK": {
+          "name": "laba_raion_FK",
+          "tableFrom": "laba",
+          "tableTo": "raion",
+          "columnsFrom": [
+            "laba_rai"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "laba_route_ascent": {
+      "name": "laba_route_ascent",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ascent_type": {
+          "autoincrement": false,
+          "name": "ascent_type",
+          "type": "enum('Онсайт','Флеш','Редпоинт')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "laba_route": {
+          "autoincrement": false,
+          "name": "laba_route",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ascent_belay": {
+          "autoincrement": false,
+          "name": "ascent_belay",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ascent_date": {
+          "autoincrement": false,
+          "name": "ascent_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ascent_member": {
+          "autoincrement": false,
+          "name": "ascent_member",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "depart_plan": {
+          "autoincrement": false,
+          "name": "depart_plan",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "laba_route_ascent_id": {
+          "name": "laba_route_ascent_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "laba_tr_laba_FK": {
+          "name": "laba_tr_laba_FK",
+          "columns": [
+            "laba_route"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "laba_route_ascent_depart_plan_FK": {
+          "name": "laba_route_ascent_depart_plan_FK",
+          "tableFrom": "laba_route_ascent",
+          "tableTo": "depart_plan",
+          "columnsFrom": [
+            "depart_plan"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "laba_route_ascent_laba_tr_FK": {
+          "name": "laba_route_ascent_laba_tr_FK",
+          "tableFrom": "laba_route_ascent",
+          "tableTo": "laba_tr",
+          "columnsFrom": [
+            "laba_route"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "laba_route_ascent_member_FK": {
+          "name": "laba_route_ascent_member_FK",
+          "tableFrom": "laba_route_ascent",
+          "tableTo": "member",
+          "columnsFrom": [
+            "ascent_member"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "laba_tr": {
+      "name": "laba_tr",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_name": {
+          "autoincrement": false,
+          "name": "labatr_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_typ": {
+          "autoincrement": false,
+          "name": "labatr_typ",
+          "type": "enum('Скала','Лед','Микст','Драйтул','ИТО','Теория','Практика')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_sl": {
+          "default": "'0'",
+          "autoincrement": false,
+          "name": "labatr_sl",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_dl": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "labatr_dl",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_kolb": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "labatr_kolb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_lab": {
+          "autoincrement": false,
+          "name": "labatr_lab",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labatr_desk": {
+          "autoincrement": false,
+          "name": "labatr_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "laba_tr_id": {
+          "name": "laba_tr_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "laba_tr_laba_FK": {
+          "name": "laba_tr_laba_FK",
+          "tableFrom": "laba_tr",
+          "tableTo": "laba",
+          "columnsFrom": [
+            "labatr_lab"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "membalp": {
+      "name": "membalp",
+      "columns": {
+        "id": {
+          "autoincrement": false,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alprazr": {
+          "autoincrement": false,
+          "name": "alprazr",
+          "type": "enum('3','2','1','КМС','МС','МСМК','ЗМС')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_razr": {
+          "autoincrement": false,
+          "name": "date_razr",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alpzeton": {
+          "autoincrement": false,
+          "name": "alpzeton",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_zeton": {
+          "autoincrement": false,
+          "name": "date_zeton",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alpinstr": {
+          "autoincrement": false,
+          "name": "alpinstr",
+          "type": "enum('3','2','1')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alpinstrnom": {
+          "autoincrement": false,
+          "name": "alpinstrnom",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_instr": {
+          "autoincrement": false,
+          "name": "date_instr",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skali": {
+          "default": "'5a'",
+          "autoincrement": false,
+          "name": "skali",
+          "type": "enum('5a','5b','5c','6a','6b','6c','7a','7b','7c','8a','8b','8c','9a')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ledu": {
+          "default": "'WI2'",
+          "autoincrement": false,
+          "name": "ledu",
+          "type": "enum('WI2','WI3','WI4','WI5','WI6','WI7')",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {
+        "membalp_member_FK": {
+          "name": "membalp_member_FK",
+          "tableFrom": "membalp",
+          "tableTo": "member",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "restrict"
+        }
+      },
+      "uniqueConstraints": {
+        "membalp_unique": {
+          "name": "membalp_unique",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "membalpzach": {
+      "name": "membalpzach",
+      "columns": {
+        "zachmemb": {
+          "autoincrement": false,
+          "name": "zachmemb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zach_name": {
+          "autoincrement": false,
+          "name": "zach_name",
+          "type": "enum('Оказание доврачебной помощи','Транспортировка подручными средствами','Нормативные документы ФАР','Cпасработы на сложном рельефе в двойке','Cпасработы на сложном рельефе в группе')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zach_grade": {
+          "autoincrement": false,
+          "name": "zach_grade",
+          "type": "enum('3','4','5')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zach_e1": {
+          "autoincrement": false,
+          "name": "zach_e1",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zach_e2": {
+          "autoincrement": false,
+          "name": "zach_e2",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zach_note": {
+          "autoincrement": false,
+          "name": "zach_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zach_date": {
+          "autoincrement": false,
+          "name": "zach_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "membalpzach_id": {
+          "name": "membalpzach_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "membalpzach_member_FK_1": {
+          "name": "membalpzach_member_FK_1",
+          "columns": [
+            "zach_e1"
+          ],
+          "isUnique": false
+        },
+        "membalpzach_member_FK_2": {
+          "name": "membalpzach_member_FK_2",
+          "columns": [
+            "zach_e2"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "membalpzach_member_FK": {
+          "name": "membalpzach_member_FK",
+          "tableFrom": "membalpzach",
+          "tableTo": "member",
+          "columnsFrom": [
+            "zachmemb"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "member": {
+      "name": "member",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fio": {
+          "autoincrement": false,
+          "name": "fio",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gender": {
+          "default": "'М'",
+          "autoincrement": false,
+          "name": "gender",
+          "type": "enum('М','Ж')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_birth": {
+          "autoincrement": false,
+          "name": "date_birth",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "memb_city": {
+          "autoincrement": false,
+          "name": "memb_city",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tel_1": {
+          "autoincrement": false,
+          "name": "tel_1",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tel_2": {
+          "autoincrement": false,
+          "name": "tel_2",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "memb_email": {
+          "autoincrement": false,
+          "name": "memb_email",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size_cloth": {
+          "default": "'?'",
+          "autoincrement": false,
+          "name": "size_cloth",
+          "type": "enum('40','42','44','46','48','50','52','54','56','58','60','62','?')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size_shoe": {
+          "default": "'?'",
+          "autoincrement": false,
+          "name": "size_shoe",
+          "type": "enum('32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','?')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "autoincrement": false,
+          "name": "user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "memb": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "memb",
+          "type": "tinyint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "emergency_contact": {
+          "autoincrement": false,
+          "name": "emergency_contact",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "about_me": {
+          "autoincrement": false,
+          "name": "about_me",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_payment_date": {
+          "autoincrement": false,
+          "name": "last_payment_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "photo_preview": {
+          "autoincrement": false,
+          "name": "photo_preview",
+          "type": "mediumblob",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "member_id": {
+          "name": "member_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "member_city_FK": {
+          "name": "member_city_FK",
+          "tableFrom": "member",
+          "tableTo": "city",
+          "columnsFrom": [
+            "memb_city"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "member_user_FK": {
+          "name": "member_user_FK",
+          "tableFrom": "member",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "member_in_depart": {
+      "name": "member_in_depart",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "membd_memb": {
+          "autoincrement": false,
+          "name": "membd_memb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "membd_date": {
+          "autoincrement": false,
+          "name": "membd_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "membd_dep": {
+          "autoincrement": false,
+          "name": "membd_dep",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "member_in_depart_id": {
+          "name": "member_in_depart_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "membdepart_depart_FK": {
+          "name": "membdepart_depart_FK",
+          "tableFrom": "member_in_depart",
+          "tableTo": "depart",
+          "columnsFrom": [
+            "membd_dep"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "membdepart_eventmemb_FK": {
+          "name": "membdepart_eventmemb_FK",
+          "tableFrom": "member_in_depart",
+          "tableTo": "eventmemb",
+          "columnsFrom": [
+            "membd_memb"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "membdepart_unique": {
+          "name": "membdepart_unique",
+          "columns": [
+            "membd_date",
+            "membd_memb"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "member_photo": {
+      "name": "member_photo",
+      "columns": {
+        "photo": {
+          "autoincrement": false,
+          "name": "photo",
+          "type": "mediumblob",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "autoincrement": false,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "member_photo_id": {
+          "name": "member_photo_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "member_sport_category": {
+      "name": "member_sport_category",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "autoincrement": false,
+          "name": "type",
+          "type": "enum('Разряд','Судья','Инструктор')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ball": {
+          "autoincrement": false,
+          "name": "ball",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_pr": {
+          "autoincrement": false,
+          "name": "date_pr",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "member": {
+          "autoincrement": false,
+          "name": "member",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nomer_prik": {
+          "autoincrement": false,
+          "name": "nomer_prik",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gde_pris": {
+          "autoincrement": false,
+          "name": "gde_pris",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_completion": {
+          "autoincrement": false,
+          "name": "date_completion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "member_sport_category_id": {
+          "name": "member_sport_category_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "member_sport_category_member_FK": {
+          "name": "member_sport_category_member_FK",
+          "tableFrom": "member_sport_category",
+          "tableTo": "member",
+          "columnsFrom": [
+            "member"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "membership_application": {
+      "name": "membership_application",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "member_id": {
+          "autoincrement": false,
+          "name": "member_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "default": "'Новая'",
+          "autoincrement": false,
+          "name": "status",
+          "type": "enum('Новая','Принято','Отклонено')",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voting_results": {
+          "autoincrement": false,
+          "name": "voting_results",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payment_confirmed": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "payment_confirmed",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "membership_application_id": {
+          "name": "membership_application_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "member": {
+          "name": "member",
+          "columns": [
+            "member_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "membership_application_ibfk_1": {
+          "name": "membership_application_ibfk_1",
+          "tableFrom": "membership_application",
+          "tableTo": "member",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "minutes_of_meetings": {
+      "name": "minutes_of_meetings",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_path": {
+          "autoincrement": false,
+          "name": "file_path",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_name": {
+          "autoincrement": false,
+          "name": "file_name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_title": {
+          "autoincrement": false,
+          "name": "file_title",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_date": {
+          "autoincrement": false,
+          "name": "file_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "minutes_of_meetings_id": {
+          "name": "minutes_of_meetings_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "mount": {
+      "name": "mount",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mount_rai": {
+          "autoincrement": false,
+          "name": "mount_rai",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mount_name": {
+          "autoincrement": false,
+          "name": "mount_name",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mount_height": {
+          "autoincrement": false,
+          "name": "mount_height",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mount_desc": {
+          "autoincrement": false,
+          "name": "mount_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "mount_id": {
+          "name": "mount_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mount_raion_FK": {
+          "name": "mount_raion_FK",
+          "tableFrom": "mount",
+          "tableTo": "raion",
+          "columnsFrom": [
+            "mount_rai"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "okrug": {
+      "name": "okrug",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "okr_name": {
+          "autoincrement": false,
+          "name": "okr_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "okr_desk": {
+          "autoincrement": false,
+          "name": "okr_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "okr_count": {
+          "autoincrement": false,
+          "name": "okr_count",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "okrug_id": {
+          "name": "okrug_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "okrug_country_FK": {
+          "name": "okrug_country_FK",
+          "tableFrom": "okrug",
+          "tableTo": "country",
+          "columnsFrom": [
+            "okr_count"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "progr_pod": {
+      "name": "progr_pod",
+      "columns": {
+        "id": {
+          "autoincrement": false,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prog_razd": {
+          "autoincrement": false,
+          "name": "prog_razd",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prog_tem": {
+          "autoincrement": false,
+          "name": "prog_tem",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prog_desk": {
+          "autoincrement": false,
+          "name": "prog_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tnp1": {
+          "autoincrement": false,
+          "name": "tnp1",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pnp1": {
+          "autoincrement": false,
+          "name": "pnp1",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tnp2": {
+          "autoincrement": false,
+          "name": "tnp2",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pnp2": {
+          "autoincrement": false,
+          "name": "pnp2",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tsp1": {
+          "autoincrement": false,
+          "name": "tsp1",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "psp1": {
+          "autoincrement": false,
+          "name": "psp1",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tsp2": {
+          "autoincrement": false,
+          "name": "tsp2",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "psp2": {
+          "autoincrement": false,
+          "name": "psp2",
+          "type": "double",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prog_raz": {
+          "autoincrement": false,
+          "name": "prog_raz",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "progr_pod_id": {
+          "name": "progr_pod_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "progr_pod_progr_pod_razd_FK": {
+          "name": "progr_pod_progr_pod_razd_FK",
+          "tableFrom": "progr_pod",
+          "tableTo": "progr_pod_razd",
+          "columnsFrom": [
+            "prog_raz"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "progr_pod_razd": {
+      "name": "progr_pod_razd",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prog_razd": {
+          "autoincrement": false,
+          "name": "prog_razd",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prog_desk": {
+          "autoincrement": false,
+          "name": "prog_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "progr_pod_razd_id": {
+          "name": "progr_pod_razd_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "progrp_in_depart_plan": {
+      "name": "progrp_in_depart_plan",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "progr_p": {
+          "autoincrement": false,
+          "name": "progr_p",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "depart_plan": {
+          "autoincrement": false,
+          "name": "depart_plan",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "progrp_in_depart_plan_id": {
+          "name": "progrp_in_depart_plan_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {
+        "base_eventalp_eventalp_FK": {
+          "name": "base_eventalp_eventalp_FK",
+          "columns": [
+            "depart_plan"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "progrp_in_depart_plan_depart_plan_FK": {
+          "name": "progrp_in_depart_plan_depart_plan_FK",
+          "tableFrom": "progrp_in_depart_plan",
+          "tableTo": "depart_plan",
+          "columnsFrom": [
+            "depart_plan"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "progrp_in_depart_plan_progr_pod_razd_FK": {
+          "name": "progrp_in_depart_plan_progr_pod_razd_FK",
+          "tableFrom": "progrp_in_depart_plan",
+          "tableTo": "progr_pod_razd",
+          "columnsFrom": [
+            "progr_p"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "base_eventalp_unique": {
+          "name": "base_eventalp_unique",
+          "columns": [
+            "progr_p",
+            "depart_plan"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "raion": {
+      "name": "raion",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rai_reg": {
+          "autoincrement": false,
+          "name": "rai_reg",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rai_num": {
+          "autoincrement": false,
+          "name": "rai_num",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rai_name": {
+          "autoincrement": false,
+          "name": "rai_name",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rai_desc": {
+          "autoincrement": false,
+          "name": "rai_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "raion_id": {
+          "name": "raion_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "raion_region_FK": {
+          "name": "raion_region_FK",
+          "tableFrom": "raion",
+          "tableTo": "region",
+          "columnsFrom": [
+            "rai_reg"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {
+        "raion_unique": {
+          "name": "raion_unique",
+          "columns": [
+            "rai_num"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "region": {
+      "name": "region",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "region_name": {
+          "autoincrement": false,
+          "name": "region_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "region_desk": {
+          "autoincrement": false,
+          "name": "region_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "region_id": {
+          "name": "region_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "regional_offices": {
+      "name": "regional_offices",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "director_member_id": {
+          "autoincrement": false,
+          "name": "director_member_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "region": {
+          "autoincrement": false,
+          "name": "region",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "regional_offices_id": {
+          "name": "regional_offices_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "regional_offices_ibfk_1": {
+          "name": "regional_offices_ibfk_1",
+          "tableFrom": "regional_offices",
+          "tableTo": "member",
+          "columnsFrom": [
+            "director_member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "restrict"
+        },
+        "regional_offices_subekt_FK": {
+          "name": "regional_offices_subekt_FK",
+          "tableFrom": "regional_offices",
+          "tableTo": "subekt",
+          "columnsFrom": [
+            "region"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "restrict"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "rent_stor": {
+      "name": "rent_stor",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rent_st_eq": {
+          "autoincrement": false,
+          "name": "rent_st_eq",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rent_st_memb": {
+          "autoincrement": false,
+          "name": "rent_st_memb",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rent_st_dates": {
+          "autoincrement": false,
+          "name": "rent_st_dates",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rent_st_datef": {
+          "autoincrement": false,
+          "name": "rent_st_datef",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "rent_stor_id": {
+          "name": "rent_stor_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rent_stor_member_FK": {
+          "name": "rent_stor_member_FK",
+          "tableFrom": "rent_stor",
+          "tableTo": "member",
+          "columnsFrom": [
+            "rent_st_memb"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rent_stor_rental_FK": {
+          "name": "rent_stor_rental_FK",
+          "tableFrom": "rent_stor",
+          "tableTo": "rental",
+          "columnsFrom": [
+            "rent_st_eq"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "rental": {
+      "name": "rental",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rental_equip": {
+          "autoincrement": false,
+          "name": "rental_equip",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rental_stor": {
+          "autoincrement": false,
+          "name": "rental_stor",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rental_morg": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "rental_morg",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "rental_id": {
+          "name": "rental_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rental_equip_FK": {
+          "name": "rental_equip_FK",
+          "tableFrom": "rental",
+          "tableTo": "equip",
+          "columnsFrom": [
+            "rental_equip"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rental_storage_FK": {
+          "name": "rental_storage_FK",
+          "tableFrom": "rental",
+          "tableTo": "storage",
+          "columnsFrom": [
+            "rental_stor"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "route": {
+      "name": "route",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_mount": {
+          "autoincrement": false,
+          "name": "rout_mount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_name": {
+          "autoincrement": false,
+          "name": "rout_name",
+          "type": "varchar(250)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_comp": {
+          "autoincrement": false,
+          "name": "rout_comp",
+          "type": "enum('','1Б','2А','2Б','3А','3Б','4А','4Б','5А','5Б','6А','6Б')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_tip": {
+          "autoincrement": false,
+          "name": "rout_tip",
+          "type": "enum('ск','к','лс')",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_sup": {
+          "autoincrement": false,
+          "name": "rout_sup",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rout_per": {
+          "autoincrement": false,
+          "name": "rout_per",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rout_desc": {
+          "autoincrement": false,
+          "name": "rout_desc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rout_winter": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "rout_winter",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "route_id": {
+          "name": "route_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "route_mount_FK": {
+          "name": "route_mount_FK",
+          "tableFrom": "route",
+          "tableTo": "mount",
+          "columnsFrom": [
+            "rout_mount"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "storage": {
+      "name": "storage",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stor_name": {
+          "autoincrement": false,
+          "name": "stor_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stor_desk": {
+          "autoincrement": false,
+          "name": "stor_desk",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "morg": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "morg",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stor_user": {
+          "autoincrement": false,
+          "name": "stor_user",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "storage_id": {
+          "name": "storage_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "storage_member_FK": {
+          "name": "storage_member_FK",
+          "tableFrom": "storage",
+          "tableTo": "member",
+          "columnsFrom": [
+            "stor_user"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "subekt": {
+      "name": "subekt",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_name": {
+          "autoincrement": false,
+          "name": "sub_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_desk": {
+          "autoincrement": false,
+          "name": "sub_desk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_okr": {
+          "autoincrement": false,
+          "name": "sub_okr",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "subekt_id": {
+          "name": "subekt_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "subekt_okrug_FK": {
+          "name": "subekt_okrug_FK",
+          "tableFrom": "subekt",
+          "tableTo": "okrug",
+          "columnsFrom": [
+            "sub_okr"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "user": {
+      "name": "user",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "login": {
+          "autoincrement": false,
+          "name": "login",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "autoincrement": false,
+          "name": "password",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_role": {
+          "default": "'USER_ROLE'",
+          "autoincrement": false,
+          "name": "user_role",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirmed": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "confirmed",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_bckp": {
+          "autoincrement": false,
+          "name": "password_bckp",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_reset_token": {
+          "autoincrement": false,
+          "name": "password_reset_token",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_reset_date": {
+          "autoincrement": false,
+          "name": "password_reset_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "user_id": {
+          "name": "user_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {
+        "user_unique": {
+          "name": "user_unique",
+          "columns": [
+            "login"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "user_token": {
+      "name": "user_token",
+      "columns": {
+        "user_id": {
+          "autoincrement": false,
+          "name": "user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "autoincrement": false,
+          "name": "token",
+          "type": "longtext",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "user_token_id": {
+          "name": "user_token_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "vopros": {
+      "name": "vopros",
+      "columns": {
+        "vopros": {
+          "autoincrement": false,
+          "name": "vopros",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolved": {
+          "default": 0,
+          "autoincrement": false,
+          "name": "resolved",
+          "type": "tinyint(1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "vopros_id": {
+          "name": "vopros_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "zachet_el": {
+      "name": "zachet_el",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zachet_name": {
+          "autoincrement": false,
+          "name": "zachet_name",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "el_name": {
+          "autoincrement": false,
+          "name": "el_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opis": {
+          "autoincrement": false,
+          "name": "opis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "np": {
+          "autoincrement": false,
+          "name": "np",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sp": {
+          "autoincrement": false,
+          "name": "sp",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ss": {
+          "autoincrement": false,
+          "name": "ss",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sm": {
+          "autoincrement": false,
+          "name": "sm",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "koment": {
+          "autoincrement": false,
+          "name": "koment",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "compositePrimaryKeys": {
+        "zachet_el_id": {
+          "name": "zachet_el_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "zachet_el_zacheti_FK": {
+          "name": "zachet_el_zacheti_FK",
+          "tableFrom": "zachet_el",
+          "tableTo": "zacheti",
+          "columnsFrom": [
+            "zachet_name"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "zacheti": {
+      "name": "zacheti",
+      "columns": {
+        "z_name": {
+          "autoincrement": false,
+          "name": "z_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "srok": {
+          "default": 1,
+          "autoincrement": false,
+          "name": "srok",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {
+        "zacheti_unique": {
+          "name": "zacheti_unique",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "zzz_delete_event_equip": {
+      "name": "zzz_delete_event_equip",
+      "columns": {
+        "id": {
+          "autoincrement": true,
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "autoincrement": false,
+          "name": "event_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equip_id": {
+          "autoincrement": false,
+          "name": "equip_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quant": {
+          "autoincrement": false,
+          "name": "quant",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "created_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_date": {
+          "default": "(CURRENT_TIMESTAMP)",
+          "autoincrement": false,
+          "name": "updated_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_typ": {
+          "autoincrement": false,
+          "name": "event_typ",
+          "type": "enum('Все','НП','СП')",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {
+        "zzz_delete_event_equip_id": {
+          "name": "zzz_delete_event_equip_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_equip_equip_FK": {
+          "name": "event_equip_equip_FK",
+          "tableFrom": "zzz_delete_event_equip",
+          "tableTo": "equip",
+          "columnsFrom": [
+            "equip_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_equip_eventalp_FK": {
+          "name": "event_equip_eventalp_FK",
+          "tableFrom": "zzz_delete_event_equip",
+          "tableTo": "eventalp",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    }
+  },
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {
+      "ascent": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "base": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "base_house": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "base_house_room": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          },
+          "basenom_akt": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "base_in_eventalp": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "baseroom_in_event": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "board_members": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "city": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "contr_in_base": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "contractor": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "country": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "depart": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "depart_plan": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "depart_plan_journal": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "equip": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "equip_mtc": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_application": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_contractor_service": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_equipment": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_files": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_instruction_log": {
+        "columns": {
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_management_staff": {
+        "columns": {
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "event_warnings": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "eventalp": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "eventalp_in_raion": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "eventmemb": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "eventmember_in_eventroom": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "laba": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "laba_route_ascent": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "laba_tr": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "membalp": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "membalpzach": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "member": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "member_in_depart": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "member_sport_category": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "membership_application": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "minutes_of_meetings": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "mount": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "okrug": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "progr_pod": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "progr_pod_razd": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "progrp_in_depart_plan": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "raion": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "region": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "regional_offices": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "rent_stor": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "rental": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "route": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "storage": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "subekt": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "user": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "zachet_el": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "zacheti": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      },
+      "zzz_delete_event_equip": {
+        "columns": {
+          "created_date": {
+            "isDefaultAnExpression": true
+          },
+          "updated_date": {
+            "isDefaultAnExpression": true
+          }
+        }
+      }
+    },
+    "indexes": {}
+  }
+}

@@ -20,6 +20,7 @@
 @source "./components/forms/EquipmentForm.tsx";
 @source "./pages/PublicEventPage.tsx";
 @source "./components/SiteNav.tsx";
+@source "./components/ApplicationIndicator.tsx";
 @source "./components/eventTabs/tables/MainPageEventListTable.tsx";
 @source "./pages/MainPage.tsx";
 @source "./pages/LoginPage.tsx";

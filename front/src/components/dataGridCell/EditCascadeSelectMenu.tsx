@@ -23,17 +23,25 @@ interface MappedDictItem {
 function mapDictionaryData(dictionaryName: string, dictionaryData: any[] = []): MappedDictItem[] {
   return dictionaryData.map((item) => {
     let itemName = ''
+    let parentId = ''
     let secondary = ''
     switch (dictionaryName) {
       case 'regionDictionary':
         itemName = String(item.region_name ?? '')
         break
       case 'districtDictionary':
+        parentId = String(item.rai_reg ?? '')
         itemName = String(item.rai_name ?? '')
         break
       case 'summitDictionary':
+        parentId = String(item.mount_rai ?? '')
         itemName = String(item.mount_name ?? '')
         secondary = `${item.mount_height} м`
+        break
+      case 'routeDictionary':
+        parentId = String(item.rout_mount ?? '')
+        itemName = String(item.rout_name ?? '')
+        secondary = [item.rout_comp, item.rout_sup].filter(Boolean).join(', ')
         break
       case 'contractorDictionary':
         itemName = String(item.cont_fio ?? '')
@@ -45,7 +53,7 @@ function mapDictionaryData(dictionaryName: string, dictionaryData: any[] = []): 
     return {
       id: String(item.id ?? ''),
       name: itemName,
-      parentId: String(item.rai_reg ?? item.mount_rai ?? item.rout_mount ?? ''),
+      parentId,
       secondary,
     }
   })
@@ -66,7 +74,6 @@ export function EditCascadeSelectMenu({
   fixedDistrict?: number[]
   nameField?: string
 }) {
-  console.log('fixedDistrict', fixedDistrict)
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null)
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget)
@@ -134,7 +141,7 @@ export function EditCascadeSelectMenu({
 
   const [routeAutocompleteOptions, setRouteAutocompleteOptions] = useState<MappedDictItem[]>(routeMappedData)
   const [routeAutocompleteValue, setRouteAutocompleteValue] = useState<MappedDictItem>({
-    id: String(id),
+    id: String(row[nameField ?? 'asc_route'] ?? ''),
     name: String(rout_name ?? ''),
     parentId: String(rout_mount ?? ''),
     secondary: '',
@@ -217,7 +224,7 @@ export function EditCascadeSelectMenu({
   const handleSubmit = () => {
     handleClose()
 
-    apiRef.current.setEditCellValue({ id, field: 'rai_reg ', value: regionAutocompleteValue.id })
+    apiRef.current.setEditCellValue({ id, field: 'rai_reg', value: regionAutocompleteValue.id })
     apiRef.current.setEditCellValue({
       id,
       field: 'region_name',
@@ -288,7 +295,7 @@ export function EditCascadeSelectMenu({
     <>
       <Grid container sx={{ width: '100%' }} flexWrap={'nowrap'} className='selectWithPopup'>
         <Grid flexGrow={2} sx={{ pl: 2, overflow: 'hidden' }}>
-          {String(displayValue)}
+          {String(displayValue ?? '')}
         </Grid>
         <Grid flexShrink={0}>
           <IconButton onClick={handleClick}>

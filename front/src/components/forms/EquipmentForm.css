@@ -1,11 +1,11 @@
-.equipment-editor .MuiDialog-container {
+:is(.equipment-editor, .plan-editor) .MuiDialog-container {
   align-items: center;
 }
-.equipment-editor .MuiDialog-paper {
+:is(.equipment-editor, .plan-editor) .MuiDialog-paper {
   margin: 16px;
   max-height: calc(100dvh - 32px);
 }
-.equipment-editor .profile-editor-body {
+:is(.equipment-editor, .plan-editor) .profile-editor-body {
   gap: 16px;
   padding-block: 20px;
 }
@@ -19,15 +19,15 @@
   color: #131b26;
 }
 @media (max-width: 699px) {
-  .equipment-editor .MuiDialog-container {
+  :is(.equipment-editor, .plan-editor) .MuiDialog-container {
     align-items: flex-end;
   }
-  .equipment-editor .MuiDialog-paper {
+  :is(.equipment-editor, .plan-editor) .MuiDialog-paper {
     margin: 0;
     height: min(760px, 100dvh);
     max-height: 100dvh;
   }
-  .equipment-editor .profile-editor-body {
+  :is(.equipment-editor, .plan-editor) .profile-editor-body {
     gap: 12px;
     padding-block: 16px;
   }

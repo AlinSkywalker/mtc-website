@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/eventList/{eventId}/departments/allDepartmentPlan/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEventPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/eventList/{eventId}/department/{departmentId}/plan/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveDepartmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/regionalOffices/": {
         parameters: {
             query?: never;
@@ -128,6 +160,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DepartmentPlan: {
+            id: number;
+            department: number;
+            /** Format: date */
+            start: string;
+            type: string;
+            /** @enum {integer} */
+            readonly approved_st: 0 | 1;
+        } & {
+            [key: string]: unknown;
+        };
         ApplicationEdit: {
             /** Format: date */
             date_start: string;
@@ -245,6 +288,7 @@ export interface components {
         };
     };
     parameters: {
+        EventId: number;
         ApplicationId: number;
     };
     requestBodies: never;
@@ -253,6 +297,83 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listEventPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Department plans for the event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentPlan"][];
+                };
+            };
+        };
+    };
+    approveDepartmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+                departmentId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Approved by the event head coach or an administrator */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {integer} */
+                        approved_st: 1;
+                    };
+                };
+            };
+            /** @description Invalid identifier */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Plan unavailable for approval by this member */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listRegionalOffices: {
         parameters: {
             query?: never;
