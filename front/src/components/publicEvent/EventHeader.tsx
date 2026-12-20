@@ -13,10 +13,12 @@ export function EventHeader({
   event,
   guest,
   levels,
+  inlineApplication,
 }: {
   event: CardData['event']
   guest: boolean
   levels?: string[]
+  inlineApplication?: boolean
 }) {
   const isAdmin = useIsAdmin()
   const [open, setOpen] = useState(false)
@@ -86,7 +88,13 @@ export function EventHeader({
             ) : null}
           </div>
           {canApply && (
-            <div className='fixed inset-x-0 bottom-0 z-[1100] flex items-center justify-end gap-4 border-t bg-white p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground md:static md:mt-8 md:justify-start md:border-0 md:bg-transparent md:p-0 md:text-white'>
+            <div
+              className={
+                inlineApplication
+                  ? 'mt-6 flex md:mt-8'
+                  : 'fixed inset-x-0 bottom-0 z-[1100] flex items-center justify-end gap-4 border-t bg-white p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground md:static md:mt-8 md:justify-start md:border-0 md:bg-transparent md:p-0 md:text-white'
+              }
+            >
               {guest ? (
                 <Button asChild className={action}>
                   <Link to='/crm/login'>Войти для участия</Link>

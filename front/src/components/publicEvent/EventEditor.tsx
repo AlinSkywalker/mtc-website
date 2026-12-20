@@ -18,6 +18,8 @@ export function EventEditor({
   title,
   editing,
   submitLabel,
+  submitDisabled,
+  mobileSheet,
   onClose,
   onSave,
   children,
@@ -25,6 +27,8 @@ export function EventEditor({
   title: string
   editing: boolean
   submitLabel?: string
+  submitDisabled?: boolean
+  mobileSheet?: boolean
   onClose: () => void
   onSave: (values: FormData) => Promise<void>
   children: ReactNode
@@ -35,7 +39,7 @@ export function EventEditor({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving) return
+    if (saving || submitDisabled) return
     const values = new FormData(event.currentTarget)
     setSaving(true)
     setError('')
@@ -64,7 +68,7 @@ export function EventEditor({
     <Dialog
       open
       maxWidth={false}
-      className='profile-editor'
+      className={mobileSheet ? 'profile-editor profile-editor-sheet' : 'profile-editor'}
       aria-labelledby={titleId}
       onClose={saving ? undefined : onClose}
     >
@@ -89,7 +93,7 @@ export function EventEditor({
           <button type='button' disabled={saving} onClick={onClose}>
             Отмена
           </button>
-          <button type='submit' disabled={saving}>
+          <button type='submit' disabled={saving || submitDisabled}>
             {saving ? 'Сохраняем…' : (submitLabel ?? (editing ? 'Сохранить' : 'Добавить'))}
           </button>
         </footer>

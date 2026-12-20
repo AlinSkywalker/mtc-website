@@ -318,6 +318,66 @@ const eventDepartmentRouter = (app, passport) => {
     }
   );
   app.post(
+    "/eventList/:eventId/member/:memberId/departmentAssignments",
+    passport.authenticate("jwt", { session: false }),
+    requireEventManager,
+    async (req, res) => {
+      const { eventId, memberId } = req.params;
+      const { departmentId, dates, onlyUnassigned = false } = req.body ?? {};
+      const isDate = (date) => {
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+        const parsed = new Date(date);
+        return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date;
+      };
+      if (!/^[1-9]\d*$/.test(memberId) ||
+          (departmentId !== null && (!Number.isSafeInteger(departmentId) || departmentId <= 0)) ||
+          typeof onlyUnassigned !== "boolean" || (onlyUnassigned && departmentId === null) ||
+          !Array.isArray(dates) || !dates.length || !dates.every(isDate)) {
+        return res.sendStatus(400);
+      }
+
+      const selectedDates = [...new Set(dates)].sort();
+      const first = selectedDates[0];
+      const last = selectedDates.at(-1);
+      const status = await inTransaction(async (connection) => {
+        // Lock the department before the participant, matching department date edits.
+        if (departmentId !== null) {
+          const [[department]] = await connection.query(
+            "SELECT depart_dates, depart_datef FROM depart WHERE id = ? AND depart_event = ? FOR UPDATE",
+            [departmentId, eventId]
+          );
+          if (!department) return 404;
+          if (!department.depart_dates || !department.depart_datef ||
+              first < department.depart_dates || last > department.depart_datef) return 422;
+        }
+        const [[member]] = await connection.query(
+          "SELECT eventmemb_dates, eventmemb_datef FROM eventmemb WHERE id = ? AND eventmemb_even = ? FOR UPDATE",
+          [memberId, eventId]
+        );
+        if (!member) return 404;
+        if (!member.eventmemb_dates || !member.eventmemb_datef ||
+            first < member.eventmemb_dates || last > member.eventmemb_datef) return 422;
+
+        if (departmentId === null) {
+          await connection.query(
+            "DELETE FROM member_in_depart WHERE membd_memb = ? AND membd_date IN (?)",
+            [memberId, selectedDates]
+          );
+        } else {
+          await connection.query(
+            `INSERT INTO member_in_depart (membd_memb, membd_date, membd_dep)
+             VALUES ? ON DUPLICATE KEY UPDATE membd_dep = ${onlyUnassigned ? "membd_dep" : "?"}`,
+            onlyUnassigned
+              ? [selectedDates.map(date => [memberId, date, departmentId])]
+              : [selectedDates.map(date => [memberId, date, departmentId]), departmentId]
+          );
+        }
+        return 204;
+      });
+      res.sendStatus(status);
+    }
+  );
+  app.post(
     "/eventList/:eventId/member/:memberId/departmentForDate",
     passport.authenticate("jwt", { session: false }),
     (req, res) => {

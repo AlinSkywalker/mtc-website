@@ -166,3 +166,18 @@
     padding-inline: 4px;
   }
 }
+
+@media (max-width: 699px) {
+  .profile-editor-sheet .MuiDialog-container {
+    align-items: flex-end;
+  }
+  .profile-editor-sheet .MuiDialog-paper {
+    margin-top: 0;
+    height: auto;
+    max-height: calc(100dvh - 44px);
+  }
+  .profile-editor-sheet .profile-editor-form {
+    height: auto;
+    min-height: 0;
+  }
+}

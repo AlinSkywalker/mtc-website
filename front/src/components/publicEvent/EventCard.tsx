@@ -13,6 +13,9 @@ import { Equipment } from './Equipment'
 import { segment, segmented, type CardData } from './shared'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { LoginPrompt } from './LoginPrompt'
+import { useCanManageEvent } from './EventEditor'
+import { Distribution } from './distribution/Distribution'
+import { DistributionCount } from './distribution/DistributionCount'
 
 const tabs = [
   ['', 'Описание'],
@@ -30,14 +33,18 @@ const departmentTabs = [
 ] as const
 
 export function EventCard({ guest, event, levels }: CardData & { levels?: string[] }) {
-  const activeLink = useRef<HTMLAnchorElement>(null)
+  const canManage = useCanManageEvent(guest ? {} : event) && !guest
+  const visibleDepartmentTabs = canManage
+    ? [...departmentTabs, ['distribution', 'Распределение'] as const]
+    : departmentTabs
+  const activeLinkRef = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [event.id])
   const path = (useParams()['*'] || '').replace(/\/+$/, '')
   const [tab, subtab = '', ...rest] = path.split('/')
   useEffect(() => {
-    const link = activeLink.current
+    const link = activeLinkRef.current
     const bar = link?.parentElement
     if (link && bar && bar.scrollWidth > bar.clientWidth) {
       const offset = link.getBoundingClientRect().left - bar.getBoundingClientRect().left
@@ -49,10 +56,11 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
   if (
     rest.length ||
     !tabs.some(([key]) => key === tab) ||
-    (tab === 'department' ? !departmentTabs.some(([key]) => key === subtab) : subtab !== '')
+    (tab === 'department' ? !visibleDepartmentTabs.some(([key]) => key === subtab) : subtab !== '')
   )
     return <NotFoundPage />
   const legacy = !guest && tab === 'protocol'
+  const distribution = tab === 'department' && subtab === 'distribution'
   function content() {
     if (tab === 'equipment') return <Equipment id={event.id} guest={guest} />
     if (guest) {
@@ -66,7 +74,11 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
       case 'members':
         return <Members key={event.id} event={event} />
       case 'department':
-        return <Departments key={event.id} event={event} view={subtab} />
+        return distribution ? (
+          <Distribution eventId={event.id} />
+        ) : (
+          <Departments key={event.id} event={event} view={subtab} />
+        )
       case 'files':
         return <Files id={event.id} />
       case 'protocol':
@@ -75,14 +87,14 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
   }
   return (
     <main className='min-h-screen bg-background pb-28 md:pb-16'>
-      <EventHeader guest={guest} event={event} levels={levels} />
+      <EventHeader guest={guest} event={event} levels={levels} inlineApplication={distribution} />
       <nav aria-label='Мероприятие' className='club mx-auto max-w-6xl px-4 pt-4 md:px-6'>
         <div className='flex gap-1 overflow-x-auto border-b [scrollbar-width:none]'>
           {tabs.map(([key, name]) => (
             <Link
               key={key}
               to={key ? `${base}/${key}` : base}
-              ref={key === tab ? activeLink : null}
+              ref={key === tab ? activeLinkRef : null}
               aria-current={key === tab ? 'page' : undefined}
               className='shrink-0 px-3 text-sm font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground'
             >
@@ -97,8 +109,8 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
       </nav>
       <div className={legacy ? 'px-4 pt-6 md:px-6' : 'mx-auto max-w-6xl px-4 pt-6 md:px-6'}>
         {tab === 'department' && (
-          <nav aria-label='Отделения' className={`club ${segmented}`}>
-            {departmentTabs.map(([key, name]) => (
+          <nav aria-label='Отделения' className={`club ${segmented} flex-wrap`}>
+            {visibleDepartmentTabs.map(([key, name]) => (
               <Link
                 key={key}
                 aria-current={key === subtab ? 'page' : undefined}
@@ -106,6 +118,7 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
                 to={`${base}/department/${key}`}
               >
                 {name}
+                {key === 'distribution' && <DistributionCount eventId={event.id} />}
               </Link>
             ))}
           </nav>
