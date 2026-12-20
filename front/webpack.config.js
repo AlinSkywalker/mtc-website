@@ -41,7 +41,14 @@ module.exports = (env, argv) => {
         },
         {
           test: /\.(png|svg|jpg|jpeg|gif)$/i,
-          type: 'asset/resource',
+          oneOf: [
+            {
+              test: /\.svg$/i,
+              include: path.resolve(__dirname, 'src/assets/registration'),
+              type: 'asset/inline',
+            },
+            { type: 'asset/resource' },
+          ],
         },
       ],
     },

@@ -103,6 +103,12 @@ const membershipApplicationRouter = (app, passport) => {
                 const memberData = member_result[0]
                 const messageText = `Получена новая заявка на вступление в клуб от <b>${memberData.fio}</b>`
                 sendTelegramMessage(messageText, '-1003797944228')
+                sendTelegramMessage(messageText, '5004682600') //Миша
+                sendTelegramMessage(messageText, '1663445325') //Алина
+                sendTelegramMessage(messageText, '@nastukvityazeva') //Настя
+                sendTelegramMessage(messageText, '6727219651') //Олег
+                sendTelegramMessage(messageText, '827470604') //Ваня
+                sendTelegramMessage(messageText, '5003251850') //Саша
               });
             });
           }

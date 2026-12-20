@@ -4,5 +4,6 @@ node_modules/
 .env*
 
 back/uploads_mtc/
+back/build/
 front/build/
 front/dist/src
