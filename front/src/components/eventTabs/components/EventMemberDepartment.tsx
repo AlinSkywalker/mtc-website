@@ -53,22 +53,26 @@ const emptyRowSelection: GridRowSelectionModel = {
   ids: new Set(),
 }
 
+function selectedMemberId({ type, ids }: GridRowSelectionModel) {
+  const rowId = type === 'include' ? ids.values().next().value : undefined
+  return rowId === undefined ? null : Number(rowId)
+}
+
 export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined | null }) => {
   const queryClient = useQueryClient()
 
   const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>(emptyRowSelection)
-  const [selectedMember, setSelectedMember] = useState<string>('')
   const [selectedDepartment, setSelectedDepartment] = useState<string>('')
+  const [rows, setRows] = useState<DepartmentDateRow[]>([])
+  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
+  const selectedMember = selectedMemberId(rowSelectionModel)
 
   const handleRowSelectionModelChange = (newRowSelectionModel: GridRowSelectionModel) => {
     setRowSelectionModel(newRowSelectionModel)
-    let newMemberId = ''
-    if (Array.isArray(newRowSelectionModel)) {
-      for (const item of newRowSelectionModel) {
-        newMemberId = String(item)
-      }
-    }
-    setSelectedMember(newMemberId)
+    if (selectedMemberId(newRowSelectionModel) === selectedMember) return
+    setRows([])
+    setRowModesModel({})
+    setSelectedDepartment('')
   }
 
   const { data: membersData } = useFetchEventMemberList(eventId ?? 0)
@@ -86,11 +90,8 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   const { isLoading, data } = useFetchEventMemberDepartmentList({
     eventId,
-    memberId: selectedMember ? Number(selectedMember) : null,
+    memberId: selectedMember,
   })
-
-  const [rows, setRows] = useState<DepartmentDateRow[]>([])
-  const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {
     if (data) {
@@ -100,7 +101,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   const { data: departmentForMemberData } = useFetchEventDepartmentListForMember({
     eventId,
-    memberId: selectedMember ? Number(selectedMember) : null,
+    memberId: selectedMember,
   })
 
   const handleSaveEditedItem = useCallback(
@@ -131,7 +132,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
   const renderDepartmentSelectEditCell = (params: GridCellParams) => {
     const hookParams = {
       eventId,
-      memberId: selectedMember ? Number(selectedMember) : null,
+      memberId: selectedMember,
       selectedDate: String(params.row.membd_date),
     }
     return (
@@ -289,6 +290,8 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
           rowHeight={42}
           onRowSelectionModelChange={handleRowSelectionModelChange}
           rowSelectionModel={rowSelectionModel}
+          disableMultipleRowSelection
+          disableRowSelectionExcludeModel
           showToolbar
           slots={{ toolbar: Toolbar }}
           slotProps={{
