@@ -4,6 +4,7 @@ const { eventApplication: applications } = require("./schemas/eventApplicationSc
 const { eventalp } = require("./schemas/eventalpSchema");
 const { eventmemb } = require("./schemas/eventmembSchema");
 const { member } = require("./schemas/memberSchema");
+const { eventHeadCoach } = require("./event/headCoach");
 
 const applicationAccepted = sql`(coalesce(${applications.accepted}, 0) <> 0)`;
 
@@ -68,7 +69,7 @@ function sendWrite(res, result) {
 function coachScope(user) {
   if (user.user_role === "ADMIN_ROLE") return undefined;
   const memberId = parseId(user.user_member_id);
-  return memberId ? eq(eventalp.event_st, memberId) : sql`false`;
+  return memberId ? eventHeadCoach("eventalp", memberId) : sql`false`;
 }
 
 /** @param {ApplicationRequest} req */

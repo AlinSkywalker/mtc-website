@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eventList/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/eventList/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eventList/{eventId}/departments/allDepartmentPlan/": {
         parameters: {
             query?: never;
@@ -177,6 +209,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        EventWithHeadCoachStatus: {
+            id: number;
+            /** @description The current member is assigned as the head coach on the event record or on at least one date in the event management staff schedule. */
+            isHeadCoach: boolean;
+        } & {
+            [key: string]: unknown;
+        };
         DepartmentPlan: {
             id: number;
             department: number;
@@ -335,7 +374,7 @@ export interface operations {
                         memberId: number;
                         isClubMember: number | null;
                         isBoardMember: boolean;
-                        /** @description The member is the head coach of at least one event, past or upcoming. */
+                        /** @description The member is the head coach of at least one event, either on its event record or on at least one date in its management staff schedule. */
                         isHeadCoach: boolean;
                     };
                 };
@@ -348,6 +387,79 @@ export interface operations {
                 content?: never;
             };
             /** @description Could not load the current user's profile */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEvents: {
+        parameters: {
+            query?: {
+                show?: "all" | "future" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event list with the head coach status of the current member for each event. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventWithHeadCoachStatus"][];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event details with the head coach status of the current member, or a message if the event was not found. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventWithHeadCoachStatus"];
+                    "text/html": string;
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
             500: {
                 headers: {
                     [name: string]: unknown;

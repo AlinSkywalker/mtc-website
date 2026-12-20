@@ -9,13 +9,9 @@ export function textValue(values: FormData, name: string) {
   return typeof value === 'string' ? value : ''
 }
 
-export function useCanManageEvent(event: { event_st?: number }) {
+export function useCanManageEvent(event: { isHeadCoach?: boolean }) {
   const { isAuthenticated, userInfo } = useAuth()
-  return (
-    isAuthenticated &&
-    (userInfo.role === 'ADMIN_ROLE' ||
-      (userInfo.memberId > 0 && Number(event.event_st) === Number(userInfo.memberId)))
-  )
+  return isAuthenticated && (userInfo.role === 'ADMIN_ROLE' || event.isHeadCoach === true)
 }
 
 export function EventEditor({

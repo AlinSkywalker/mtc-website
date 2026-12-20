@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { useFetchEventManagementStaff } from '../../queries/event'
+import { invalidateEventManagementStaff, useFetchEventManagementStaff } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../EditableTable'
@@ -50,7 +50,7 @@ export const EventManagementStuffTab: React.FC = () => {
   const handleSaveEditedItem = useCallback((data: ManagementStaffRow) => {
     const { id, isNew, ...postedData } = data
     return apiClient.post(`/api/eventList/${numericEventId}/eventManagementStuff/${data.date}`, postedData)
-  }, [])
+  }, [numericEventId])
 
   const renderSTSelectEditCell = (params: GridCellParams) => {
     const hookParams = { possibleRole: 'st' }
@@ -131,7 +131,7 @@ export const EventManagementStuffTab: React.FC = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventManagementStuff'] })
+    void invalidateEventManagementStaff(queryClient, numericEventId)
   }
 
   const toolbar = (

@@ -241,6 +241,7 @@ export interface EventItem {
   event_start: string
   event_finish: string
   event_st?: number
+  isHeadCoach?: boolean
   event_ob?: number
   event_doctor?: number
   event_organizer?: number

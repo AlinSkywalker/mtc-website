@@ -1,5 +1,9 @@
 // Load the MySQL pool connection
 const pool = require("./mysql");
+const { sql } = require("drizzle-orm");
+const { eventHeadCoachQuery } = require("./event/headCoach");
+
+const headCoach = eventHeadCoachQuery("e", sql`m.id`);
 
 // Route the app
 const profileRouter = (app, passport) => {
@@ -10,11 +14,11 @@ const profileRouter = (app, passport) => {
       const { user_id, user_role, user_member_id } = req.user;
       pool.query(
         `SELECT m.memb, b_m.position,
-           EXISTS (SELECT 1 FROM eventalp e WHERE e.event_st = m.id) AS isHeadCoach
+           EXISTS (SELECT 1 FROM eventalp e WHERE ${headCoach.sql}) AS isHeadCoach
          FROM member m
          LEFT JOIN board_members b_m ON b_m.member_id = m.id
          WHERE m.id = ?`,
-        [user_member_id ?? null],
+        [...headCoach.params, user_member_id ?? null],
         (error, result) => {
           if (error) {
             console.log(error);

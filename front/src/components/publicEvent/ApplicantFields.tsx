@@ -9,7 +9,7 @@ export function ApplicantFields() {
   const [eventId, setEventId] = useState(0)
   const people = useFetchEventMemberCandidates(eventId, false, eventId > 0)
   const availableEvents = events.data?.filter(
-    (event) => userInfo.role === 'ADMIN_ROLE' || Number(event.event_st) === userInfo.memberId,
+    (event) => userInfo.role === 'ADMIN_ROLE' || event.isHeadCoach,
   )
   return (
     <>

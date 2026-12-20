@@ -1,4 +1,5 @@
 const requirePlanAccess = require("./requirePlanAccess");
+const { eventHeadCoachQuery } = require("./headCoach");
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
@@ -40,14 +41,15 @@ const eventDepartmentPlanRouter = (app, passport) => {
       const memberId = req.user.user_member_id;
       const isAdmin = req.user.user_role === "ADMIN_ROLE";
       if (!isAdmin && !memberId) return res.sendStatus(403);
+      const headCoach = eventHeadCoachQuery("e", memberId ?? null);
       pool.query(
         `UPDATE depart_plan dp
          JOIN depart d ON d.id = dp.department
          JOIN eventalp e ON e.id = d.depart_event
          SET dp.approved_st = 1, dp.updated_date = CURRENT_TIMESTAMP
-         WHERE dp.id = ? AND d.id = ? AND e.id = ? AND (? = 1 OR e.event_st = ?)
+         WHERE dp.id = ? AND d.id = ? AND e.id = ? AND (? = 1 OR ${headCoach.sql})
            AND dp.approved_st = 0`,
-        [id, departmentId, eventId, Number(isAdmin), memberId ?? null],
+        [id, departmentId, eventId, Number(isAdmin), ...headCoach.params],
         (error, result) => {
           if (error) return res.sendStatus(500);
           if (!result.affectedRows) return res.sendStatus(403);

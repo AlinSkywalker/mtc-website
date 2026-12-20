@@ -1,6 +1,8 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
+const checkAdminAccess = require("../authAdminRoleMiddleware");
+const { eventHeadCoachQuery } = require("./headCoach");
 
 // Route the app
 const eventListRouter = (app, passport) => {
@@ -9,6 +11,7 @@ const eventListRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     (req, res) => {
       const { show } = req.query;
+      const headCoach = eventHeadCoachQuery("e", req.user.user_member_id ?? null);
       const isPastList = show === 'past'
       const isFutureList = show === 'future'
       const whereAndOrderClause =
@@ -18,7 +21,8 @@ const eventListRouter = (app, passport) => {
             'ORDER BY e.event_start DESC'
 
       pool.query(
-        `SELECT e.*, m_ob.fio as ob_fio, m_st.fio as st_fio, e_r.raion_names, e_r.raion_ids, m_organizer.fio as organizer_fio
+        `SELECT e.*, ${headCoach.sql} AS isHeadCoach,
+                m_ob.fio as ob_fio, m_st.fio as st_fio, e_r.raion_names, e_r.raion_ids, m_organizer.fio as organizer_fio
             FROM eventalp e
             LEFT JOIN member m_ob on e.event_ob = m_ob.id
             LEFT JOIN member m_st on e.event_st = m_st.id
@@ -36,6 +40,7 @@ const eventListRouter = (app, passport) => {
                   e_r.event_m) e_r on
                 e_r.event_m = e.id
                 ${whereAndOrderClause}`,
+        headCoach.params,
         (error, result) => {
           if (error) {
             console.log(error);
@@ -48,7 +53,7 @@ const eventListRouter = (app, passport) => {
               ?.split("||")
               .map((item) => Number(item));
             const raion_name = raion_name_list?.join(", ");
-            return { ...item, raion_name_list, raion_id_list, raion_name };
+            return { ...item, isHeadCoach: Boolean(item.isHeadCoach), raion_name_list, raion_id_list, raion_name };
           });
           res.send(fullResult);
         }
@@ -150,6 +155,7 @@ const eventListRouter = (app, passport) => {
   app.put(
     "/eventList/",
     passport.authenticate("jwt", { session: false }),
+    checkAdminAccess(),
     (req, res) => {
       const {
         event_name,
@@ -234,8 +240,10 @@ const eventListRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     (req, res) => {
       const id = req.params.id;
+      const headCoach = eventHeadCoachQuery("e", req.user.user_member_id ?? null);
       pool.query(
-        `SELECT e.*, m_ob.fio as ob_fio, m_st.fio as st_fio, e_r.raion_names, e_r.raion_ids, m_organizer.fio as organizer_fio, m_d.fio as doctor_fio
+        `SELECT e.*, ${headCoach.sql} AS isHeadCoach,
+                m_ob.fio as ob_fio, m_st.fio as st_fio, e_r.raion_names, e_r.raion_ids, m_organizer.fio as organizer_fio, m_d.fio as doctor_fio
         FROM eventalp e 
       LEFT JOIN member m_ob on e.event_ob = m_ob.id
       LEFT JOIN member m_st on e.event_st = m_st.id
@@ -252,7 +260,8 @@ const eventListRouter = (app, passport) => {
           r.id = e_r.raion_m
         GROUP BY
           e_r.event_m) e_r on e_r.event_m = e.id
-      WHERE e.id='${id}'`,
+      WHERE e.id = ?`,
+        [...headCoach.params, id],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -281,6 +290,7 @@ const eventListRouter = (app, passport) => {
           const raion_name = raion_name_list?.join(", ");
           const fullResult = {
             ...result[0],
+            isHeadCoach: Boolean(result[0].isHeadCoach),
             ob: { fio: ob_fio, id: event_ob },
             st: { fio: st_fio, id: event_st },
             doctor: { fio: doctor_fio, id: event_doctor },
@@ -298,6 +308,7 @@ const eventListRouter = (app, passport) => {
   app.post(
     "/eventList/:id",
     passport.authenticate("jwt", { session: false }),
+    checkAdminAccess(),
     (req, res) => {
       const id = req.params.id;
       const {
@@ -432,6 +443,7 @@ const eventListRouter = (app, passport) => {
   app.delete(
     "/eventList/:id",
     passport.authenticate("jwt", { session: false }),
+    checkAdminAccess(),
     (req, res) => {
       const id = req.params.id;
       pool.query(`DELETE FROM eventalp WHERE id=${id}`, (error, result) => {

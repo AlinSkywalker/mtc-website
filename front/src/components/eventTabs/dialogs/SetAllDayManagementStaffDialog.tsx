@@ -2,6 +2,7 @@ import React, { useState, type Dispatch, type SetStateAction } from 'react'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useFetchMemberList } from '../../../queries/member'
+import { invalidateEventManagementStaff } from '../../../queries/event'
 import {
   Box,
   Button,
@@ -41,13 +42,13 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
   const handleSetSt = async () => {
     await apiClient.put(`/api/eventList/${eventId}/eventManagementStuffFromEvent/st`, { st })
     setOpen(false)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventManagementStuff'] })
+    void invalidateEventManagementStaff(queryClient, eventId)
   }
 
   const handleSetOb = async () => {
     await apiClient.put(`/api/eventList/${eventId}/eventManagementStuffFromEvent/ob`, { ob })
     setOpen(false)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventManagementStuff'] })
+    void invalidateEventManagementStaff(queryClient, eventId)
   }
 
   const handleSetDoctor = async () => {
@@ -55,7 +56,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
       doctor,
     })
     setOpen(false)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventManagementStuff'] })
+    void invalidateEventManagementStaff(queryClient, eventId)
   }
 
   return (

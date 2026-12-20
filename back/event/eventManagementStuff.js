@@ -1,6 +1,7 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
+const { requireEventManager, inTransaction } = require("./eventWrite");
 
 // Route the app
 const eventManagementStuffRouter = (app, passport) => {
@@ -15,7 +16,8 @@ const eventManagementStuffRouter = (app, passport) => {
                 LEFT JOIN member m_ob on e_m_s.ob = m_ob.id
                 LEFT JOIN member m_st on e_m_s.st = m_st.id 
                 LEFT JOIN member m_d on e_m_s.doctor = m_d.id 
-                WHERE event='${eventId}'`,
+                WHERE event = ?`,
+        [eventId],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -31,6 +33,7 @@ const eventManagementStuffRouter = (app, passport) => {
   app.post(
     "/eventList/:eventId/eventManagementStuff/:date",
     passport.authenticate("jwt", { session: false }),
+    requireEventManager,
     (req, res) => {
       const { date, eventId } = req.params;
       const { ob, st, doctor } = req.body;
@@ -39,8 +42,8 @@ const eventManagementStuffRouter = (app, passport) => {
             ob=?,
             st=?,
             doctor=?
-            WHERE date='${date}' and event=${eventId}`,
-        [ob || null, st || null, doctor || null],
+            WHERE date = ? AND event = ?`,
+        [ob || null, st || null, doctor || null, date, eventId],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -55,16 +58,19 @@ const eventManagementStuffRouter = (app, passport) => {
   app.put(
     "/eventList/:eventId/eventManagementStuffFromEvent",
     passport.authenticate("jwt", { session: false }),
+    requireEventManager,
     (req, res) => {
       const { eventId } = req.params;
       pool.query(
-        `SELECT * FROM eventalp WHERE id=${eventId}`,
+        "SELECT event_start, event_finish, event_st, event_ob, event_doctor FROM eventalp WHERE id = ?",
+        [eventId],
         (error, result) => {
           if (error) {
             console.log(error);
             res.status(500).json({ success: false, message: error });
             return;
           }
+          if (!result.length) return res.sendStatus(404);
           const {
             event_start,
             event_finish,
@@ -75,15 +81,12 @@ const eventManagementStuffRouter = (app, passport) => {
           const eventDateStart = new Date(event_start);
           const eventDateFinish = new Date(event_finish);
           const dates = getDatesInRange(eventDateStart, eventDateFinish);
-          const insertValueString = dates
-            .map(
-              (item) =>
-                `(${eventId},${event_st},${event_ob},${event_doctor}, '${item}')`
-            )
-            .join(", ");
+          const assignments = dates.map(date => [eventId, event_st, event_ob, event_doctor, date]);
+          if (!assignments.length) return res.json({ success: true });
           pool.query(
-            `INSERT INTO event_management_staff ( event, st, ob,doctor, date) 
-              VALUES ${insertValueString}  ON DUPLICATE KEY UPDATE st=${event_st}, ob=${event_ob}, doctor=${event_doctor}`,
+            `INSERT INTO event_management_staff (event, st, ob, doctor, date)
+             VALUES ? ON DUPLICATE KEY UPDATE st = ?, ob = ?, doctor = ?`,
+            [assignments, event_st, event_ob, event_doctor],
             (error, result) => {
               if (error) {
                 console.log(error);
@@ -98,147 +101,44 @@ const eventManagementStuffRouter = (app, passport) => {
     }
   );
 
-  app.put(
-    "/eventList/:eventId/eventManagementStuffFromEvent/st",
-    passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const { eventId } = req.params;
-      const { st } = req.body;
-      pool.query(
-        `SELECT * FROM eventalp WHERE id=${eventId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          const { event_start, event_finish } = result[0];
-          const eventDateStart = new Date(event_start);
-          const eventDateFinish = new Date(event_finish);
-          const dates = getDatesInRange(eventDateStart, eventDateFinish);
-          const insertValueString = dates
-            .map((item) => `(${eventId},${st}, '${item}')`)
-            .join(", ");
-          pool.query(
-            `INSERT INTO event_management_staff ( event, st, date) 
-              VALUES ${insertValueString}  ON DUPLICATE KEY UPDATE st=${st}`,
-            (error, result) => {
-              if (error) {
-                console.log(error);
-                res.status(500).json({ success: false, message: error });
-                return;
-              }
-              pool.query(
-                `UPDATE eventalp SET event_st=${st} WHERE id=${eventId}`,
-                (error, result) => {
-                  if (error) {
-                    console.log(error);
-                    res.status(500).json({ success: false, message: error });
-                    return;
-                  }
-                  res.json({ success: true });
-                }
-              );
-            }
+  for (const [role, eventColumn] of [
+    ["st", "event_st"],
+    ["ob", "event_ob"],
+    ["doctor", "event_doctor"],
+  ]) {
+    app.put(
+      `/eventList/:eventId/eventManagementStuffFromEvent/${role}`,
+      passport.authenticate("jwt", { session: false }),
+      requireEventManager,
+      async (req, res) => {
+        const { eventId } = req.params;
+        const memberId = Number(req.body?.[role]);
+        if (!Number.isSafeInteger(memberId) || memberId <= 0) return res.sendStatus(400);
+
+        const updated = await inTransaction(async (connection) => {
+          const [[event]] = await connection.query(
+            "SELECT event_start, event_finish FROM eventalp WHERE id = ? FOR UPDATE",
+            [eventId]
           );
-        }
-      );
-    }
-  );
-  app.put(
-    "/eventList/:eventId/eventManagementStuffFromEvent/ob",
-    passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const { eventId } = req.params;
-      const { ob } = req.body;
-      pool.query(
-        `SELECT * FROM eventalp WHERE id=${eventId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
+          if (!event) return false;
+
+          const dates = getDatesInRange(new Date(event.event_start), new Date(event.event_finish));
+          const assignments = dates.map(date => [eventId, memberId, date]);
+          if (assignments.length) {
+            await connection.query(
+              "INSERT INTO event_management_staff (event, ??, date) VALUES ? ON DUPLICATE KEY UPDATE ?? = ?",
+              [role, assignments, role, memberId]
+            );
           }
-          const { event_start, event_finish } = result[0];
-          const eventDateStart = new Date(event_start);
-          const eventDateFinish = new Date(event_finish);
-          const dates = getDatesInRange(eventDateStart, eventDateFinish);
-          const insertValueString = dates
-            .map((item) => `(${eventId},${ob}, '${item}')`)
-            .join(", ");
-          pool.query(
-            `INSERT INTO event_management_staff ( event, ob, date) 
-              VALUES ${insertValueString}  ON DUPLICATE KEY UPDATE ob=${ob}`,
-            (error, result) => {
-              if (error) {
-                console.log(error);
-                res.status(500).json({ success: false, message: error });
-                return;
-              }
-              pool.query(
-                `UPDATE eventalp SET event_ob=${ob} WHERE id=${eventId}`,
-                (error, result) => {
-                  if (error) {
-                    console.log(error);
-                    res.status(500).json({ success: false, message: error });
-                    return;
-                  }
-                  res.json({ success: true });
-                }
-              );
-            }
-          );
-        }
-      );
-    }
-  );
-  app.put(
-    "/eventList/:eventId/eventManagementStuffFromEvent/doctor",
-    passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const { eventId } = req.params;
-      const { doctor } = req.body;
-      pool.query(
-        `SELECT * FROM eventalp WHERE id=${eventId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          const { event_start, event_finish } = result[0];
-          const eventDateStart = new Date(event_start);
-          const eventDateFinish = new Date(event_finish);
-          const dates = getDatesInRange(eventDateStart, eventDateFinish);
-          const insertValueString = dates
-            .map((item) => `(${eventId},${doctor}, '${item}')`)
-            .join(", ");
-          pool.query(
-            `INSERT INTO event_management_staff ( event, doctor, date) 
-              VALUES ${insertValueString}  ON DUPLICATE KEY UPDATE doctor=${doctor}`,
-            (error, result) => {
-              if (error) {
-                console.log(error);
-                res.status(500).json({ success: false, message: error });
-                return;
-              }
-              pool.query(
-                `UPDATE eventalp SET event_doctor=${doctor} WHERE id=${eventId}`,
-                (error, result) => {
-                  if (error) {
-                    console.log(error);
-                    res.status(500).json({ success: false, message: error });
-                    return;
-                  }
-                  res.json({ success: true });
-                }
-              );
-            }
-          );
-        }
-      );
-    }
-  );
+          await connection.query("UPDATE eventalp SET ?? = ? WHERE id = ?", [eventColumn, memberId, eventId]);
+          return true;
+        });
+
+        if (!updated) return res.sendStatus(404);
+        res.json({ success: true });
+      }
+    );
+  }
 };
 // Export the router
 module.exports = eventManagementStuffRouter;

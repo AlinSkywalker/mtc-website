@@ -1,4 +1,5 @@
 const pool = require("../mysql");
+const { eventHeadCoachQuery } = require("./headCoach");
 
 async function requireEventManager(req, res, next) {
   const { eventId } = req.params;
@@ -7,9 +8,10 @@ async function requireEventManager(req, res, next) {
   const isAdmin = user_role === "ADMIN_ROLE";
   if (!isAdmin && !user_member_id) return res.sendStatus(403);
 
+  const headCoach = eventHeadCoachQuery("e", user_member_id ?? null);
   const [events] = await pool.promise().query(
-    "SELECT id FROM eventalp WHERE id = ? AND (? = 1 OR event_st = ?)",
-    [eventId, Number(isAdmin), user_member_id ?? null]
+    `SELECT e.id FROM eventalp e WHERE e.id = ? AND (? = 1 OR ${headCoach.sql})`,
+    [eventId, Number(isAdmin), ...headCoach.params]
   );
   if (!events.length) return res.sendStatus(403);
   next();

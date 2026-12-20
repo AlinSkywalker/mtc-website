@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { eachDayOfInterval, format, startOfToday } from 'date-fns'
 import { CalendarDays, ChevronDown } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { useIsAdmin } from '../../hooks/useIsAdmin'
 import type { EventDetails } from '../../queries/event'
 import { useFetchEventAllDepartmentPlanList } from '../../queries/eventDepartment'
 import type { DepartmentItem, DepartPlanItem } from '../../types/api'
@@ -10,6 +9,7 @@ import { EventDepartmentPlanDialog } from '../eventTabs/dialogs/EventDepartmentP
 import { PlanResultDialog } from '../eventTabs/dialogs/PlanResultDialog'
 import { Status } from './Status'
 import { type Selection, PlanCell } from './PlanCell'
+import { useCanManageEvent } from './EventEditor'
 
 const dateColumn =
   'md:sticky md:left-0 md:z-10 md:min-w-[100px] md:text-center md:shadow-[1px_0_0_#d1d9df]'
@@ -25,8 +25,7 @@ export function Plans({
   const {
     userInfo: { memberId },
   } = useAuth()
-  const admin = useIsAdmin()
-  const canApprove = admin || (!!memberId && memberId === event.event_st)
+  const canApprove = useCanManageEvent(event)
   const today = startOfToday()
   const [all, setAll] = useState(() => new Date(event.event_finish) < today)
   const [departmentId, setDepartmentId] = useState('')

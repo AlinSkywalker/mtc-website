@@ -1,6 +1,7 @@
 import apiClient from '../api/api'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { parseISO } from 'date-fns'
+import { useAuth } from '../hooks/useAuth'
 import type {
   EventApplicationItem,
   EventContractorServiceItem,
@@ -17,8 +18,9 @@ import type {
 } from '../types/api'
 
 export function useFetchEventList(show = 'all') {
+  const { userInfo } = useAuth()
   return useQuery({
-    queryKey: ['eventList', show],
+    queryKey: ['eventList', show, userInfo.id],
     queryFn: async (): Promise<EventItem[]> => {
       const { data } = await apiClient.get(`/api/eventList?show=${show}`)
       return data
@@ -39,8 +41,9 @@ export interface UpcomingEvent extends EventItem {
 }
 
 export function useFetchMainPageEventList(past = false) {
+  const { userInfo } = useAuth()
   return useQuery({
-    queryKey: past ? ['eventList', 'past'] : ['mainPageEventList'],
+    queryKey: past ? ['eventList', 'past', userInfo.id] : ['mainPageEventList'],
     queryFn: async (): Promise<UpcomingEvent[]> => {
       const { data } = await apiClient.get<UpcomingEvent[]>(
         past ? '/api/eventList?show=past' : '/api/mainPageEventList',
@@ -59,8 +62,9 @@ export interface EventDetails extends EventItem {
 }
 
 export function useFetchEvent(id: number) {
+  const { userInfo } = useAuth()
   return useQuery({
-    queryKey: ['event', id],
+    queryKey: ['event', id, 'details', userInfo.id],
     queryFn: async (): Promise<EventDetails> => {
       const { data } = await apiClient.get(`/api/eventList/${id}`)
       if (!data?.id) throw new Error('Мероприятие не найдено')
@@ -72,6 +76,18 @@ export function useFetchEvent(id: number) {
     },
     staleTime: 5 * 1000,
   })
+}
+
+export function invalidateEventManagementStaff(
+  client: QueryClient,
+  eventId: number | undefined | null,
+) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ['event', eventId, 'eventManagementStuff'] }),
+    client.invalidateQueries({ queryKey: ['event', eventId, 'details'] }),
+    client.invalidateQueries({ queryKey: ['eventList'] }),
+    client.invalidateQueries({ queryKey: ['applicationList'] }),
+  ])
 }
 
 export function useFetchEventSmenaList(eventId: number) {

@@ -25,9 +25,43 @@ paths:
                   isBoardMember: { type: boolean }
                   isHeadCoach:
                     type: boolean
-                    description: The member is the head coach of at least one event, past or upcoming.
+                    description: The member is the head coach of at least one event, either on its event record or on at least one date in its management staff schedule.
         '401': { description: Authentication required }
         '500': { description: Could not load the current user's profile }
+  /eventList/:
+    get:
+      operationId: listEvents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: show, in: query, schema: { type: string, enum: [all, future, past] } }
+      responses:
+        '200':
+          description: Event list with the head coach status of the current member for each event.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventWithHeadCoachStatus'
+        '401': { description: Authentication required }
+        '500': { description: Database error }
+  /eventList/{id}:
+    get:
+      operationId: getEvent
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Event details with the head coach status of the current member, or a message if the event was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventWithHeadCoachStatus'
+            text/html:
+              schema: { type: string }
+        '401': { description: Authentication required }
+        '500': { description: Database error }
   /eventList/{eventId}/departments/allDepartmentPlan/:
     get:
       operationId: listEventPlans
@@ -322,6 +356,15 @@ components:
           schema:
             $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    EventWithHeadCoachStatus:
+      type: object
+      required: [id, isHeadCoach]
+      properties:
+        id: { type: integer }
+        isHeadCoach:
+          type: boolean
+          description: The current member is assigned as the head coach on the event record or on at least one date in the event management staff schedule.
+      additionalProperties: true
     DepartmentPlan:
       type: object
       required: [id, department, start, type, approved_st]
