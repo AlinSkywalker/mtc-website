@@ -13,6 +13,7 @@ import {
   type GridRowSelectionModel,
 } from '@mui/x-data-grid'
 import { DictionaryEditToolbar } from './DictionaryEditToolbar'
+import { EditableTableToolbar } from './EditableTableToolbar'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/DeleteOutlined'
 import SaveIcon from '@mui/icons-material/Save'
@@ -329,11 +330,10 @@ export const EditableTable = <T extends EditableRow>({
           onProcessRowUpdateError={handleProcessRowUpdateError as any}
           {...rowSelectionParams}
           showToolbar
-          slots={{
-            toolbar: () => {
-              return toolbar ? (
-                toolbar
-              ) : (
+          slots={{ toolbar: EditableTableToolbar }}
+          slotProps={{
+            toolbar: {
+              children: toolbar || (
                 <DictionaryEditToolbar
                   setRows={setRows as unknown as React.Dispatch<React.SetStateAction<EditableRow[]>>}
                   setRowModesModel={setRowModesModel}
@@ -346,11 +346,8 @@ export const EditableTable = <T extends EditableRow>({
                   readOnly={readOnly}
                   rightPanel={rightPanel}
                 />
-              )
+              ),
             },
-          }}
-          slotProps={{
-            toolbar: {},
           }}
           columnVisibilityModel={columnVisibilityModel}
           getCellClassName={(params) => {

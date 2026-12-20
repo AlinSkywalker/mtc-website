@@ -2,9 +2,8 @@ import React from 'react'
 import { type GridColDef, GRID_DATE_COL_DEF, GRID_DATETIME_COL_DEF, useGridApiContext, type GridRowId } from '@mui/x-data-grid'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
-import InputBase from '@mui/material/InputBase'
-import { styled } from '@mui/material/styles'
 import { format, parseISO } from 'date-fns'
+import { WrappedGridEditDateInput } from './WrappedGridEditDateInput'
 
 export const dateColumnType = {
   ...GRID_DATE_COL_DEF,
@@ -33,26 +32,6 @@ export const dateTimeColumnType = {
     return null
   },
 } as unknown as GridColDef
-
-const GridEditDateInput = styled(InputBase)({
-  fontSize: 'inherit',
-  padding: '0 9px',
-})
-
-const WrappedGridEditDateInput = React.forwardRef(function WrappedGridEditDateInput(
-  props: { InputProps?: Record<string, unknown>; focused?: boolean; [key: string]: unknown },
-  ref: React.Ref<HTMLDivElement>,
-) {
-  const { InputProps, focused, ...other } = props
-  return (
-    <GridEditDateInput
-      fullWidth
-      {...InputProps}
-      {...other}
-      ref={ref}
-    />
-  )
-})
 
 function dateIsValid(date: Date | null | undefined): boolean {
   return date instanceof Date && !isNaN(date.getTime())

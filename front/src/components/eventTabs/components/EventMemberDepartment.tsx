@@ -290,22 +290,19 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
           onRowSelectionModelChange={handleRowSelectionModelChange}
           rowSelectionModel={rowSelectionModel}
           showToolbar
-          slots={{
-            toolbar: () => (
-              <Toolbar>
-                {someMembersHasNoDepartment ? (
-                  <Grid sx={{ flexGrow: 1 }}>
-                    <Tooltip title='У некоторых участников не указано отделение на некоторые дни'>
-                      <IconButton sx={{ color: red[500] }}>
-                        <ErrorIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </Grid>
-                ) : (
-                  <></>
-                )}
-              </Toolbar>
-            ),
+          slots={{ toolbar: Toolbar }}
+          slotProps={{
+            toolbar: {
+              children: someMembersHasNoDepartment ? (
+                <Grid sx={{ flexGrow: 1 }}>
+                  <Tooltip title='У некоторых участников не указано отделение на некоторые дни'>
+                    <IconButton sx={{ color: red[500] }}>
+                      <ErrorIcon />
+                    </IconButton>
+                  </Tooltip>
+                </Grid>
+              ) : null,
+            },
           }}
         />
       </Grid>

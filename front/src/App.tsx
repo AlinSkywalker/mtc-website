@@ -1,6 +1,4 @@
-// App.tsx
-import React from 'react'
-import { BrowserRouter, Route, Navigate, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LoginPage } from './pages/LoginPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { MainLayout } from './components/MainLayout'
@@ -31,12 +29,17 @@ import { MinutesOfMeetingPage } from './pages/MinutesOfMeetingPage'
 import { MembershipPage } from './pages/MembershipPage'
 import { MembershipApplicationListPage } from './pages/MembershipApplicationListPage'
 import CloseIcon from '@mui/icons-material/Close'
-import { useIsBoardMember } from './hooks/useIsAdmin'
 import { PublicMembershipApplications } from './pages/PublicMembershipApplications'
-import { ForbiddenPage } from './pages/ForbiddenPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ruRU } from '@mui/x-date-pickers/locales'
-import { useAuth } from './hooks/useAuth'
+import { PublicRoute } from './routes/PublicRoute'
+import { LoginRoute } from './routes/LoginRoute'
+import { AdminRoute } from './routes/AdminRoute'
+import { RequireAuth } from './routes/RequireAuth'
+import { PrivateRoute } from './routes/PrivateRoute'
+import { MemberRoute } from './routes/MemberRoute'
+import { BoardMemberRoute } from './routes/BoardMemberRoute'
+import { PublicApplicationsRoute } from './routes/PublicApplicationsRoute'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,79 +48,6 @@ const queryClient = new QueryClient({
     },
   },
 })
-
-const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  return isAuthenticated ? <>{children}</> : <Navigate to='/crm/login' />
-}
-
-const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <RequireAuth>
-    <MainLayout>{children}</MainLayout>
-  </RequireAuth>
-)
-
-const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, userInfo } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to='/crm/login' />
-  }
-  if (userInfo.role !== 'ADMIN_ROLE') {
-    return (
-      <MainLayout publicNav>
-        <ForbiddenPage />
-      </MainLayout>
-    )
-  }
-  return <MainLayout>{children}</MainLayout>
-}
-
-const MemberRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, userInfo } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to='/crm/login' />
-  }
-  if (!userInfo.isClubMember) {
-    return (
-      <MainLayout publicNav>
-        <ForbiddenPage />
-      </MainLayout>
-    )
-  }
-  return <MainLayout>{children}</MainLayout>
-}
-
-const BoardMemberRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  const isBoardMember = useIsBoardMember()
-
-  if (!isAuthenticated) {
-    return <Navigate to='/crm/login' />
-  }
-  if (!isBoardMember) {
-    return (
-      <MainLayout publicNav>
-        <ForbiddenPage />
-      </MainLayout>
-    )
-  }
-  return <MainLayout>{children}</MainLayout>
-}
-
-const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return <MainLayout>{children}</MainLayout>
-}
-
-const LoginRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  return isAuthenticated ? (
-    <Navigate to='/' replace />
-  ) : (
-    <MainLayout withProfile={false}>{children}</MainLayout>
-  )
-}
 
 const App = () => {
   return (
@@ -312,6 +242,7 @@ const App = () => {
                       </BoardMemberRoute>
                     }
                   />
+                  <Route path='/applications' element={<PublicApplicationsRoute />} />
                   <Route
                     path='/crm/membershipApplication'
                     element={

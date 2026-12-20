@@ -26,7 +26,14 @@ export const AppToolbarProfileMenu: React.FC = () => {
     apiClient.get(`/api/logout`).then(() => {
       localStorage.removeItem('token')
       setIsAuthenticated(false)
-      setUserInfo({ id: -1, role: '', memberId: -1, isClubMember: false, isBoardMember: false })
+      setUserInfo({
+        id: -1,
+        role: '',
+        memberId: -1,
+        isClubMember: false,
+        isBoardMember: false,
+        isHeadCoach: false,
+      })
     })
   }
   const handleGoToProfilePage = () => {

@@ -2,7 +2,7 @@ import { Dialog } from '@mui/material'
 import { useForm } from 'react-hook-form'
 import { useFetchEquipmentTypeList, useFetchStorageList } from '../../queries/equipment'
 import type { EquipmentItem } from '../../types/api'
-import { Field } from './AuthFields'
+import { Field } from './Field'
 import './ProfileForm.css'
 import './EquipmentForm.css'
 

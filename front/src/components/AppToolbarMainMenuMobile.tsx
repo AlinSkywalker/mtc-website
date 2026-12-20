@@ -2,23 +2,18 @@ import { ApplicationIndicator } from './ApplicationIndicator'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './AdminLayoutStyles.css'
-import { IconButton, Drawer, List, ListItem, ListItemText, Collapse, styled, Box } from '@mui/material'
+import { IconButton, List, ListItem, ListItemText, Collapse, Box } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ExpandLess from '@mui/icons-material/ExpandLess'
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import CloseIcon from '@mui/icons-material/Close'
 import { PageItem } from '../types/page'
+import { DrawerStyled } from './MobileMenuDrawer'
 
 interface AppToolbarMainMenuMobileProps {
   pages: PageItem[]
 }
-
-const DrawerStyled = styled(Drawer)`
-  & .MuiPaper-root {
-    width: 100%;
-  }
-`
 
 export const AppToolbarMainMenuMobile: React.FC<AppToolbarMainMenuMobileProps> = ({ pages }) => {
   const isMobile = useIsMobile()

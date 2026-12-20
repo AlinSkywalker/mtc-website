@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCurrentUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eventList/{eventId}/departments/allDepartmentPlan/": {
         parameters: {
             query?: never;
@@ -131,6 +147,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Update an application that has not been accepted */
         post: operations["updateApplication"];
         delete: operations["deleteApplication"];
         options?: never;
@@ -297,6 +314,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getCurrentUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current user and club roles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        role: string;
+                        memberId: number;
+                        isClubMember: number | null;
+                        isBoardMember: boolean;
+                        /** @description The member is the head coach of at least one event, past or upcoming. */
+                        isHeadCoach: boolean;
+                    };
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Could not load the current user's profile */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEventPlans: {
         parameters: {
             query?: never;
@@ -555,7 +614,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Applications ordered by creation date, newest first */
+            /** @description New applications appear before accepted applications. Within each status, newer applications appear first by creation date. Administrators see all applications, and head coaches see applications for their events. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -596,6 +655,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            404: components["responses"]["ApplicationError"];
             500: components["responses"]["ApplicationError"];
         };
     };
@@ -623,6 +683,9 @@ export interface operations {
                 };
                 content?: never;
             };
+            404: components["responses"]["ApplicationError"];
+            /** @description The application has already been accepted */
+            409: components["responses"]["ApplicationError"];
             500: components["responses"]["ApplicationError"];
         };
     };
@@ -646,6 +709,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            404: components["responses"]["ApplicationError"];
             500: components["responses"]["ApplicationError"];
         };
     };

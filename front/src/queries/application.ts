@@ -1,15 +1,22 @@
 import apiClient from '../api/api'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import type { components, paths } from '../../../api/openapi'
+import { useAuth } from '../hooks/useAuth'
 
 const route = '/applicationList' satisfies keyof paths
-type ApplicationListResponse = paths[typeof route]['get']['responses'][200]['content']['application/json']
+type ApplicationListResponse =
+  paths[typeof route]['get']['responses'][200]['content']['application/json']
 
 export function useFetchApplicationList() {
+  const {
+    isAuthenticated,
+    userInfo: { id, role, memberId, isHeadCoach },
+  } = useAuth()
   return useQuery({
-    queryKey: ['applicationList'],
-    queryFn: async () => {
-      const { data } = await apiClient.get<ApplicationListResponse>(`/api${route}`)
+    queryKey: ['applicationList', id, role, memberId],
+    enabled: isAuthenticated && (role === 'ADMIN_ROLE' || isHeadCoach),
+    queryFn: async ({ signal }) => {
+      const { data } = await apiClient.get<ApplicationListResponse>(`/api${route}`, { signal })
       return data
     },
   })
@@ -31,4 +38,11 @@ export function deleteApplication(id: number) {
 
 export function acceptApplication(id: number) {
   return apiClient.post<WriteResult>(`/api${route}/${id}/accept`)
+}
+
+export function invalidateApplicationLists(client: QueryClient, eventId: number) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ['applicationList'] }),
+    client.invalidateQueries({ queryKey: ['event', eventId, 'eventApplication'] }),
+  ])
 }

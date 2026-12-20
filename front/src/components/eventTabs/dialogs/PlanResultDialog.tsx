@@ -1,8 +1,7 @@
 import { PublicPlanResult } from '../../publicEvent/PublicPlanResult'
 import type { DepartPlanItem } from '../../../types/api'
-import { useFetchLaboratoryByName } from '../../../queries/dictionary'
 import { PlanAscentAcceptDayDialog } from './PlanAscentAcceptDayDialog'
-import { PlanLabaAcceptDayDialog } from './PlanLabaAcceptDayDialog'
+import { LabaResult } from './LabaPlanResult'
 
 export function planResultState(plan: DepartPlanItem) {
   if (!plan.start) return 'hidden'
@@ -52,16 +51,4 @@ export function PlanResultDialog({
   }
   if (plan.type === 'Восхождение') return <PlanAscentAcceptDayDialog {...props} />
   return <LabaResult {...props} />
-}
-
-function LabaResult(props: React.ComponentProps<typeof PlanLabaAcceptDayDialog>) {
-  const lectures = useFetchLaboratoryByName('Лекторий')
-  const practice = useFetchLaboratoryByName('Практорий')
-  return (
-    <PlanLabaAcceptDayDialog
-      {...props}
-      lecturesLabaId={lectures.data?.id}
-      practiceLabaId={practice.data?.id}
-    />
-  )
 }

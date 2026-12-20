@@ -1,10 +1,8 @@
-import { useForm } from 'react-hook-form'
-import { isAxiosError } from 'axios'
 import { useAuth } from '../hooks/useAuth'
 import MembershipQr from '../assets/membership_qr.jpg'
-import apiClient from '../api/api'
-import { Button } from '../components/ui/button'
 import { panel } from '../components/publicEvent/shared'
+import { ApplicationStep } from '../components/membership/ApplicationStep'
+import { Step, card } from '../components/membership/MembershipStep'
 
 const details = [
   ['Наименование', 'МФСОО "ЦЕНТР АЛЬПИНИСТСКОЙ ПОДГОТОВКИ"'],
@@ -19,66 +17,12 @@ const details = [
   ['КПП банка', '290102001'],
   ['Назначение платежа', 'Членский взнос'],
 ]
+
 const contacts = [
   ['Мессенджеры', '@MTC_Tritonn', 'https://t.me/MTC_Tritonn'],
   ['Электронная почта', 'misha19-01-79@yandex.ru', 'mailto:misha19-01-79@yandex.ru'],
   ['Телефон', '+7 (950) 963-20-51', 'tel:+79509632051'],
 ]
-const card = panel + ' flex flex-col gap-3 p-4 md:gap-4 md:p-6'
-
-function Step({ number, title }: { number: number; title: string }) {
-  return (
-    <h3 className='flex items-center gap-2.5 text-[19px] leading-[25px] font-semibold md:text-[23px] md:leading-[30px]'>
-      <span className='rounded-[5px] bg-[#ffefe1] px-[9px] py-[5px] text-xs leading-[18px] font-bold text-[#a33e16]'>
-        {number}
-      </span>
-      {title}
-    </h3>
-  )
-}
-
-function ApplicationStep() {
-  const {
-    handleSubmit,
-    setError,
-    formState: { isSubmitting, isSubmitSuccessful, errors },
-  } = useForm()
-  const submit = handleSubmit(async () => {
-    if (isSubmitting || isSubmitSuccessful) return
-    try {
-      await apiClient.put('/api/membershipApplication/')
-    } catch (error) {
-      const message = isAxiosError(error) && error.response?.data?.message
-      setError('root.server', {
-        message:
-          typeof message === 'string'
-            ? message
-            : 'Не удалось отправить заявку. Попробуйте ещё раз.',
-      })
-    }
-  })
-  return (
-    <form className={card} onSubmit={submit}>
-      <Step number={1} title='Подать заявку на вступление' />
-      {isSubmitSuccessful ? (
-        <p role='status'>Заявка успешно отправлена</p>
-      ) : (
-        <Button
-          type='submit'
-          disabled={isSubmitting}
-          className='h-11 font-semibold text-foreground md:self-start'
-        >
-          {isSubmitting ? 'Отправляем…' : 'Подать заявку'}
-        </Button>
-      )}
-      {errors.root?.server && (
-        <p role='alert' className='text-destructive'>
-          {errors.root.server.message}
-        </p>
-      )}
-    </form>
-  )
-}
 
 export function MembershipPage() {
   const {

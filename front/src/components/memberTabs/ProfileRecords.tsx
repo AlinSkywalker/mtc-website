@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Status } from '../publicEvent/shared'
+import { Status } from '../publicEvent/Status'
 const plurals = new Intl.PluralRules('ru')
 const labels = {
   exam: {

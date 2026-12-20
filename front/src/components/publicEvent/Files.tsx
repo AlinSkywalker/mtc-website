@@ -1,5 +1,5 @@
 import { useFetchEventFileList } from '../../queries/event'
-import { Status } from './shared'
+import { Status } from './Status'
 import { FileCard } from '../FileCard'
 
 const plurals = new Intl.PluralRules('ru')

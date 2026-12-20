@@ -1,6 +1,8 @@
 import { ProfileAscents } from '../components/memberTabs/ProfileAscents'
-import { ProfileTraining, ProfileEvents } from '../components/memberTabs/ProfileActivity'
-import { ProfileExams, ProfileRanks } from '../components/memberTabs/ProfileQualifications'
+import { ProfileTraining } from '../components/memberTabs/ProfileTraining'
+import { ProfileEvents } from '../components/memberTabs/ProfileEvents'
+import { ProfileExams } from '../components/memberTabs/ProfileExams'
+import { ProfileRanks } from '../components/memberTabs/ProfileRanks'
 import { ProfileEquipment } from '../components/memberTabs/ProfileEquipment'
 
 export const useGetProfileTabs = (currentMemberId: number) => {

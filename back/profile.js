@@ -7,10 +7,14 @@ const profileRouter = (app, passport) => {
     "/current",
     passport.authenticate("jwt", { session: false }),
     (req, res) => {
+      const { user_id, user_role, user_member_id } = req.user;
       pool.query(
-        `SELECT m.*, b_m.position FROM member m
-      LEFT OUTER JOIN board_members b_m ON b_m.member_id=m.id
-      WHERE m.id=${req.user.user_member_id}`,
+        `SELECT m.memb, b_m.position,
+           EXISTS (SELECT 1 FROM eventalp e WHERE e.event_st = m.id) AS isHeadCoach
+         FROM member m
+         LEFT JOIN board_members b_m ON b_m.member_id = m.id
+         WHERE m.id = ?`,
+        [user_member_id ?? null],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -18,10 +22,16 @@ const profileRouter = (app, passport) => {
             return;
           }
           if (result[0]) {
-            const { memb, position } = result[0];
-
-            res.send({ id: req.user.user_id, role: req.user.user_role, memberId: req.user.user_member_id, isClubMember: memb, isBoardMember: !!position });
-            return
+            const { memb, position, isHeadCoach } = result[0];
+            res.send({
+              id: user_id,
+              role: user_role,
+              memberId: user_member_id,
+              isClubMember: memb,
+              isBoardMember: !!position,
+              isHeadCoach: Boolean(isHeadCoach),
+            });
+            return;
           }
           res.status(500).json({ success: false });
         }

@@ -94,6 +94,38 @@ export function useFetchEventMemberList(eventId: number) {
   })
 }
 
+type EventMemberCandidate = {
+  id: number
+  fio: string
+  alprazr?: string
+  skali?: string
+  ledu?: string
+}
+
+export function useFetchEventMemberCandidates(
+  eventId: number,
+  instructorsOnly = false,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ['event', eventId, 'memberCandidates', instructorsOnly],
+    enabled,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const { data } = await apiClient.get<EventMemberCandidate[]>(
+        `/api/eventList/${eventId}/memberCandidates`,
+        {
+          params: { instructorsOnly: Number(instructorsOnly) },
+          signal,
+          timeout: 10_000,
+        },
+      )
+      if (!Array.isArray(data)) throw new Error('Список участников недоступен')
+      return data
+    },
+  })
+}
+
 export function useFetchEventInstructorsList(eventId: number) {
   return useQuery({
     queryKey: ['event', eventId, 'instructors'],

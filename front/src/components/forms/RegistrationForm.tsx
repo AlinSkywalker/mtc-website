@@ -1,4 +1,5 @@
-import { Field, PasswordInput } from './AuthFields'
+import { Field } from './Field'
+import { PasswordInput } from './PasswordInput'
 import { Link } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -12,7 +13,7 @@ import { useFetchCityDictionaryList } from '../../queries/dictionary'
 import type { CityItem } from '../../types/api'
 import apiClient from '../../api/api'
 import { Button } from '../ui/button'
-import calendar from '../../assets/registration/calendar.svg'
+import { CalendarIcon } from './CalendarIcon'
 import chevron from '../../assets/registration/chevron.svg'
 import next from '../../assets/registration/next.svg'
 
@@ -56,8 +57,6 @@ const defaultValues: Values = {
   personal_data_consent: false,
 }
 
-const CalendarIcon = () => <img src={calendar} alt='' />
-
 export function RegistrationForm() {
   const {
     register,
@@ -84,6 +83,7 @@ export function RegistrationForm() {
         memberId: data.user_member_id ?? -1,
         isClubMember: false,
         isBoardMember: false,
+        isHeadCoach: false,
       })
       setIsAuthenticated(true)
     } catch (error) {

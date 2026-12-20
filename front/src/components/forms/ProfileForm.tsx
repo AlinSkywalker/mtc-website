@@ -9,9 +9,9 @@ import { format } from 'date-fns'
 import { sizeClothOptions, sizeShoeOptions } from '../../constants'
 import { useFetchCityDictionaryList } from '../../queries/dictionary'
 import type { MemberItem, CityItem } from '../../types/api'
-import calendar from '../../assets/registration/calendar.svg'
+import { CalendarIcon } from './CalendarIcon'
 import chevron from '../../assets/registration/chevron.svg'
-import { Field } from './AuthFields'
+import { Field } from './Field'
 import './ProfileForm.css'
 
 const required = 'Поле обязательно для заполнения'
@@ -45,7 +45,6 @@ type Props = {
   onCancel: () => void
   handleSaveProfileData: (values: ProfileFormData) => Promise<void>
 }
-const CalendarIcon = () => <img src={calendar} alt='' />
 const phone = (value?: string) => (value ? parsePhoneNumber(value, 'RU')?.number || value : '')
 
 export function ProfileForm({ data, onCancel, handleSaveProfileData }: Props) {

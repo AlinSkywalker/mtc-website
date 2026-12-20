@@ -287,11 +287,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
               onRowSelectionModelChange={handleRowSelectionModelChange}
               rowSelectionModel={rowSelectionModel}
               showToolbar
-              slots={{
-                toolbar: () => {
-                  return <Toolbar />
-                },
-              }}
+              slots={{ toolbar: Toolbar }}
             />
           </Grid>
           <Grid size={9} sx={{ height: `calc(100vh - 190px)`, overflowY: 'scroll' }}>

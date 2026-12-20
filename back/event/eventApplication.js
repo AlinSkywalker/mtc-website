@@ -4,34 +4,27 @@ const sendTelegramMessage = require("../telegram");
 
 // Route the app
 const eventApplicationRouter = (app, passport) => {
-  app.get('/eventList/:eventId/eventApplication/', passport.authenticate('jwt', { session: false }), (req, res) => {
-    const { eventId } = req.params;
-    pool.query(`SELECT * FROM event_application WHERE event='${eventId}'`, (error, result) => {
-      if (error) {
-        console.log(error);
-        res.status(500).json({ success: false, message: error });
-        return
-      }
-      res.send(result);
-    });
-  })
   app.put('/eventList/:eventId/eventApplication/', passport.authenticate('jwt', { session: false }), (req, res) => {
     const { eventId } = req.params;
-    const { member, date_start, date_finish, department_type } = req.body;
-    pool.query(`INSERT INTO event_application ( event, member, date_start, date_finish, department_type) 
-      VALUES('${eventId}',${member},'${date_start}','${date_finish}','${department_type}')`, (error, result) => {
+    const { member, date_start, date_finish, department_type } = req.body ?? {};
+    const memberId = Number(req.user.user_member_id);
+    if (!Number.isInteger(memberId) || memberId <= 0 || Number(member) !== memberId) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+    pool.query(`INSERT INTO event_application (event, member, date_start, date_finish, department_type)
+      VALUES (?, ?, ?, ?, ?)`, [eventId, memberId, date_start, date_finish, department_type], (error, result) => {
       if (error) {
         console.log(error);
         res.status(500).json({ success: false, message: error });
         return
       }
-      pool.query(`SELECT * FROM eventalp WHERE id='${eventId}'`, (error, event_result) => {
+      pool.query("SELECT event_name FROM eventalp WHERE id = ?", [eventId], (error, event_result) => {
         if (error) {
           console.log(error);
           res.status(500).json({ success: false, message: error });
           return
         }
-        pool.query(`SELECT * FROM member WHERE id='${member}'`, (error, member_result) => {
+        pool.query("SELECT fio FROM member WHERE id = ?", [memberId], (error, member_result) => {
           if (error) {
             console.log(error);
             res.status(500).json({ success: false, message: error });
@@ -51,36 +44,6 @@ const eventApplicationRouter = (app, passport) => {
 
     });
   })
-  app.post('/eventList/:eventId/eventApplication/:id', passport.authenticate('jwt', { session: false }), (req, res) => {
-    const { id } = req.params;
-    const { date_start, date_finish, department_type } = req.body;
-    pool.query(`UPDATE event_application SET 
-      department_type='${department_type}',
-      date_start='${date_start}',
-      date_finish='${date_finish}',
-      updated_date=CURRENT_TIMESTAMP 
-      WHERE id=${id}`, (error, result) => {
-      if (error) {
-        console.log(error);
-        res.status(500).json({ success: false, message: error });
-        return
-      }
-      res.send(result);
-    });
-
-  })
-  app.delete('/eventList/:eventId/eventApplication/:id', passport.authenticate('jwt', { session: false }), (req, res) => {
-    const { id } = req.params;
-    pool.query(`DELETE FROM event_application WHERE id=${id}`, (error, result) => {
-      if (error) {
-        console.log(error);
-        res.status(500).json({ success: false, message: error });
-        return
-      }
-      res.send(result);
-    });
-  })
-
 }
 
 // Export the router

@@ -7,11 +7,12 @@ import { useSnackbar } from 'notistack'
 import apiClient from '../../../api/api'
 import { useAuth } from '../../../hooks/useAuth'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
+import { invalidateApplicationLists } from '../../../queries/application'
 import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
 import type { EventItem } from '../../../types/api'
-import { Field } from '../../forms/AuthFields'
+import { Field } from '../../forms/Field'
 import { dateLabel } from '../../publicEvent/shared'
-import calendar from '../../../assets/registration/calendar.svg'
+import { CalendarIcon } from '../../forms/CalendarIcon'
 import '../../forms/ProfileForm.css'
 import './EventApplicationDialog.css'
 
@@ -21,7 +22,6 @@ type Fields = {
   start: Date | null
   finish: Date | null
 }
-const CalendarIcon = () => <img src={calendar} alt='' />
 type Props = { event: EventItem; onClose: () => void }
 
 export function EventApplicationDialog({ event, onClose }: Props) {
@@ -62,7 +62,7 @@ export function EventApplicationDialog({ event, onClose }: Props) {
       setError('root.server', { message: 'Не удалось отправить заявку. Попробуйте ещё раз.' })
       return
     }
-    client.invalidateQueries({ queryKey: ['event', event.id, 'eventApplication'] })
+    void invalidateApplicationLists(client, event.id)
     enqueueSnackbar('Заявка отправлена', { variant: 'success' })
     onClose()
   })

@@ -1,45 +1,70 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
-const fs = require('fs');
-const getDatesInRange = require("../getDatesInRange");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { requireEventManager, inTransaction } = require("./eventWrite");
 
-function getRandomNumber(min, max) {
-  min = Math.ceil(min)
-  max = Math.floor(max)
-  return Math.floor(Math.random() * (max - min) + min)
+const uploadDirectory = (eventId) => `uploads_mtc/event/${eventId}/members`;
+
+async function storeMemberUploads(req, fio, uploads) {
+  for (const [field, label] of [["strah_file", "страховка"], ["med_file", "справка"]]) {
+    const file = req.files?.[field];
+    if (!file) continue;
+    if (Array.isArray(file)) throw new Error("Expected one file per field");
+    const directory = uploadDirectory(req.params.eventId);
+    const extension = path.extname(file.name);
+    const safeExtension = /^\.[a-z0-9]{1,10}$/i.test(extension) ? extension : "";
+    const diskPath = `${directory}/${randomUUID()}${safeExtension}`;
+    const name = `${fio || ""} ${label} ${path.basename(file.name, extension)}`.trim();
+    uploads[field] = { path: diskPath, name: `${name.slice(0, 300 - safeExtension.length)}${safeExtension}` };
+    await file.mv(diskPath);
+  }
 }
 
-const saveFiles = ({ eventId, fio, med_file, strah_file }) => {
-  const fileBasePath = `uploads_mtc/event/${eventId}/members`
-
-  let newFilePathMed = ''
-  let fileNameMed = ''
-
-  if (med_file) {
-    fileNameMed = `${fio} справка ${med_file.name}`
-    newFilePathMed = `${fileBasePath}/${fileNameMed}`
-    if (fs.existsSync(newFilePathMed)) {
-      const randomNumber = getRandomNumber(0, 1000)
-      newFilePathMed = `${fileBasePath}/${randomNumber}-${fileNameMed}`
-    }
-    med_file.mv(newFilePathMed);
+async function removeMemberFile(eventId, file) {
+  if (!file || path.dirname(file) !== uploadDirectory(eventId)) return;
+  try {
+    await fs.unlink(file);
+  } catch (error) {
+    if (error.code !== "ENOENT") console.error(error);
   }
-  let newFilePathStrah = ''
-  let fileNameStrah = ''
-  if (strah_file) {
-    fileNameStrah = `${fio} страховка ${strah_file.name}`
-    newFilePathStrah = `${fileBasePath}/${fileNameStrah}`
-    if (fs.existsSync(newFilePathStrah)) {
-      const randomNumber = getRandomNumber(0, 1000)
-      newFilePathStrah = `${fileBasePath}/${randomNumber}-${fileNameStrah}`
-    }
-    strah_file.mv(newFilePathStrah);
-  }
-
-  return { fileNameStrah, newFilePathStrah, newFilePathMed, fileNameMed }
 }
+
+function readMemberForm(req, res, next) {
+  try {
+    req.memberForm = JSON.parse(req.body.data);
+    if (!req.memberForm || typeof req.memberForm !== "object" || Array.isArray(req.memberForm)) {
+      return res.sendStatus(400);
+    }
+  } catch {
+    return res.sendStatus(400);
+  }
+  next();
+}
+
 // Route the app
 const eventMemberRouter = (app, passport) => {
+  app.get(
+    "/eventList/:eventId/memberCandidates",
+    passport.authenticate("jwt", { session: false }),
+    requireEventManager,
+    async (req, res) => {
+      const [people] = await pool.promise().query(
+        `SELECT m.id, m.fio, ma.alprazr, ma.skali, ma.ledu
+         FROM member m JOIN membalp ma ON ma.id = m.id
+         WHERE ? = 0 OR (
+           SELECT category.ball FROM member_sport_category category
+           WHERE category.type = 'Инструктор' AND category.member = m.id
+           ORDER BY category.date_completion DESC LIMIT 1
+         ) IS NOT NULL
+         ORDER BY m.fio ASC`,
+        [Number(req.query.instructorsOnly === "1")]
+      );
+      res.json(people);
+    }
+  );
+
   app.get(
     "/eventList/:eventId/member/",
     passport.authenticate("jwt", { session: false }),
@@ -116,169 +141,96 @@ const eventMemberRouter = (app, passport) => {
   app.put(
     "/eventList/:eventId/member/",
     passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const eventId = req.params.eventId;
-      const data = JSON.parse(req.body.data)
-      const {
-        eventmemb_nstrah,
-        eventmemb_nmed,
-        eventmemb_memb,
-        eventmemb_dates,
-        eventmemb_datef,
-        eventmemb_gen,
-        eventmemb_pred,
-        eventmemb_opl,
-        eventmemb_role,
-        fio,
-      } = data;
-
-
-      const med_file = req.files?.med_file;
-      const strah_file = req.files?.strah_file;
-      const { fileNameStrah, newFilePathStrah, newFilePathMed, fileNameMed } = saveFiles({ eventId, fio, med_file, strah_file })
-
-
-      pool.query(
-        `INSERT INTO eventmemb 
-        ( eventmemb_nstrah, eventmemb_nmed, eventmemb_memb, eventmemb_dates, 
-         eventmemb_datef,eventmemb_even,eventmemb_gen,eventmemb_pred,
-         eventmemb_opl,eventmemb_role, strah_file_path, strah_file_name, med_file_path, med_file_name) 
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [
-          eventmemb_nstrah,
-          eventmemb_nmed,
-          eventmemb_memb,
-          eventmemb_dates,
-          eventmemb_datef,
-          eventId,
-          eventmemb_gen,
-          eventmemb_pred,
-          eventmemb_opl || 0,
-          eventmemb_role,
-          newFilePathStrah,
-          fileNameStrah,
-          newFilePathMed,
-          fileNameMed
-        ],
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          res.send(result);
-        }
-      );
+    requireEventManager,
+    readMemberForm,
+    async (req, res) => {
+      const { eventId } = req.params;
+      const data = req.memberForm;
+      const uploads = {};
+      let result;
+      try {
+        await storeMemberUploads(req, data.fio, uploads);
+        [result] = await pool.promise().query(
+          `INSERT INTO eventmemb
+           (eventmemb_nstrah, eventmemb_nmed, eventmemb_memb, eventmemb_dates,
+            eventmemb_datef, eventmemb_even, eventmemb_gen, eventmemb_pred,
+            eventmemb_opl, eventmemb_role, strah_file_path, strah_file_name, med_file_path, med_file_name)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            data.eventmemb_nstrah, data.eventmemb_nmed, data.eventmemb_memb, data.eventmemb_dates,
+            data.eventmemb_datef, eventId, data.eventmemb_gen, data.eventmemb_pred,
+            data.eventmemb_opl || 0, data.eventmemb_role,
+            uploads.strah_file?.path ?? "", uploads.strah_file?.name ?? "",
+            uploads.med_file?.path ?? "", uploads.med_file?.name ?? "",
+          ]
+        );
+      } catch (error) {
+        await Promise.all(Object.values(uploads).map(({ path }) => removeMemberFile(eventId, path)));
+        if (error.code === "ER_DUP_ENTRY") return res.sendStatus(409);
+        throw error;
+      }
+      res.send(result);
     }
   );
 
   app.post(
     "/eventList/:eventId/member/:memberId",
     passport.authenticate("jwt", { session: false }),
-    (req, res) => {
+    requireEventManager,
+    readMemberForm,
+    async (req, res) => {
       const { memberId, eventId } = req.params;
-      const data = JSON.parse(req.body.data)
-      const {
-        eventmemb_nstrah,
-        eventmemb_nmed,
-        eventmemb_dates,
-        eventmemb_datef,
-        eventmemb_gen,
-        eventmemb_pred,
-        eventmemb_opl,
-        eventmemb_role,
-        fio,
-        strah_file_name,
-        med_file_name,
-        strah_file_path,
-        med_file_path,
-        isDatesChanged,
-        eventmemb_dates_old,
-        eventmemb_datef_old
-      } = data;
-
-
-      const med_file = req.files?.med_file;
-      const strah_file = req.files?.strah_file;
-      const { fileNameStrah, newFilePathStrah, newFilePathMed, fileNameMed } = saveFiles({ eventId, fio, med_file, strah_file })
-
-      if (!strah_file_name) {
-        try {
-          fs.unlinkSync(strah_file_path)
-        } catch (e) { }
-
+      if (!/^[1-9]\d*$/.test(memberId)) return res.sendStatus(400);
+      const data = req.memberForm;
+      const uploads = {};
+      const replacedFiles = [];
+      let result;
+      try {
+        result = await inTransaction(async (connection) => {
+          const [[previous]] = await connection.query(
+            "SELECT * FROM eventmemb WHERE id = ? AND eventmemb_even = ? FOR UPDATE",
+            [memberId, eventId]
+          );
+          if (!previous) return null;
+          await storeMemberUploads(req, data.fio, uploads);
+          const fileValues = [];
+          for (const field of ["strah_file", "med_file"]) {
+            const oldPath = previous[`${field}_path`];
+            const oldName = previous[`${field}_name`];
+            const upload = uploads[field];
+            const remove = data[`${field}_name`] === "";
+            fileValues.push(upload?.path ?? (remove ? "" : oldPath));
+            fileValues.push(upload?.name ?? (remove ? "" : oldName));
+            if (upload || remove) replacedFiles.push(oldPath);
+          }
+          const [updated] = await connection.query(
+            `UPDATE eventmemb SET eventmemb_nstrah = ?, eventmemb_nmed = ?, eventmemb_dates = ?,
+             eventmemb_datef = ?, eventmemb_gen = ?, eventmemb_pred = ?, eventmemb_opl = ?,
+             eventmemb_role = ?, strah_file_path = ?, strah_file_name = ?, med_file_path = ?,
+             med_file_name = ?, updated_date = CURRENT_TIMESTAMP WHERE id = ? AND eventmemb_even = ?`,
+            [
+              data.eventmemb_nstrah, data.eventmemb_nmed, data.eventmemb_dates, data.eventmemb_datef,
+              data.eventmemb_gen, data.eventmemb_pred, data.eventmemb_opl ?? previous.eventmemb_opl,
+              data.eventmemb_role, ...fileValues, memberId, eventId,
+            ]
+          );
+          if (data.eventmemb_dates !== previous.eventmemb_dates || data.eventmemb_datef !== previous.eventmemb_datef) {
+            await connection.query(
+              `DELETE FROM member_in_depart WHERE membd_memb = ? AND membd_date BETWEEN ? AND ?
+               AND membd_date NOT BETWEEN ? AND ?`,
+              [memberId, previous.eventmemb_dates, previous.eventmemb_datef, data.eventmemb_dates, data.eventmemb_datef]
+            );
+          }
+          return updated;
+        });
+      } catch (error) {
+        await Promise.all(Object.values(uploads).map(({ path }) => removeMemberFile(eventId, path)));
+        if (error.code === "ER_DUP_ENTRY") return res.sendStatus(409);
+        throw error;
       }
-      const strahFileUpdateStatement = strah_file_name
-        ? strah_file
-          ? `strah_file_path='${newFilePathStrah}', strah_file_name='${fileNameStrah}',`
-          : ''
-        : `strah_file_path='', strah_file_name='',`
-
-      if (!med_file_name) {
-        try {
-          fs.unlinkSync(med_file_path)
-        } catch (e) { }
-      }
-      // const medFileUpdateStatement = med_file
-      //   ? med_file_name
-      //     ? `med_file_path='${newFilePathMed}', med_file_name='${fileNameMed}',`
-      //     : `med_file_path='', med_file_name='',`
-      //   : ''
-
-      const medFileUpdateStatement = med_file_name
-        ? med_file
-          ? `med_file_path='${newFilePathMed}', med_file_name='${fileNameMed}',`
-          : ''
-        : `med_file_path='', med_file_name='',`
-
-
-      pool.query(
-        `UPDATE eventmemb SET 
-      eventmemb_nstrah=${eventmemb_nstrah},
-      eventmemb_nmed=${eventmemb_nmed},
-      eventmemb_dates='${eventmemb_dates}',
-      eventmemb_datef='${eventmemb_datef}',
-      eventmemb_gen=${eventmemb_gen},
-      eventmemb_pred=${eventmemb_pred},
-      eventmemb_opl=${eventmemb_opl || 0},
-      eventmemb_role='${eventmemb_role}',
-      ${medFileUpdateStatement}
-      ${strahFileUpdateStatement}    
-      updated_date=CURRENT_TIMESTAMP WHERE id=${memberId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          if (isDatesChanged) {
-            const oldDates = getDatesInRange(new Date(eventmemb_dates_old), new Date(eventmemb_datef_old))
-            const newDates = getDatesInRange(new Date(eventmemb_dates), new Date(eventmemb_datef))
-            const deletedDates = oldDates.filter(date => !new Set(newDates).has(date));
-            const deletedDatesString = deletedDates.map(item => `'${item}'`).join(', ')
-            if (deletedDates.length !== 0) {
-              pool.query(
-                `DELETE FROM member_in_depart 
-            WHERE membd_memb=${memberId} AND membd_date IN (${deletedDatesString})`,
-                (error, result) => {
-                  if (error) {
-                    console.log(error);
-                    res.status(500).json({ success: false, message: error });
-                    return;
-                  }
-                  res.send(result);
-                }
-              );
-            }
-            else {
-              res.send(result);
-            }
-          }
-          else {
-            res.send(result);
-          }
-        }
-      );
+      if (!result) return res.sendStatus(404);
+      await Promise.all(replacedFiles.map((file) => removeMemberFile(eventId, file)));
+      res.send(result);
     }
   );
   app.delete(
@@ -317,9 +269,7 @@ const eventMemberRouter = (app, passport) => {
           const filePath = result[0][filePathField]//.replaceAll('/', '\\')
           const fileName = result[0][fileNameField]
           const file = `${__dirname}/../${filePath}`;
-          var newFileName = encodeURIComponent(fileName);
-          res.setHeader('Content-Disposition', 'attachment;filename*=UTF-8\'\'' + newFileName);
-          res.download(file); // Set disposition and send it.
+          res.download(file, fileName);
         }
       );
     }

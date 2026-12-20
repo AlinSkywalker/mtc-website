@@ -80,22 +80,19 @@ export const EventBaseSettlementTab_BCKP = () => {
           onRowSelectionModelChange={handleRowSelectionModelChange}
           rowSelectionModel={rowSelectionModel}
           showToolbar
-          slots={{
-            toolbar: () => (
-              <Toolbar>
-                {someMembersHasNoBase ? (
-                  <Grid sx={{ flexGrow: 1 }}>
-                    <Tooltip title='У некоторых участников не указано проживание на некоторые дни'>
-                      <IconButton sx={{ color: red[500] }}>
-                        <ErrorIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </Grid>
-                ) : (
-                  <></>
-                )}
-              </Toolbar>
-            ),
+          slots={{ toolbar: Toolbar }}
+          slotProps={{
+            toolbar: {
+              children: someMembersHasNoBase ? (
+                <Grid sx={{ flexGrow: 1 }}>
+                  <Tooltip title='У некоторых участников не указано проживание на некоторые дни'>
+                    <IconButton sx={{ color: red[500] }}>
+                      <ErrorIcon />
+                    </IconButton>
+                  </Tooltip>
+                </Grid>
+              ) : null,
+            },
           }}
         />
       </Grid>

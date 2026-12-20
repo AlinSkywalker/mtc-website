@@ -1,6 +1,7 @@
 import React from 'react'
 import { useGridApiContext, type GridRowId, type GridColDef } from '@mui/x-data-grid'
 import { Checkbox } from '@mui/material'
+import { GridCheckboxCell } from './GridCheckboxCell'
 
 export const checkboxColumnType = {
   renderCell: (params: { value: boolean }) => {
@@ -13,10 +14,6 @@ export const checkboxColumnType = {
     return value == 0 ? false : true
   },
 } as unknown as GridColDef
-
-function GridCheckboxCell({ value }: { value: boolean }) {
-  return <Checkbox checked={value} disabled />
-}
 
 function GridEditCheckboxCell({ id, field, value }: { id: GridRowId; field: string; value: boolean }) {
   const apiRef = useGridApiContext()

@@ -5,6 +5,29 @@ info:
 servers:
   - url: /api
 paths:
+  /current:
+    get:
+      operationId: getCurrentUser
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user and club roles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, role, memberId, isClubMember, isBoardMember, isHeadCoach]
+                properties:
+                  id: { type: integer }
+                  role: { type: string }
+                  memberId: { type: integer }
+                  isClubMember: { type: [integer, 'null'] }
+                  isBoardMember: { type: boolean }
+                  isHeadCoach:
+                    type: boolean
+                    description: The member is the head coach of at least one event, past or upcoming.
+        '401': { description: Authentication required }
+        '500': { description: Could not load the current user's profile }
   /eventList/{eventId}/departments/allDepartmentPlan/:
     get:
       operationId: listEventPlans
@@ -151,7 +174,7 @@ paths:
         - bearerAuth: []
       responses:
         '200':
-          description: Applications ordered by creation date, newest first
+          description: New applications appear before accepted applications. Within each status, newer applications appear first by creation date. Administrators see all applications, and head coaches see applications for their events.
           content:
             application/json:
               schema:
@@ -179,6 +202,8 @@ paths:
           $ref: '#/components/responses/ApplicationError'
         '401':
           description: Unauthorized
+        '404':
+          $ref: '#/components/responses/ApplicationError'
         '500':
           $ref: '#/components/responses/ApplicationError'
   /applicationList/{id}:
@@ -186,6 +211,7 @@ paths:
       - $ref: '#/components/parameters/ApplicationId'
     post:
       operationId: updateApplication
+      summary: Update an application that has not been accepted
       security:
         - bearerAuth: []
       requestBody:
@@ -201,6 +227,11 @@ paths:
           $ref: '#/components/responses/ApplicationError'
         '401':
           description: Unauthorized
+        '404':
+          $ref: '#/components/responses/ApplicationError'
+        '409':
+          $ref: '#/components/responses/ApplicationError'
+          description: The application has already been accepted
         '500':
           $ref: '#/components/responses/ApplicationError'
     delete:
@@ -214,6 +245,8 @@ paths:
           $ref: '#/components/responses/ApplicationError'
         '401':
           description: Unauthorized
+        '404':
+          $ref: '#/components/responses/ApplicationError'
         '500':
           $ref: '#/components/responses/ApplicationError'
   /applicationList/{id}/accept:

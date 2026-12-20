@@ -7,7 +7,8 @@ import { AppToolbarDesktopMenuItem } from './AppToolbarDesktopMenuItem'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useIsAdmin, useIsBoardMember } from '../hooks/useIsAdmin'
 import { useAuth } from '../hooks/useAuth'
-import { SiteNav, Hero } from './SiteNav'
+import { SiteNav } from './SiteNav'
+import { Hero } from './SiteHero'
 import { PageItem } from '../types/page'
 
 interface MainLayoutProps {
@@ -27,7 +28,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const isBoardMember = useIsBoardMember()
   const {
     isAuthenticated,
-    userInfo: { isClubMember },
+    userInfo: { isClubMember, isHeadCoach },
   } = useAuth()
 
   const location = useLocation()
@@ -48,7 +49,10 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   } else {
     pages = [{ name: 'main', url: '/#events', label: 'Мероприятия' }]
   }
-  if (isAuthenticated && isClubMember) {
+  if (!showCrmToolbar && isAuthenticated && (isAdmin || isHeadCoach)) {
+    pages.push({ name: 'applications', url: '/applications', label: 'Заявки на мероприятия' })
+  }
+  if (!showCrmToolbar && isAuthenticated && isClubMember) {
     pages.push({ name: 'minutesOfMeeting', url: '/minutesOfMeeting', label: 'Протоколы собраний' })
   }
   if (isAuthenticated && isBoardMember) {
@@ -58,16 +62,18 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
       label: 'Заявки на членство',
     })
   }
-  pages.push({
-    name: 'aboutUs',
-    url: '/about',
-    label: 'О нас',
-    subPages: [
-      { name: 'boardMembers', url: '/boardMembers', label: 'Члены правления' },
-      { name: 'regionalOffices', url: '/regionalOffices', label: 'Региональные отделения' },
-      { name: 'companyCharter', url: '/companyCharter', label: 'Устав' },
-    ],
-  })
+  if (!showCrmToolbar) {
+    pages.push({
+      name: 'aboutUs',
+      url: '/about',
+      label: 'О нас',
+      subPages: [
+        { name: 'boardMembers', url: '/boardMembers', label: 'Члены правления' },
+        { name: 'regionalOffices', url: '/regionalOffices', label: 'Региональные отделения' },
+        { name: 'companyCharter', url: '/companyCharter', label: 'Устав' },
+      ],
+    })
+  }
 
   const eventList = useMatch('/event')
   const home = location.pathname === '/' || Boolean(eventList)

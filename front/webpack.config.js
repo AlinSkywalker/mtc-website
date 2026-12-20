@@ -16,6 +16,9 @@ module.exports = (env, argv) => {
   return {
     entry: path.resolve(__dirname, 'public/index.html'),
     experiments: { html: true },
+    // Terser compression currently produces a bundle that does not mount React.
+    // Keep identifier mangling and HTML minification enabled.
+    optimization: { minimize: { javascript: { compress: false } } },
     context: path.resolve(__dirname, 'mountaineering-training-center'),
     module: {
       rules: [

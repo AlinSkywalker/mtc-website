@@ -173,6 +173,8 @@ export const ApplicationListTable = () => {
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}
       isLoading={isLoading}
+      isRowEditable={(row) => !row.accepted}
+      isCellEditable={({ row }) => !(row as ApplicationRow).accepted}
       handleDeleteItem={handleDeleteItem as any}
     />
   )

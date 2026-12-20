@@ -1,7 +1,8 @@
 import { useForm } from 'react-hook-form'
 import { useAuth } from '../hooks/useAuth'
 import { AuthPage } from '../components/AuthPage'
-import { Field, PasswordInput } from '../components/forms/AuthFields'
+import { Field } from '../components/forms/Field'
+import { PasswordInput } from '../components/forms/PasswordInput'
 import { Button } from '../components/ui/button'
 import next from '../assets/registration/next.svg'
 import { Link } from 'react-router-dom'
@@ -43,6 +44,7 @@ export const LoginPage = () => {
         memberId: data.user_member_id,
         isClubMember: false,
         isBoardMember: false,
+        isHeadCoach: false,
       })
       setIsAuthenticated(true)
     } catch {
