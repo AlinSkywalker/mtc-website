@@ -11,7 +11,6 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useGetUserEventPermisson } from '../../hooks/useGetUserPermisson'
 import { AuthContext } from '../AuthContext'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import type { DepartmentItem } from '../../types/api'
 
 export const EventDepartmentPlansTab: React.FC<{
   eventId: number | undefined
@@ -31,17 +30,17 @@ export const EventDepartmentPlansTab: React.FC<{
   const currentUserId = authContext?.userInfo?.memberId ?? 0
 
   const selectedDepartmentStartDate = useMemo(() => {
-    return (data as DepartmentItem[] | undefined)?.find((item) => String(item.id) === selectedDepartment)?.depart_dates
+    return data?.find((item) => String(item.id) === selectedDepartment)?.depart_dates
   }, [selectedDepartment, data])
   const selectedDepartmentEndDate = useMemo(() => {
-    return (data as DepartmentItem[] | undefined)?.find((item) => String(item.id) === selectedDepartment)?.depart_datef
+    return data?.find((item) => String(item.id) === selectedDepartment)?.depart_datef
   }, [selectedDepartment, data])
   const handleSelectDepartment = (event: React.MouseEvent<HTMLElement>, newValue: string | null) => {
     if (newValue) {
       setSelectedDepartment(newValue)
     }
   }
-  const typedData = data as DepartmentItem[] | undefined
+  const typedData = data
   if (!typedData || typedData.length == 0) return
   const visibleDepartments = typedData.filter(
     (item) => isCurrentMemberST || item.depart_inst === currentUserId || isAdmin,

@@ -16,7 +16,6 @@ import {
   Select,
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import type { MemberItem } from '../../../types/api'
 
 interface SetAllDayManagementStaffDialogProps {
   open: boolean
@@ -88,7 +87,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
               label='СТ'
               onChange={(event) => setSt(Number(event.target.value))}
             >
-              {(stData as MemberItem[] | undefined)?.map((item) => (
+              {stData?.map((item) => (
                 <MenuItem value={item.id} key={item.id}>
                   {item.fio}
                 </MenuItem>
@@ -111,7 +110,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
               label='ОБ'
               onChange={(event) => setOb(Number(event.target.value))}
             >
-              {(obData as MemberItem[] | undefined)?.map((item) => (
+              {obData?.map((item) => (
                 <MenuItem value={item.id} key={item.id}>
                   {item.fio}
                 </MenuItem>
@@ -134,7 +133,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
               label='Врач'
               onChange={(event) => setDoctor(Number(event.target.value))}
             >
-              {(doctorData as MemberItem[] | undefined)?.map((item) => (
+              {doctorData?.map((item) => (
                 <MenuItem value={item.id} key={item.id}>
                   {item.fio}
                 </MenuItem>

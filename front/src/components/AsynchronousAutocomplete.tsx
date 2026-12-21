@@ -52,7 +52,7 @@ export function AsynchronousAutocomplete({
   }
 
   const handleChange = (newValue: AsyncAutocompleteOption | null) => {
-    onChange(newValue ? { id: newValue.id, [dataNameField]: newValue[dataNameField] } as AsyncAutocompleteOption : null)
+    onChange(newValue ? { id: newValue.id, [dataNameField]: newValue[dataNameField] } : null)
   }
 
   const renderAutocompleteOption = (props: React.HTMLAttributes<HTMLLIElement>, option: AsyncAutocompleteOption, { selected }: AutocompleteRenderOptionState) => {

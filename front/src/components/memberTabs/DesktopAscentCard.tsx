@@ -1,9 +1,9 @@
-import type { MemberAscentItem } from '../../types/api'
+import type { AscentCardRow } from './ascentCardTypes'
 import { dateLabel, panel } from '../publicEvent/shared'
 import { Grade } from './AscentGrade'
 import { Times } from './AscentTimes'
 
-export function DesktopAscentCard({ row }: { row: MemberAscentItem }) {
+export function DesktopAscentCard({ row }: { row: AscentCardRow }) {
   const details = [
     ['Руководитель', row.asc_ruk],
     ['Роль', row.asc_typ],

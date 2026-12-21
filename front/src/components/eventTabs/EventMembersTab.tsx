@@ -53,13 +53,13 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EventMemberRow[]>(data as EventMemberRow[] | undefined ?? [])
+  const [rows, setRows] = useState<EventMemberRow[]>(data ?? [])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   const navigate = useNavigate()
 
   useEffect(() => {
-    setRows(data as EventMemberRow[] | undefined ?? [])
+    setRows(data ?? [])
   }, [data])
 
   const handleSaveNewItem = (data: EventMemberRow) => {

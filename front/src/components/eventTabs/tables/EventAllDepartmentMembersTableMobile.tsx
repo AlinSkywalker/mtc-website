@@ -11,7 +11,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { Typography } from '@mui/material'
 import './EventAllDepartmentMembersTableMobile.css'
-import { DepartmentItem, DepartmentMemberItem } from '../../../types/api'
+import { DepartmentItem } from '../../../types/api'
 
 interface EventAllDepartmentMembersTableMobileProps {
   eventId: number | undefined | null
@@ -51,7 +51,7 @@ export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMe
     const map: Record<string, Record<number, string[]>> = {}
     if (!data) return map
     console.log('data', data)
-    for (const item of data as DepartmentMemberItem[]) {
+    for (const item of data) {
       const dateKey = item.membd_date ?? ''
       const deptId = item.membd_dep ?? 0
       const fio = item.fio ?? ''

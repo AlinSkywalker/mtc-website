@@ -5,6 +5,23 @@ info:
 servers:
   - url: /api
 paths:
+  /public/members/{id}:
+    get:
+      operationId: getPublicMember
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Public read-only member profile and activity records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicMember'
+        '400': { description: Invalid member ID }
+        '401': { description: Authentication required }
+        '404': { description: Member not found }
+        '500': { description: Database error }
   /current:
     get:
       operationId: getCurrentUser
@@ -466,6 +483,88 @@ components:
           schema:
             $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    PublicMember:
+      type: object
+      required: [fio, member_photo, ascents, training, exams, ranks, events]
+      properties:
+        fio: { type: string }
+        member_photo: { type: [string, 'null'] }
+        ascents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMemberAscent'
+        training:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMemberTraining'
+        exams:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMemberExam'
+        ranks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMemberRank'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMemberEvent'
+    PublicMemberAscent:
+      type: object
+      required: [id, asc_date, asc_typ, asc_ruk, asc_kolu, asc_times, asc_timesf, rout_name, rout_comp, mount_name, event_name]
+      properties:
+        id: { type: integer }
+        asc_date: { type: string }
+        asc_typ: { type: string }
+        asc_ruk: { type: [string, 'null'] }
+        asc_kolu: { type: [integer, 'null'] }
+        asc_times: { type: [string, 'null'] }
+        asc_timesf: { type: [string, 'null'] }
+        rout_name: { type: [string, 'null'] }
+        rout_comp: { type: [string, 'null'] }
+        mount_name: { type: [string, 'null'] }
+        event_name: { type: [string, 'null'] }
+    PublicMemberTraining:
+      type: object
+      required: [id, ascent_date, ascent_belay, labatr_name, labatr_sl, laba_name]
+      properties:
+        id: { type: integer }
+        ascent_date: { type: string }
+        ascent_belay: { type: string }
+        labatr_name: { type: [string, 'null'] }
+        labatr_sl: { type: [string, 'null'] }
+        laba_name: { type: [string, 'null'] }
+    PublicMemberExam:
+      type: object
+      required: [id, zach_name, zach_grade, zach_e1, zach_e2, zach_date, zach_note]
+      properties:
+        id: { type: integer }
+        zach_name: { type: string }
+        zach_grade: { type: string }
+        zach_e1: { type: [string, 'null'] }
+        zach_e2: { type: [string, 'null'] }
+        zach_date: { type: [string, 'null'] }
+        zach_note: { type: [string, 'null'] }
+    PublicMemberRank:
+      type: object
+      required: [id, type, ball, date_completion, date_pr, nomer_prik, gde_pris]
+      properties:
+        id: { type: integer }
+        type: { type: [string, 'null'] }
+        ball: { type: [string, 'null'] }
+        date_completion: { type: [string, 'null'] }
+        date_pr: { type: [string, 'null'] }
+        nomer_prik: { type: [string, 'null'] }
+        gde_pris: { type: [string, 'null'] }
+    PublicMemberEvent:
+      type: object
+      required: [id, event_name, event_desc, event_start, event_finish]
+      properties:
+        id: { type: integer }
+        event_name: { type: string }
+        event_desc: { type: [string, 'null'] }
+        event_start: { type: string }
+        event_finish: { type: string }
     EventWithHeadCoachStatus:
       type: object
       required: [id, isHeadCoach, status]

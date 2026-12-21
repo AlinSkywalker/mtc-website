@@ -1,9 +1,9 @@
-import type { MemberAscentItem } from '../../types/api'
+import type { AscentCardRow } from './ascentCardTypes'
 import { dateLabel, panel } from '../publicEvent/shared'
 import { Grade } from './AscentGrade'
 import { Times } from './AscentTimes'
 
-export function AscentCard({ row }: { row: MemberAscentItem }) {
+export function AscentCard({ row }: { row: AscentCardRow }) {
   const role = [row.asc_typ, row.asc_kolu != null ? `${row.asc_kolu} чел.` : null]
     .filter(Boolean)
     .join(' · ')

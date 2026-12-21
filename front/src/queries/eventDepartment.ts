@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import type {
   DepartmentItem,
   DepartmentMemberItem,
+  EventMemberDepartmentByDate,
   DepartPlanItem,
   DepartPlanJournalItem,
 } from '../types/api'
@@ -77,9 +78,9 @@ export function useFetchEventMemberDepartmentList({
   let fetchUrl = `/api/eventList/${eventId}/member/${memberId}/departmentByDate`
   return useQuery({
     queryKey: ['event', eventId, 'member', memberId, 'departmentByDate'],
-    queryFn: async (): Promise<DepartmentItem[]> => {
+    queryFn: async (): Promise<EventMemberDepartmentByDate[]> => {
       if (!eventId || !memberId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventMemberDepartmentByDate[]>(fetchUrl)
       return data
     },
   })

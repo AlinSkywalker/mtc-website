@@ -37,7 +37,7 @@ export const SummitDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchSummitDictionaryList()
 
-  const [rows, setRows] = useState<SummitDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<SummitDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

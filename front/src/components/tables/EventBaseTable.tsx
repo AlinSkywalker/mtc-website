@@ -72,7 +72,7 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
         nameField='base_m'
         hook={useFetchBaseForEvent as any}
         hookParams={hookParams}
-        value={params.value as string}
+        value={params.value}
       />
     )
   }

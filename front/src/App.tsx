@@ -6,6 +6,7 @@ import { ProfilePage } from './pages/ProfilePage'
 import { EventListPage } from './pages/EventListPage'
 import { PublicEventPage } from './pages/PublicEventPage'
 import { EventInfoPage } from './pages/EventInfoPage'
+import { PublicMemberPage } from './pages/PublicMemberPage'
 import { MemberInfoPage } from './pages/MemberInfoPage'
 import { MemberListPage } from './pages/MemberListPage'
 import { DictionaryPage } from './pages/DictionaryPage'
@@ -95,6 +96,14 @@ const App = () => {
                       <PublicRoute>
                         <PublicEventPage />
                       </PublicRoute>
+                    }
+                  />
+                  <Route
+                    path='/member/:id'
+                    element={
+                      <PrivateRoute>
+                        <PublicMemberPage />
+                      </PrivateRoute>
                     }
                   />
                   <Route

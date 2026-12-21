@@ -113,7 +113,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
       editable: true,
       renderEditCell: renderSelectHouseEditCell,
       valueGetter: (value: unknown, row: ExtendedBaseHouseRoomItem) => {
-        return value ? `${value}, ${(row as ExtendedBaseHouseRoomItem).base_name}` : ''
+        return value ? `${value}, ${row.base_name}` : ''
       },
     },
     {

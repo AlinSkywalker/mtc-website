@@ -1,3 +1,4 @@
+import type { PublicMember } from '../../queries/publicMember'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useFetchMemberAscentList } from '../../queries/member'
 import { Status } from '../publicEvent/Status'
@@ -6,9 +7,16 @@ import { AscentCard } from './AscentCard'
 
 const plurals = new Intl.PluralRules('ru')
 
-export function ProfileAscents({ memberId }: { memberId: number }) {
+export function ProfileAscents({
+  memberId,
+  records,
+}: {
+  memberId?: number
+  records?: PublicMember['ascents']
+}) {
   const desktop = useMediaQuery('(min-width:960px)')
-  const { data, isLoading, isError } = useFetchMemberAscentList(memberId)
+  const { data: privateRecords, isLoading, isError } = useFetchMemberAscentList(memberId)
+  const data = records ?? privateRecords
   if (!data?.length)
     return (
       <div className='club'>

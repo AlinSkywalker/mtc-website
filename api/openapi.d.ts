@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/public/members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/current": {
         parameters: {
             query?: never;
@@ -277,6 +293,61 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PublicMember: {
+            fio: string;
+            member_photo: string | null;
+            ascents: components["schemas"]["PublicMemberAscent"][];
+            training: components["schemas"]["PublicMemberTraining"][];
+            exams: components["schemas"]["PublicMemberExam"][];
+            ranks: components["schemas"]["PublicMemberRank"][];
+            events: components["schemas"]["PublicMemberEvent"][];
+        };
+        PublicMemberAscent: {
+            id: number;
+            asc_date: string;
+            asc_typ: string;
+            asc_ruk: string | null;
+            asc_kolu: number | null;
+            asc_times: string | null;
+            asc_timesf: string | null;
+            rout_name: string | null;
+            rout_comp: string | null;
+            mount_name: string | null;
+            event_name: string | null;
+        };
+        PublicMemberTraining: {
+            id: number;
+            ascent_date: string;
+            ascent_belay: string;
+            labatr_name: string | null;
+            labatr_sl: string | null;
+            laba_name: string | null;
+        };
+        PublicMemberExam: {
+            id: number;
+            zach_name: string;
+            zach_grade: string;
+            zach_e1: string | null;
+            zach_e2: string | null;
+            zach_date: string | null;
+            zach_note: string | null;
+        };
+        PublicMemberRank: {
+            id: number;
+            type: string | null;
+            ball: string | null;
+            date_completion: string | null;
+            date_pr: string | null;
+            nomer_prik: string | null;
+            gde_pris: string | null;
+        };
+        PublicMemberEvent: {
+            id: number;
+            event_name: string;
+            event_desc: string | null;
+            event_start: string;
+            event_finish: string;
+        };
         EventWithHeadCoachStatus: {
             id: number;
             status: components["schemas"]["EventStatus"];
@@ -425,6 +496,56 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getPublicMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public read-only member profile and activity records */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMember"];
+                };
+            };
+            /** @description Invalid member ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Member not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getCurrentUser: {
         parameters: {
             query?: never;

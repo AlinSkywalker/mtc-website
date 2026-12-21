@@ -72,7 +72,7 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows((data ?? []) as unknown as ExtendedEventItem[])
+    setRows(data ?? [])
   }, [data])
 
   const handleSaveNewItem = (item: ExtendedEventItem) => {

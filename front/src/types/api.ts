@@ -468,6 +468,13 @@ export interface DepartmentMemberItem {
   [key: string]: unknown
 }
 
+export interface EventMemberDepartmentByDate extends DepartmentMemberItem {
+  membd_date: string
+  existedDept: boolean
+  department?: string
+  depart_plan?: string
+}
+
 export interface DepartPlanItem {
   approved_st: import('../../../api/openapi').components['schemas']['DepartmentPlan']['approved_st']
   rout_mount?: number

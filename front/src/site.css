@@ -35,6 +35,7 @@
 @source "./components/memberTabs/ProfileRecords.tsx";
 @source "./components/forms/EquipmentForm.tsx";
 @source "./pages/PublicEventPage.tsx";
+@source "./pages/PublicMemberPage.tsx";
 @source "./components/SiteHero.tsx";
 @source "./components/SiteMenuLink.tsx";
 @source "./components/SiteNav.tsx";

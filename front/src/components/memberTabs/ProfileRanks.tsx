@@ -1,19 +1,27 @@
-import { useFetchMemberSportCategoryList } from '../../queries/member'
+import type { PublicMember } from '../../queries/publicMember'
 import type { MemberSportCategoryItem } from '../../types/api'
+import { useFetchMemberSportCategoryList } from '../../queries/member'
 import { dateLabel } from '../publicEvent/shared'
 import { Records } from './ProfileRecords'
 import { card, heading } from './profileQualificationStyles'
 import { Details } from './QualificationDetails'
 
-function rankTitle({ type, ball }: MemberSportCategoryItem) {
+function rankTitle({ type, ball }: MemberSportCategoryItem | PublicMember['ranks'][number]) {
   const value = String(ball ?? '').trim()
   if (!value) return type || '—'
   if (type === 'Разряд' && /^[123]$/.test(value)) return value + '-й разряд'
   return type && type !== 'Разряд' ? type + ' · ' + value : value
 }
 
-export function ProfileRanks({ memberId }: { memberId: number }) {
-  const query = useFetchMemberSportCategoryList(memberId)
+export function ProfileRanks({
+  memberId,
+  records,
+}: {
+  memberId?: number
+  records?: PublicMember['ranks']
+}) {
+  const privateQuery = useFetchMemberSportCategoryList(memberId)
+  const query = records ? { data: records, isLoading: false, isError: false } : privateQuery
   return (
     <Records kind='rank' query={query}>
       {query.data?.map((rank) => (

@@ -52,7 +52,7 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchBaseDictionaryList()
 
-  const [rows, setRows] = useState<BaseDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<BaseDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

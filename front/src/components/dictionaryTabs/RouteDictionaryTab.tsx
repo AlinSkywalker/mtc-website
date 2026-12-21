@@ -47,7 +47,7 @@ export const RouteDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchRouteDictionaryList()
 
-  const [rows, setRows] = useState<RouteDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<RouteDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

@@ -1,8 +1,8 @@
 import React from 'react'
 import Container from '@mui/material/Container'
 import { useFetchMember } from '../queries/member'
-import { useLocation } from 'react-router-dom'
-import { CircularProgress } from '@mui/material'
+import { Link, useLocation } from 'react-router-dom'
+import { Button, CircularProgress } from '@mui/material'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import Tabs from '@mui/material/Tabs'
@@ -16,7 +16,6 @@ import { MemberInfoForm } from '../components/forms/MemberInfoForm'
 import { MemberLabaAscentTab } from '../components/memberTabs/MemberLabaAscentTab'
 import { MemberEquipmentTab } from '../components/memberTabs/MemberEquipmentTab'
 import { MemberChartsTab } from '../components/memberTabs/MemberChartsTab'
-import type { MemberItem } from '../types/api'
 
 interface MemberTab {
   name: string
@@ -74,31 +73,30 @@ export const MemberInfoPage = () => {
 
   if (isLoading) {
     return (
-      <Container
-        maxWidth={false}
-        sx={{ height: '100vh', backgroundColor: 'background.default' }}
-      >
+      <Container maxWidth={false} sx={{ height: '100vh', backgroundColor: 'background.default' }}>
         <CircularProgress />
       </Container>
     )
   }
 
   return (
-    <Container
-      maxWidth={false}
-      sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}
-    >
-      <MemberInfoForm memberData={data as MemberItem | undefined} isLoading={isLoading} />
+    <Container maxWidth={false} sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
+      {data && (
+        <Button component={Link} to={`/member/${currentId}`} sx={{ my: 1 }}>
+          Публичная карточка
+        </Button>
+      )}
+      <MemberInfoForm memberData={data} isLoading={isLoading} />
       <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs onChange={handleChange} variant='scrollable' scrollButtons='auto' value={value}>
             {memberTabs.map((tab, index) => (
-              <Tab key={index} label={tab.label} value={index} />
+              <Tab key={tab.name} label={tab.label} value={index} />
             ))}
           </Tabs>
         </Box>
         {memberTabs.map((tab, index) => (
-          <TabPanel key={index} value={index} sx={{ p: '10px 0' }}>
+          <TabPanel key={tab.name} value={index} sx={{ p: '10px 0' }}>
             {value === index && tab.component}
           </TabPanel>
         ))}

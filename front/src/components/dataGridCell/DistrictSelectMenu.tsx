@@ -54,8 +54,8 @@ export function DistrictSelectMenu({
     returnType: 'arrayType',
   })
 
-  const regionMappedData = mapDictionaryData('regionDictionary', regionData as Record<string, unknown>[])
-  const districtMappedData = mapDictionaryData('districtDictionary', districtData as Record<string, unknown>[])
+  const regionMappedData = mapDictionaryData('regionDictionary', regionData)
+  const districtMappedData = mapDictionaryData('districtDictionary', districtData)
 
   const [regionAutocompleteOptions, setRegionAutocompleteOptions] = useState<MappedDictItem[]>(regionMappedData)
   const [regionAutocompleteValue, setRegionAutocompleteValue] = useState<MappedDictItem>({

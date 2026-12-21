@@ -3,7 +3,7 @@ import type { EventDetails, UpcomingEvent } from '../../queries/event'
 
 export type CardData = { guest: true; event: UpcomingEvent } | { guest: false; event: EventDetails }
 
-export function dateLabel(value?: string | Date, pattern = 'dd.MM.yyyy') {
+export function dateLabel(value?: string | Date | null, pattern = 'dd.MM.yyyy') {
   const date = typeof value === 'string' ? parseISO(value) : value
   return date && isValid(date) ? format(date, pattern) : '—'
 }

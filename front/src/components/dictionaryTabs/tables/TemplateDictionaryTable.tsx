@@ -31,7 +31,7 @@ export const TemplateDictionaryTable = ({ onRowSelectionModelChange }: TemplateD
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEquipmentTemplate()
 
-  const [rows, setRows] = useState<TemplateDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<TemplateDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

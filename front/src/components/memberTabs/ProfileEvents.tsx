@@ -1,11 +1,19 @@
+import type { PublicMember } from '../../queries/publicMember'
 import { Link } from 'react-router-dom'
 import { useFetchMemberEvent } from '../../queries/member'
 import { dateLabel } from '../publicEvent/shared'
 import { Records } from './ProfileRecords'
 import { card, heading } from './profileActivityStyles'
 
-export function ProfileEvents({ memberId }: { memberId: number }) {
-  const query = useFetchMemberEvent(memberId)
+export function ProfileEvents({
+  memberId,
+  records,
+}: {
+  memberId?: number
+  records?: PublicMember['events']
+}) {
+  const privateQuery = useFetchMemberEvent(memberId)
+  const query = records ? { data: records, isLoading: false, isError: false } : privateQuery
   return (
     <Records kind='events' query={query}>
       {query.data?.map((event) => (
@@ -13,7 +21,14 @@ export function ProfileEvents({ memberId }: { memberId: number }) {
           <Link className={`${card} h-full hover:border-primary`} to={`/event/${event.id}`}>
             <div className='flex flex-col gap-1'>
               <h3 className={heading}>{event.event_name}</h3>
-              <p className='truncate text-muted-foreground' title={event.event_desc}>
+              <p
+                className={
+                  records
+                    ? 'whitespace-pre-line text-muted-foreground'
+                    : 'truncate text-muted-foreground'
+                }
+                title={event.event_desc ?? undefined}
+              >
                 {event.event_desc || '—'}
               </p>
             </div>

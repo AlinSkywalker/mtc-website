@@ -84,7 +84,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   useEffect(() => {
     if (membersData) {
-      setMembersRows(membersData as MemberRow[])
+      setMembersRows(membersData)
     }
   }, [membersData])
 
@@ -95,7 +95,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   useEffect(() => {
     if (data) {
-      setRows(data as DepartmentDateRow[])
+      setRows(data)
     }
   }, [data])
 
@@ -259,7 +259,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
           onChange={handleChangeDepartmentSelect}
           value={selectedDepartment}
         >
-          {(departmentForMemberData as DepartmentForMemberItem[] | undefined)?.map((item, index) => (
+          {departmentForMemberData?.map((item, index) => (
             <MenuItem
               key={index}
               value={item.id}

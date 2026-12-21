@@ -73,7 +73,7 @@ export function MultiValueSelecWithGroupingtEditInputCell({
   const isSelected = (option: DictionaryOption) => personId?.includes(String(option.id))
 
   const groupedData = useMemo(() => {
-    const data = dictionaryData as DictionaryOption[] | undefined
+    const data = dictionaryData
     if (!data) return []
 
     const groups: Record<string, DictionaryOption[]> = {}

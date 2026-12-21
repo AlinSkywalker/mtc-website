@@ -38,7 +38,7 @@ export const ContractorDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchContractorDictionaryList()
 
-  const [rows, setRows] = useState<ContractorDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<ContractorDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

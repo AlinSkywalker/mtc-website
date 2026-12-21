@@ -111,7 +111,7 @@ export function Plans({
         />
       ) : (
         <div
-          style={{ '--plan-columns': visibleDepartments.length } as React.CSSProperties}
+          style={{ '--plan-columns': visibleDepartments.length }}
           className='md:max-w-[calc(102px+250px*var(--plan-columns))] md:overflow-x-auto md:rounded-lg md:border md:bg-white'
         >
           <table className='block w-full border-collapse text-left text-sm md:table md:min-w-[calc(100px+210px*var(--plan-columns))] md:table-fixed'>

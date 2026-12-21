@@ -12,7 +12,7 @@ const grades: Record<string, string> = {
   '6Б': 'bg-[#414d61] text-white',
 }
 
-export function Grade({ code }: { code?: string }) {
+export function Grade({ code }: { code?: string | null }) {
   if (!code) return <>—</>
   return (
     <span

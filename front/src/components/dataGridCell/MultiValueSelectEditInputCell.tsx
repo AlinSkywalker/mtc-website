@@ -69,7 +69,7 @@ export function MultiValueSelectEditInputCell({
     const dict = dictionaryData as unknown as Record<string, DictionaryItemForSelect> | undefined
     const newPersonName = valueArray.map((item) => dict?.[item]?.name ?? '')
     setPersonName(newPersonName)
-    setPersonId(valueArray as string[])
+    setPersonId(valueArray)
   }
   const handleWriteToRow = () => {
     apiRef.current.setEditCellValue({ id, field: displayNameField, value: personName.join(', ') })
@@ -92,7 +92,7 @@ export function MultiValueSelectEditInputCell({
         value={personId}
         onChange={handleChange as never}
         renderValue={(selected) => {
-          return (selected as string[]).map((item) => dict?.[item]?.name ?? '').join(', ')
+          return selected.map((item) => dict?.[item]?.name ?? '').join(', ')
         }}
         MenuProps={MenuProps}
         multiple

@@ -1,3 +1,4 @@
+import type { PublicMember } from '../../queries/publicMember'
 import { useFetchMemberLabaAscentList } from '../../queries/member'
 import { dateLabel } from '../publicEvent/shared'
 import { Records } from './ProfileRecords'
@@ -20,8 +21,15 @@ function gradeStyle(value: string) {
   }
 }
 
-export function ProfileTraining({ memberId }: { memberId: number }) {
-  const query = useFetchMemberLabaAscentList(memberId)
+export function ProfileTraining({
+  memberId,
+  records,
+}: {
+  memberId?: number
+  records?: PublicMember['training']
+}) {
+  const privateQuery = useFetchMemberLabaAscentList(memberId)
+  const query = records ? { data: records, isLoading: false, isError: false } : privateQuery
   return (
     <Records kind='training' query={query}>
       {query.data?.map((row) => {

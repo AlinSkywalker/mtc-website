@@ -34,7 +34,7 @@ export const EventDescriptionTab: React.FC<{ eventId: number | string | undefine
       ) : (
         <Grid container spacing={2}>
           <Card sx={{ minWidth: 275 }}>
-            <EventInfoForm eventData={eventData as any} isLoading={isLoading} readOnly={readOnly} />
+            <EventInfoForm eventData={eventData} isLoading={isLoading} readOnly={readOnly} />
           </Card>
         </Grid>
       )}

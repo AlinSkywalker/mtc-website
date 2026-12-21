@@ -12,7 +12,7 @@ import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
 import { GridEditInputCell } from '@mui/x-data-grid'
 import { MobileEventEquipmentTab } from './MobileEventEquipmentTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import type { EventEquipmentItem, EquipmentTemplateItem } from '../../types/api'
+import type { EventEquipmentItem } from '../../types/api'
 import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 
 interface EquipmentRow extends EventEquipmentItem {
@@ -171,7 +171,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
   const additionalButton = readOnly ? null : (
     <>
       <Select sx={{ width: 300 }} onChange={handleChangeTemplateSelect} value={selectedTemplate}>
-        {(templateData as EquipmentTemplateItem[] | undefined)?.map((item, index) => (
+        {templateData?.map((item, index) => (
           <MenuItem
             key={index}
             value={item.id}

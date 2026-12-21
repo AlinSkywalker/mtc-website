@@ -7,6 +7,7 @@ import check from '../assets/profile/check.svg'
 import arrow from '../assets/profile/arrow.svg'
 import edit from '../assets/profile/edit.svg'
 import './ProfilePage.css'
+import '../components/memberTabs/ProfileTabs.css'
 import { useState } from 'react'
 import apiClient from '../api/api'
 import { useFetchProfile } from '../queries/profile'
@@ -20,9 +21,8 @@ import { format } from 'date-fns'
 import { parsePhoneNumber } from 'react-phone-number-input'
 import { useSnackbar } from 'notistack'
 import { useQueryClient } from '@tanstack/react-query'
-import { useGetProfileTabs } from '../hooks/useGetProfileTabs'
+import { getProfileTabs } from '../hooks/getProfileTabs'
 import { useAuth } from '../hooks/useAuth'
-import type { MemberItem } from '../types/api'
 import { ProfileForm, type ProfileFormData } from '../components/forms/ProfileForm'
 
 export const ProfilePage = () => {
@@ -49,8 +49,8 @@ export const ProfilePage = () => {
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
   }
-  const currentMemberId = (data as MemberItem | undefined)?.id || 0
-  const tabs = useGetProfileTabs(currentMemberId)
+  const currentMemberId = data?.id || 0
+  const tabs = getProfileTabs(currentMemberId)
 
   if (isPending) return <p role='status'>Загружаем профиль…</p>
   if (isError || !data) return <p role='alert'>Не удалось загрузить профиль.</p>

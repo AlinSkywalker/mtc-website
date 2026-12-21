@@ -12,7 +12,7 @@ import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartm
 import { DataGrid, Toolbar, type GridRowSelectionModel } from '@mui/x-data-grid'
 import { useFetchLaboratoryRouteDictionaryList } from '../../../queries/dictionary'
 import { useFetchEventDepartPlanLabaAscent } from '../../../queries/eventDepartPlanLabaAscent'
-import type { LaboratoryRouteItem, EventMemberItem, EventDepartPlanLabaAscentItem } from '../../../types/api'
+import type { EventMemberItem } from '../../../types/api'
 
 interface PlanLabaAcceptDayDialogProps {
   eventId: number | undefined | null
@@ -84,7 +84,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
 
   React.useEffect(() => {
     setMemberRows(
-      (selectedDateDepartmentMembers as EventMemberItem[] | undefined)?.map((item) => ({
+      selectedDateDepartmentMembers?.map((item) => ({
         ...item,
         id: item.member_id as number,
       })) ?? [],
@@ -92,9 +92,9 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
   }, [selectedDateDepartmentMembers])
 
   useEffect(() => {
-    const labRoutes = laboratoryRouteData as LaboratoryRouteItem[] | undefined
-    const members = selectedDateDepartmentMembers as EventMemberItem[] | undefined
-    const labAscents = selectedDateDepartmentLabaAscents as EventDepartPlanLabaAscentItem[] | undefined
+    const labRoutes = laboratoryRouteData
+    const members = selectedDateDepartmentMembers
+    const labAscents = selectedDateDepartmentLabaAscents
 
     if (labRoutes?.length && members?.length) {
       const membersId: { [memberId: number]: MemberRoutes } = {}

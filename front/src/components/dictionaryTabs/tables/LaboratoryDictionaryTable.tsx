@@ -39,7 +39,7 @@ export const LaboratoryDictionaryTable = ({ onRowSelectionModelChange }: Laborat
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchLaboratoryDictionaryList()
 
-  const [rows, setRows] = useState<LaboratoryDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<LaboratoryDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

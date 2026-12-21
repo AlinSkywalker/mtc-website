@@ -44,7 +44,7 @@ export const EventFilesTab: React.FC = () => {
 
   const handleSaveNewItem = (data: FileRow) => {
     const formData = new FormData()
-    formData.append('event_file', (data.file as FileList | undefined)?.[0] as unknown as string)
+    formData.append('event_file', data.file?.[0] as unknown as string)
     formData.append('file_desc', data.file_desc ?? '')
     return apiClient.put(`/api/eventList/${numericEventId}/files`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

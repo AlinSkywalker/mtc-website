@@ -37,9 +37,9 @@ interface TemplateEquipDictionaryTableProps {
 
 export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquipDictionaryTableProps) => {
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchEquipmentTemplateEquip(selectedTemplate as any)
+  const { isLoading, data } = useFetchEquipmentTemplateEquip(selectedTemplate)
 
-  const [rows, setRows] = useState<TemplateEquipDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<TemplateEquipDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

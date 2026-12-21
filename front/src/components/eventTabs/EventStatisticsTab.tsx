@@ -10,10 +10,10 @@ export const EventStatisticsTab: React.FC = () => {
   const numericEventId = eventId ? Number(eventId) : undefined
   const { isLoading, data } = useFetchEventStatistics(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EventStatisticsItem[]>(data as EventStatisticsItem[] | undefined ?? [])
+  const [rows, setRows] = useState<EventStatisticsItem[]>(data ?? [])
 
   useEffect(() => {
-    setRows(data as EventStatisticsItem[] | undefined ?? [])
+    setRows(data ?? [])
   }, [data])
 
   const columns = [

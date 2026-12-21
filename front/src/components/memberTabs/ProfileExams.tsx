@@ -1,11 +1,19 @@
+import type { PublicMember } from '../../queries/publicMember'
 import { useFetchMemberExamList } from '../../queries/member'
 import { dateLabel } from '../publicEvent/shared'
 import { Records } from './ProfileRecords'
 import { card, heading, caption } from './profileQualificationStyles'
 import { Details } from './QualificationDetails'
 
-export function ProfileExams({ memberId }: { memberId: number }) {
-  const query = useFetchMemberExamList(memberId)
+export function ProfileExams({
+  memberId,
+  records,
+}: {
+  memberId?: number
+  records?: PublicMember['exams']
+}) {
+  const privateQuery = useFetchMemberExamList(memberId)
+  const query = records ? { data: records, isLoading: false, isError: false } : privateQuery
   return (
     <Records kind='exam' query={query}>
       {query.data?.map((exam) => (

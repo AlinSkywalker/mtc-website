@@ -45,7 +45,7 @@ export const LaboratoryRouteDictionaryTable = ({ selectedLaboratory }: Laborator
     laboratoryId: selectedLaboratory,
   })
 
-  const [rows, setRows] = useState<LaboratoryRouteDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<LaboratoryRouteDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

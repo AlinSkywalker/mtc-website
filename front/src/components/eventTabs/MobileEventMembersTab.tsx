@@ -130,7 +130,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
     return (
       <Card
         sx={{ margin: '12px 0', padding: 1.5, position: 'relative' }}
-        onClick={() => setExpandedItemId(isExpanded ? '' : memberItem.id as unknown as '')}
+        onClick={() => setExpandedItemId(isExpanded ? '' : memberItem.id)}
         key={memberItem.id}
       >
         {isAdmin && (
@@ -205,7 +205,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
         )}
       </Box>
       <Grid container sx={{ position: 'relative', minHeight: '100px', backgroundColor: '#fff' }}>
-        <Grid size={12}>{(data as EventMemberItem[] | undefined)?.map(renderMemberItem)}</Grid>
+        <Grid size={12}>{data?.map(renderMemberItem)}</Grid>
       </Grid>
 
       <Menu anchorEl={menuAnchorEl} open={isAdmin && Boolean(menuAnchorEl)} onClose={handleCloseMenu}>

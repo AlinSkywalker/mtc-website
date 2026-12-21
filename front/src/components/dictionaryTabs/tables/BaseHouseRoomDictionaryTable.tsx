@@ -47,7 +47,7 @@ export const BaseHouseRoomDictionaryTable = ({ selectedBase, selectedBaseHouse }
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchBaseHouseRoomDictionaryList(selectedBaseHouse as any)
 
-  const [rows, setRows] = useState<BaseHouseRoomDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<BaseHouseRoomDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

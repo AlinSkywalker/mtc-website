@@ -49,6 +49,7 @@ const eventChartsRouter = require("./event/eventCharts");
 
 
 const memberListRouter = require("./member/memberList");
+const publicMemberRouter = require("./member/publicMember");
 const memberExamRouter = require("./member/memberExam");
 const memberAscentRouter = require("./member/memberAscent");
 const memberSportCategoryRouter = require("./member/memberSportCategory");
@@ -180,6 +181,7 @@ eventEquipmentRouter(app, passport);
 eventChartsRouter(app, passport);
 
 memberListRouter(app, passport);
+publicMemberRouter(app, passport);
 memberExamRouter(app, passport);
 memberAscentRouter(app, passport);
 memberSportCategoryRouter(app, passport);

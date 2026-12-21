@@ -1,8 +1,8 @@
-import type { MemberAscentItem } from '../../types/api'
+import type { AscentCardRow } from './ascentCardTypes'
 import { dateLabel } from '../publicEvent/shared'
 import clock from '../../assets/profile/clock.svg'
 
-export function Times({ row }: { row: MemberAscentItem }) {
+export function Times({ row }: { row: Pick<AscentCardRow, 'asc_times' | 'asc_timesf'> }) {
   const start = dateLabel(row.asc_times, 'dd.MM.yyyy HH:mm')
   const summit = dateLabel(row.asc_timesf, 'dd.MM.yyyy HH:mm')
   if (start === '—' && summit === '—') return null

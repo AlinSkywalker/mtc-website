@@ -329,7 +329,7 @@ export const EditableTable = <T extends EditableRow>({
       <Grid size={12} sx={{ height: tableHeight }}>
         <DataGrid
           className={`editableTable ${className}  ${showPagination ? '' : 'withoutPagination'}`}
-          rows={rows as unknown as EditableRow[]}
+          rows={rows}
           columns={tableColumns}
           loading={isLoading}
           editMode='row'

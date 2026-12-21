@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { EventDetails } from '../../queries/event'
 import type { EventMemberItem } from '../../types/api'
 import { dateLabel, label, panel } from './shared'
@@ -5,7 +6,20 @@ import { Role } from './MemberRole'
 import { EditMember } from './EditMember'
 
 function priority(role?: string) {
-  return role === 'Инструктор' ? 0 : role === 'Спортсмен' ? 1 : 2
+  return role === 'Инструктор' ? 0 : 1
+}
+
+function renderMemberName({ fio, eventmemb_memb }: EventMemberItem, eventId: number) {
+  if (!eventmemb_memb || !fio) return fio || '—'
+
+  return (
+    <Link
+      to={`/member/${eventmemb_memb}?eventId=${eventId}`}
+      className='underline decoration-border underline-offset-4 hover:decoration-current'
+    >
+      {fio}
+    </Link>
+  )
 }
 
 export function MemberList({
@@ -59,7 +73,7 @@ export function MemberList({
           <tbody className='divide-y'>
             {people.map((m) => (
               <tr key={m.id} className='[&>td]:px-4 [&>td]:py-3.5'>
-                <td className='font-medium'>{m.fio}</td>
+                <td className='font-medium'>{renderMemberName(m, event.id)}</td>
                 <td className='text-muted-foreground'>{dateLabel(m.eventmemb_dates)}</td>
                 <td className='text-muted-foreground'>{dateLabel(m.eventmemb_datef)}</td>
                 <td>
@@ -80,7 +94,7 @@ export function MemberList({
           {people.map((m) => (
             <li className='flex items-center justify-between gap-3 px-4 py-3' key={m.id}>
               <div>
-                <p className='font-medium'>{m.fio}</p>
+                <p className='font-medium'>{renderMemberName(m, event.id)}</p>
                 <div className='mt-1 flex items-center gap-2 text-xs text-muted-foreground'>
                   <Role role={m.eventmemb_role} />
                   {m.gender === 'М' ? 'муж.' : m.gender === 'Ж' ? 'жен.' : ''}

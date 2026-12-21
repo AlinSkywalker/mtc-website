@@ -6,7 +6,11 @@ import {
   useFetchEventMemberDepartmentList,
   useFetchEventDepartmentListForMember,
 } from '../../../queries/eventDepartment'
-import type { EventMemberItem, DepartmentItem } from '../../../types/api'
+import type {
+  EventMemberItem,
+  DepartmentItem,
+  EventMemberDepartmentByDate,
+} from '../../../types/api'
 
 import {
   Box,
@@ -38,13 +42,6 @@ interface DepartmentForMemberItem extends DepartmentItem {
   depart_plans?: Record<string, string>
 }
 
-interface DepartmentDateRow extends DepartmentItem {
-  membd_date?: string
-  membd_dep?: number
-  depart_plan?: string
-  department?: string
-}
-
 export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | undefined | null }) => {
   const queryClient = useQueryClient()
   const [selectedMember, setSelectedMember] = useState<EventMemberItem | null>(null)
@@ -56,7 +53,7 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
 
   const filteredMembers = useMemo(() => {
     if (!membersData) return []
-    return (membersData as EventMemberItem[]).filter((m) => m.fio?.toLowerCase().includes(searchQuery.toLowerCase()))
+    return membersData.filter((m) => m.fio?.toLowerCase().includes(searchQuery.toLowerCase()))
   }, [membersData, searchQuery])
 
   // --- ДАННЫЕ: Детали выбранного участника ---
@@ -82,7 +79,10 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
     })
   }
 
-  const handleDateDepartmentChange = async (dateRow: DepartmentDateRow, newDepartmentValue: DepartmentForMemberItem | undefined) => {
+  const handleDateDepartmentChange = async (
+    dateRow: EventMemberDepartmentByDate,
+    newDepartmentValue: DepartmentForMemberItem | undefined,
+  ) => {
     const postedData = {
       ...dateRow,
       membd_dep: newDepartmentValue?.id ?? null,
@@ -163,7 +163,7 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
           <MenuItem value=''>
             <em>Выбрать для всех дат...</em>
           </MenuItem>
-          {(availableDepartments as DepartmentForMemberItem[] | undefined)?.map((item) => (
+          {availableDepartments?.map((item) => (
             <MenuItem key={item.id} value={item.id}>
               {`${item.depart_tip} ${item.depart_name}`}
             </MenuItem>
@@ -181,7 +181,7 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
 
       {/* Список дат (вместо правого DataGrid) */}
       <Stack spacing={1.5} sx={{ px: 2 }}>
-        {(departmentDatesData as DepartmentDateRow[] | undefined)?.map((dateRow) => {
+        {departmentDatesData?.map((dateRow) => {
           const currentPlan = dateRow.department ? dateRow.depart_plan || 'Нет плана' : 'Нет плана'
 
           return (
@@ -200,7 +200,7 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
                 displayEmpty
                 value={dateRow.membd_dep || ''}
                 onChange={(e) => {
-                  const dept = (availableDepartments as DepartmentForMemberItem[] | undefined)?.find((d) => d.id === Number(e.target.value))
+                  const dept = availableDepartments?.find((d) => d.id === Number(e.target.value))
                   handleDateDepartmentChange(dateRow, dept)
                 }}
                 sx={{ mb: 1 }}
@@ -208,7 +208,7 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
                 <MenuItem value=''>
                   <em>Не выбрано</em>
                 </MenuItem>
-                {(availableDepartments as DepartmentForMemberItem[] | undefined)?.map((item) => (
+                {availableDepartments?.map((item) => (
                   <MenuItem key={item.id} value={item.id}>
                     {item.depart_name}
                   </MenuItem>

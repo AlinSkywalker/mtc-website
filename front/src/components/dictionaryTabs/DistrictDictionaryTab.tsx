@@ -36,7 +36,7 @@ export const DistrictDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchDistrictDictionaryList()
 
-  const [rows, setRows] = useState<DistrictDictionaryRow[]>([] as any)
+  const [rows, setRows] = useState<DistrictDictionaryRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   useEffect(() => {

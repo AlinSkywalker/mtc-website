@@ -63,7 +63,7 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   React.useEffect(() => {
-    setRows((data ?? []) as unknown as ExtendedDepartmentItem[])
+    setRows(data ?? [])
   }, [data])
 
   const handleSaveNewItem = (item: ExtendedDepartmentItem) => {

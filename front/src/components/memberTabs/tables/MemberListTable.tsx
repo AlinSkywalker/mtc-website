@@ -8,7 +8,7 @@ import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
-import { sizeClothOptions, sizeShoeOptions, type ClothSize, type ShoeSize } from '../../../constants'
+import { sizeClothOptions, sizeShoeOptions } from '../../../constants'
 import { checkboxColumnType } from '../../dataGridCell/GridEditCheckboxCell'
 import type { MemberItem } from '../../../types/api'
 import type { GridCellParams, GridColDef, GridRowId } from '@mui/x-data-grid'
@@ -26,8 +26,8 @@ const defaultItem: Omit<MemberRow, 'id'> = {
   tel_1: '',
   tel_2: '',
   memb_email: '',
-  size_cloth: '?' as ClothSize,
-  size_shoe: '?' as ShoeSize,
+  size_cloth: '?',
+  size_shoe: '?',
   date_birth: '',
   memb: false,
 }

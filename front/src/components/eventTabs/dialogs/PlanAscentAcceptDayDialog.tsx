@@ -9,13 +9,14 @@ import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import FormGroup from '@mui/material/FormGroup'
 import IconButton from '@mui/material/IconButton'
-import { useQueryClient } from '@tanstack/react-query'
-import React, { useEffect, type Dispatch, type SetStateAction } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { enqueueSnackbar } from 'notistack'
+import React, { type Dispatch, type SetStateAction } from 'react'
 import apiClient from '../../../api/api'
 import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartment'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
 import { format } from 'date-fns'
-import type { EventMemberItem } from '../../../types/api'
+import { SERVER_REQUEST_ERROR } from '../../../constants'
 
 interface PlanAscentAcceptDayDialogProps {
   eventId: number | undefined | null
@@ -36,63 +37,60 @@ export const PlanAscentAcceptDayDialog: React.FC<PlanAscentAcceptDayDialogProps>
 }) => {
   const queryClient = useQueryClient()
 
-  const [state, setState] = React.useState<Record<number, boolean>>({})
+  const [excludedMemberIds, setExcludedMemberIds] = React.useState(() => new Set<number>())
   const [start, setStart] = React.useState<Date | null>(null)
   const [finish, setFinish] = React.useState<Date | null>(null)
 
-  const { data: selectedDateDepartmentMembers } = useFetchEventDepartmentMemberList({
+  const members = useFetchEventDepartmentMemberList({
     eventId,
     departmentId,
     selectedDate,
   })
 
-  useEffect(() => {
-    const membersId =
-      (selectedDateDepartmentMembers as EventMemberItem[] | undefined)?.reduce(
-        (acc, item) => ({ ...acc, [item.member_id as number]: true }),
-        {} as Record<number, boolean>,
-      ) || {}
-    setState(membersId)
-  }, [selectedDateDepartmentMembers])
+  const participants =
+    members.data?.flatMap(({ id, member_id, member_fio }) =>
+      typeof member_id === 'number' ? [{ id, memberId: member_id, name: member_fio }] : [],
+    ) ?? []
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setState((prev) => ({
-      ...prev,
-      [event.target.name]: event.target.checked,
-    }))
+  const handleChange = (memberId: number, checked: boolean) => {
+    setExcludedMemberIds((previous) => {
+      const next = new Set(previous)
+      if (checked) next.delete(memberId)
+      else next.add(memberId)
+      return next
+    })
   }
 
-  const handleAcceptDay = () => {
-    const acceptedMember: number[] = []
-    Object.entries(state).forEach(([id, checked]) => {
-      if (checked) {
-        acceptedMember.push(Number(id))
-      }
-    })
-    const postData = {
-      acceptedMember,
-      start: start ? format(start, 'yyyy-MM-dd HH:mm:ss') : null,
-      finish: finish ? format(finish, 'yyyy-MM-dd HH:mm:ss') : null,
-    }
-    apiClient
-      .post(
+  const handleClose = () => setOpen(false)
+
+  const accept = useMutation({
+    mutationFn: async () => {
+      const acceptedMember = new Set(participants.map(({ memberId }) => memberId))
+      excludedMemberIds.forEach((memberId) => acceptedMember.delete(memberId))
+      await apiClient.post(
         `/api/eventList/${eventId}/department/${departmentId}/plan/${selectedPlan?.id}/accept`,
-        postData,
+        {
+          acceptedMember: [...acceptedMember],
+          start: start ? format(start, 'yyyy-MM-dd HH:mm:ss') : null,
+          finish: finish ? format(finish, 'yyyy-MM-dd HH:mm:ss') : null,
+        },
       )
-      .then((res) => {
+    },
+    onSuccess: async () => {
+      await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
-        })
+        }),
         queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
-        })
-        handleClose()
-      })
-  }
-
-  const handleClose = () => {
-    setOpen(false)
-  }
+        }),
+      ])
+      handleClose()
+    },
+    onError: () => {
+      enqueueSnackbar(SERVER_REQUEST_ERROR, { variant: 'error' })
+    },
+  })
 
   return (
     <Dialog onClose={handleClose} open={open}>
@@ -132,17 +130,16 @@ export const PlanAscentAcceptDayDialog: React.FC<PlanAscentAcceptDayDialogProps>
         <Box sx={{ display: 'flex' }}>
           <FormControl component='fieldset' variant='standard'>
             <FormGroup>
-              {(selectedDateDepartmentMembers as (EventMemberItem & { member_fio: string; member_id: number })[] | undefined)?.map((item, index) => (
+              {participants.map(({ id, memberId, name }) => (
                 <FormControlLabel
-                  key={index}
+                  key={id}
                   control={
                     <Checkbox
-                      checked={!!state[item.member_id]}
-                      onChange={handleChange}
-                      name={String(item.member_id)}
+                      checked={!excludedMemberIds.has(memberId)}
+                      onChange={(_, checked) => handleChange(memberId, checked)}
                     />
                   }
-                  label={item.member_fio as string}
+                  label={name}
                 />
               ))}
             </FormGroup>
@@ -151,7 +148,13 @@ export const PlanAscentAcceptDayDialog: React.FC<PlanAscentAcceptDayDialogProps>
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose}>Отмена</Button>
-        <Button onClick={handleAcceptDay} autoFocus>
+        <Button
+          onClick={() => accept.mutate()}
+          disabled={
+            !eventId || !departmentId || !selectedPlan?.id || !members.isSuccess || accept.isPending
+          }
+          autoFocus
+        >
           Зачесть
         </Button>
       </DialogActions>

@@ -24,12 +24,12 @@ export const MobileEventEquipmentTab: React.FC<{ data?: EquipmentItem[] }> = ({ 
       <>
         {displayType && (
           <Typography variant='h5' sx={{ fontSize: '19px', fontWeight: 'bold' }}>
-            {item.type as string}
+            {item.type}
           </Typography>
         )}
         {displayEquipType && (
           <Typography variant='h5' sx={{ fontSize: '17px', fontWeight: 'bold' }}>
-            {item.equip_type as string}
+            {item.equip_type}
           </Typography>
         )}
         <Grid container sx={{ alignItems: 'center' }}>
