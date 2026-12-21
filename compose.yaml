@@ -1,12 +1,17 @@
 services:
   back:
-    build: ./back
-    env_file: ./back/.env.production
+    image: mtc-back:local
+    pull_policy: never
+    env_file: ./.env.production
     environment:
       TZ: ${MTC_TZ:-Europe/Moscow}
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
-      - ./back/uploads_mtc:/app/uploads_mtc
+      - type: bind
+        source: ./uploads_mtc
+        target: /app/uploads_mtc
+        bind:
+          create_host_path: false
     init: true
     restart: unless-stopped
