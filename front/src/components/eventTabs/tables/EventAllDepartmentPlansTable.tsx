@@ -27,7 +27,7 @@ interface EventAllDepartmentPlansTableProps {
   eventStart: string
   eventFinish: string
   eventDistrict?: number
-  closed: boolean
+  readOnly: boolean
 }
 
 export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTableProps> = ({
@@ -35,7 +35,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
   eventStart,
   eventFinish,
   eventDistrict,
-  closed,
+  readOnly,
 }) => {
   const { data } = useFetchEventAllDepartmentPlanList(eventId)
   const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
@@ -70,7 +70,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
       (plan) => plan.department === department.id && plan.start === date,
     )
     const canManage =
-      !closed && (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
+      !readOnly && (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
 
     const renderPlanPlace = (plan: DepartPlanItem) => {
       if (plan?.type === 'Занятие' || plan?.type === 'Отдых' || plan?.type === 'Подход/отход') {
@@ -120,7 +120,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
               )}
             </Grid>
           ))
-        ) : !closed && isAdmin && isDepartmentActiveOn(department, date) ? (
+        ) : !readOnly && isAdmin && isDepartmentActiveOn(department, date) ? (
           <Button
             variant='outlined'
             size='small'
@@ -198,7 +198,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
         date={selectedDate ?? ''}
         plan={selectedPlan}
         fixedDistrict={eventDistrict ? [eventDistrict] : undefined}
-        open={!closed && dialogOpen}
+        open={!readOnly && dialogOpen}
         setOpen={setDialogOpen}
       />
     </Grid>

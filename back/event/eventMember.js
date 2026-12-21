@@ -3,7 +3,7 @@ const pool = require("../mysql");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { requireEventManager, inOpenEvent } = require("./eventWrite");
+const { requireEventManager, inWritableEvent } = require("./eventWrite");
 
 const uploadDirectory = (eventId) => `uploads_mtc/event/${eventId}/members`;
 
@@ -149,7 +149,7 @@ const eventMemberRouter = (app, passport) => {
       const uploads = {};
       let result;
       try {
-        result = await inOpenEvent(eventId, async connection => {
+        result = await inWritableEvent(req, async connection => {
           await storeMemberUploads(req, data.fio, uploads);
           const [created] = await connection.query(
             `INSERT INTO eventmemb
@@ -189,7 +189,7 @@ const eventMemberRouter = (app, passport) => {
       const replacedFiles = [];
       let result;
       try {
-        result = await inOpenEvent(eventId, async (connection) => {
+        result = await inWritableEvent(req, async (connection) => {
           const [[previous]] = await connection.query(
             "SELECT * FROM eventmemb WHERE id = ? AND eventmemb_even = ? FOR UPDATE",
             [memberId, eventId]
@@ -243,7 +243,7 @@ const eventMemberRouter = (app, passport) => {
     async (req, res) => {
       const { eventId, memberId } = req.params;
       if (!/^[1-9]\d*$/.test(memberId)) return res.sendStatus(400);
-      const [result] = await inOpenEvent(eventId, connection => connection.execute(
+      const [result] = await inWritableEvent(req, connection => connection.execute(
         "DELETE FROM eventmemb WHERE id = ? AND eventmemb_even = ?", [memberId, eventId]
       ));
       if (!result.affectedRows) return res.sendStatus(404);

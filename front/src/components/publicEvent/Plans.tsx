@@ -24,10 +24,10 @@ export function Plans({
 }) {
   const { data, isLoading, isError, refetch } = useFetchEventAllDepartmentPlanList(event.id)
   const {
-    userInfo: { memberId },
+    userInfo: { memberId, role },
   } = useAuth()
-  const open = event.status !== 'closed'
-  const canApprove = useCanManageEvent(event) && open
+  const canWrite = role === 'ADMIN_ROLE' || event.status !== 'closed'
+  const canApprove = useCanManageEvent(event) && canWrite
   const today = startOfToday()
   const [all, setAll] = useState(() => new Date(event.event_finish) < today)
   const [departmentId, setDepartmentId] = useState('')
@@ -180,7 +180,7 @@ export function Plans({
                           departmentActive={isDepartmentActiveOn(d, iso)}
                           canApprove={canApprove}
                           canManage={
-                            open && (canApprove || (memberId > 0 && memberId === d.depart_inst))
+                            canWrite && (canApprove || (memberId > 0 && memberId === d.depart_inst))
                           }
                           select={select}
                         />
@@ -193,7 +193,7 @@ export function Plans({
           </table>
         </div>
       )}
-      {open && selection?.kind === 'edit' && (
+      {canWrite && selection?.kind === 'edit' && (
         <EventDepartmentPlanDialog
           publicDepartment={departments.find((d) => d.id === selection.departmentId)}
           eventId={event.id}
@@ -205,7 +205,7 @@ export function Plans({
           setOpen={() => select(undefined)}
         />
       )}
-      {open && selection?.kind === 'result' && (
+      {canWrite && selection?.kind === 'result' && (
         <PlanResultDialog
           publicView
           eventId={event.id}

@@ -5,7 +5,7 @@ const { eventalp } = require("./schemas/eventalpSchema");
 const { eventmemb } = require("./schemas/eventmembSchema");
 const { member } = require("./schemas/memberSchema");
 const { eventHeadCoach } = require("./event/headCoach");
-const { assertOpenEvent, EventWriteError } = require("./event/eventWrite");
+const { assertEventWritable, EventWriteError } = require("./event/eventWrite");
 
 const applicationAccepted = sql`(coalesce(${applications.accepted}, 0) <> 0)`;
 const departmentLimits = new Map([["СО", 10], ["НП", 6], ["УТ", 5], ["СС", 5], ["СМ", 5]]);
@@ -209,7 +209,7 @@ module.exports = function applicationRouter(app, passport) {
         .innerJoin(eventalp, eq(eventalp.id, applications.event))
         .where(and(eq(applications.id, id), coachScope(req.user))).for("update");
       if (!row) return null;
-      assertOpenEvent(row);
+      assertEventWritable(row, req.user);
       if (row.accepted) return { affectedRows: 0, insertId: 0 };
 
       // Serialize capacity checks for the same department before locking the participant.

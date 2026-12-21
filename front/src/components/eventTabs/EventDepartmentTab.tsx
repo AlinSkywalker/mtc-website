@@ -38,7 +38,7 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
           eventId={event.id}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
-          readOnly={!isAdmin || closed}
+          readOnly={!isAdmin}
         />
       ),
     },
@@ -80,12 +80,12 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
           eventDistrict={event.raion_id_list}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
-          closed={closed}
+          readOnly={closed && !isAdmin}
         />
       ),
     },
   ]
-  if (!isAdmin || closed) tabs.splice(1, 1)
+  if (!isAdmin) tabs.splice(1, 1)
   const currentTab = tabs.findIndex((tab) => `${basePath}${tab.path}` === location.pathname)
   return (
     <>
@@ -101,7 +101,7 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
         </Tabs>
       </Box>
       <Routes>
-        {closed && (
+        {closed && !isAdmin && (
           <Route path='/depMembers' element={<Navigate replace to={`${basePath}/depMembersView`} />} />
         )}
         {tabs.map((tab, index) => (

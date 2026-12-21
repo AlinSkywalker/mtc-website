@@ -9,9 +9,11 @@ import {
 import { MobileTableItem } from '../MobileTableItem'
 import { format, parseISO } from 'date-fns'
 import type { ApplicationListItem } from '../../types/api'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 
 export const MobileApplicationListTable = () => {
   const { data } = useFetchApplicationList()
+  const isAdmin = useIsAdmin()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -31,6 +33,7 @@ export const MobileApplicationListTable = () => {
     const dateStart = format(parseISO(item.date_start || ''), 'dd.MM.yyyy')
     const dateFinish = format(parseISO(item.date_finish || ''), 'dd.MM.yyyy')
     const applicationDate = format(parseISO(item.created_date || ''), 'dd.MM.yyyy')
+    const canAccept = !item.accepted && (isAdmin || item.event_status !== 'closed')
 
     return (
       <MobileTableItem id={item.id} key={item.id}>
@@ -52,8 +55,8 @@ export const MobileApplicationListTable = () => {
         <Typography>
           <b>Тип отделения:</b> {item.department_type}
         </Typography>
-        {!item.accepted && item.event_status === 'closed' && <Typography>Мероприятие закрыто</Typography>}
-        {!item.accepted && item.event_status !== 'closed' && (
+        {!item.accepted && !canAccept && <Typography>Мероприятие закрыто</Typography>}
+        {canAccept && (
           <Grid
             container
             alignItems={'center'}

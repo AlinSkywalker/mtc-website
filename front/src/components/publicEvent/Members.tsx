@@ -7,10 +7,12 @@ import { useCanManageEvent } from './EventEditor'
 import { MemberEditor } from './MemberEditor'
 import { Status } from './Status'
 import { MemberList } from './MemberList'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 
 export function Members({ event }: { event: EventDetails }) {
   const { data, isLoading, isError, refetch } = useFetchEventMemberList(event.id)
-  const canManage = useCanManageEvent(event) && event.status !== 'closed'
+  const isAdmin = useIsAdmin()
+  const canManage = useCanManageEvent(event) && (isAdmin || event.status !== 'closed')
   const [editing, setEditing] = useState<EventMemberItem | null>()
   return (
     <>

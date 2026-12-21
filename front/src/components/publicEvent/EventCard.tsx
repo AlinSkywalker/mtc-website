@@ -16,6 +16,7 @@ import { LoginPrompt } from './LoginPrompt'
 import { useCanManageEvent } from './EventEditor'
 import { Distribution } from './distribution/Distribution'
 import { DistributionCount } from './distribution/DistributionCount'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 
 const tabs = [
   ['', 'Описание'],
@@ -34,6 +35,8 @@ const departmentTabs = [
 
 export function EventCard({ guest, event, levels }: CardData & { levels?: string[] }) {
   const canManage = useCanManageEvent(guest ? {} : event) && !guest
+  const isAdmin = useIsAdmin()
+  const canDistribute = canManage && (isAdmin || event.status !== 'closed')
   const visibleDepartmentTabs = canManage
     ? [...departmentTabs, ['distribution', 'Распределение'] as const]
     : departmentTabs
@@ -75,10 +78,10 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
         return <Members key={event.id} event={event} />
       case 'department':
         return distribution ? (
-          event.status === 'closed' ? (
-            <Departments key={event.id} event={event} view='depMembersView' />
-          ) : (
+          canDistribute ? (
             <Distribution eventId={event.id} />
+          ) : (
+            <Departments key={event.id} event={event} view='depMembersView' />
           )
         ) : (
           <Departments key={event.id} event={event} view={subtab} />
@@ -122,7 +125,7 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
                 to={`${base}/department/${key}`}
               >
                 {name}
-                {key === 'distribution' && event.status !== 'closed' && (
+                {key === 'distribution' && canDistribute && (
                   <DistributionCount eventId={event.id} />
                 )}
               </Link>

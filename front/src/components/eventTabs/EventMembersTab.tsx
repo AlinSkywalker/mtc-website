@@ -46,9 +46,9 @@ const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventMembersTab: React.FC<{ eventId: number | string | undefined; closed: boolean }> = ({ eventId, closed }) => {
+export const EventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
   const isAdmin = useIsAdmin()
-  const readOnly = !isAdmin || closed
+  const readOnly = !isAdmin
   const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)

@@ -1,5 +1,5 @@
 const requirePlanAccess = require("./requirePlanAccess");
-const { inOpenEvent } = require("./eventWrite");
+const { inWritableEvent } = require("./eventWrite");
 // Load the MySQL pool connection
 const pool = require("../mysql")
 
@@ -22,11 +22,11 @@ const eventDepartPlanLabaAscentRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
     async (req, res) => {
-      const { eventId, departmentId, planId } = req.params;
+      const { departmentId, planId } = req.params;
       const { withAccept } = req.query;
       const { data, ascent_date } = req.body;
       if (!Array.isArray(data) || !data.length) return res.sendStatus(400);
-      const saved = await inOpenEvent(eventId, async connection => {
+      const saved = await inWritableEvent(req, async connection => {
         const [[plan]] = await connection.execute(
           "SELECT id FROM depart_plan WHERE id = ? AND department = ? FOR UPDATE", [planId, departmentId]
         );

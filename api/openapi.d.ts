@@ -551,7 +551,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The event is closed. Changes to its participants, department assignments, and plans are blocked. */
+            /** @description The event is closed. Only administrators can change its participants, department assignments, and plans. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -720,7 +720,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The event is closed or the plan has been accepted or approved */
+            /** @description The plan has been accepted or approved */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -789,7 +789,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The event is closed */
+            /** @description The event is closed and the caller is not an administrator */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1141,7 +1141,7 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["ApplicationError"];
-            /** @description The event is closed */
+            /** @description The event is closed and the caller is not an administrator */
             409: components["responses"]["ApplicationError"];
             500: components["responses"]["ApplicationError"];
         };

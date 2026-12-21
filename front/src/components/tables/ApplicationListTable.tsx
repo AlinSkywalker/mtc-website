@@ -6,6 +6,7 @@ import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { DEPARTMENT_TYPE_ARRAY } from '../../constants'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 import {
   acceptApplication,
   createApplication,
@@ -37,6 +38,7 @@ const validationSchema = Yup.object({
 
 export const ApplicationListTable = () => {
   const { isLoading, data } = useFetchApplicationList()
+  const isAdmin = useIsAdmin()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -96,7 +98,8 @@ export const ApplicationListTable = () => {
   const renderAcceptButtonCell = (params: GridCellParams) => {
     const buttonElement = React.useRef<HTMLButtonElement>(null)
 
-    if (!params.row.accepted && params.row.event_status === 'closed') return 'Мероприятие закрыто'
+    if (!params.row.accepted && !isAdmin && params.row.event_status === 'closed')
+      return 'Мероприятие закрыто'
     if (!params.row.accepted) {
       return (
         <Button

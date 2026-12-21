@@ -39,16 +39,18 @@ class EventWriteError extends Error {
   }
 }
 
-function assertOpenEvent(event) {
+function assertEventWritable(event, user) {
   if (!event) throw new EventWriteError(404, "Мероприятие не найдено");
-  if (event.status === "closed") throw new EventWriteError(409, "Мероприятие закрыто");
+  if (event.status === "closed" && user.user_role !== "ADMIN_ROLE") {
+    throw new EventWriteError(409, "Мероприятие закрыто");
+  }
 }
 
-function inOpenEvent(eventId, work) {
+function inWritableEvent(req, work) {
   return inTransaction(async connection => {
-    // Keep the event open until the write commits. Closing waits for active writers.
-    const [[event]] = await connection.execute("SELECT status FROM eventalp WHERE id = ? FOR SHARE", [eventId]);
-    assertOpenEvent(event);
+    // The event status cannot change until the write commits.
+    const [[event]] = await connection.execute("SELECT status FROM eventalp WHERE id = ? FOR SHARE", [req.params.eventId]);
+    assertEventWritable(event, req.user);
     return work(connection);
   });
 }
@@ -58,4 +60,4 @@ function handleEventWriteError(error, req, res, next) {
   res.status(error.status).json({ success: false, message: error.message });
 }
 
-module.exports = { requireEventManager, inTransaction, inOpenEvent, assertOpenEvent, EventWriteError, handleEventWriteError };
+module.exports = { requireEventManager, inTransaction, inWritableEvent, assertEventWritable, EventWriteError, handleEventWriteError };

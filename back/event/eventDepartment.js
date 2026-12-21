@@ -1,7 +1,7 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
-const { requireEventManager, inOpenEvent } = require("./eventWrite");
+const { requireEventManager, inWritableEvent } = require("./eventWrite");
 
 const getDeptPlanDescription = (deptPlan) => {
   const {
@@ -72,7 +72,7 @@ const eventDepartmentRouter = (app, passport) => {
     async (req, res) => {
       const { eventId } = req.params;
       const { depart_tip, depart_datef, depart_dates, depart_name, depart_inst } = req.body;
-      const [result] = await inOpenEvent(eventId, connection => connection.query(
+      const [result] = await inWritableEvent(req, connection => connection.query(
         `INSERT INTO depart (depart_event, depart_tip, depart_datef, depart_dates, depart_name, depart_inst)
          VALUES (?, ?, ?, ?, ?, ?)`,
         [eventId, depart_tip, depart_datef, depart_dates, depart_name, depart_inst || null]
@@ -88,7 +88,7 @@ const eventDepartmentRouter = (app, passport) => {
       const { eventId, departmentId } = req.params;
       if (!/^[1-9]\d*$/.test(departmentId)) return res.sendStatus(400);
       const { depart_tip, depart_datef, depart_dates, depart_name, depart_inst } = req.body;
-      const result = await inOpenEvent(eventId, async (connection) => {
+      const result = await inWritableEvent(req, async (connection) => {
         const [[previous]] = await connection.query(
           "SELECT depart_dates, depart_datef FROM depart WHERE id = ? AND depart_event = ? FOR UPDATE",
           [departmentId, eventId]
@@ -119,7 +119,7 @@ const eventDepartmentRouter = (app, passport) => {
     async (req, res) => {
       const { eventId, departmentId } = req.params;
       if (!/^[1-9]\d*$/.test(departmentId)) return res.sendStatus(400);
-      const [result] = await inOpenEvent(eventId, connection => connection.execute(
+      const [result] = await inWritableEvent(req, connection => connection.execute(
         "DELETE FROM depart WHERE id = ? AND depart_event = ?", [departmentId, eventId]
       ));
       if (!result.affectedRows) return res.sendStatus(404);
@@ -335,7 +335,7 @@ const eventDepartmentRouter = (app, passport) => {
       const selectedDates = [...new Set(dates)].sort();
       const first = selectedDates[0];
       const last = selectedDates.at(-1);
-      const status = await inOpenEvent(eventId, async (connection) => {
+      const status = await inWritableEvent(req, async (connection) => {
         // Lock the department before the participant, matching department date edits.
         if (departmentId !== null) {
           const [[department]] = await connection.query(
@@ -391,7 +391,7 @@ const eventDepartmentRouter = (app, passport) => {
         return res.sendStatus(400);
       }
 
-      const status = await inOpenEvent(eventId, async connection => {
+      const status = await inWritableEvent(req, async connection => {
         let department;
         if (departmentId !== null) {
           [[department]] = await connection.execute(

@@ -20,6 +20,7 @@ export function ApplicationCard({
   const client = useQueryClient()
   const accepted = !!item.accepted
   const closed = item.event_status === 'closed'
+  const canAccept = !accepted && (admin || !closed)
   const applicant = item.fio || `Участник №${item.member}`
   const accept = useMutation({
     mutationFn: () => acceptApplication(item.id),
@@ -73,7 +74,7 @@ export function ApplicationCard({
         </div>
       </dl>
       <div className='flex flex-wrap items-center gap-2 border-t pt-2.5'>
-        {!accepted && !closed && (
+        {canAccept && (
           <Button
             type='button'
             className='h-11 flex-1'

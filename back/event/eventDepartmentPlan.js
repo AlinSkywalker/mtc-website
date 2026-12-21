@@ -1,6 +1,6 @@
 const requirePlanAccess = require("./requirePlanAccess");
 const { eventHeadCoachQuery } = require("./headCoach");
-const { inOpenEvent } = require("./eventWrite");
+const { inWritableEvent } = require("./eventWrite");
 // Load the MySQL pool connection
 const pool = require("../mysql");
 
@@ -42,7 +42,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
       const isAdmin = req.user.user_role === "ADMIN_ROLE";
       if (!isAdmin && !memberId) return res.sendStatus(403);
       const headCoach = eventHeadCoachQuery("e", memberId ?? null);
-      const [result] = await inOpenEvent(eventId, connection => connection.query(
+      const [result] = await inWritableEvent(req, connection => connection.query(
         `UPDATE depart_plan dp
          JOIN depart d ON d.id = dp.department
          JOIN eventalp e ON e.id = d.depart_event
@@ -142,7 +142,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
     async (req, res) => {
       const { eventId, departmentId } = req.params;
       const { route, start, ob_agreement, type, laba, ascent_head, program_id_list, place, comment } = req.body;
-      const saved = await inOpenEvent(eventId, async connection => {
+      const saved = await inWritableEvent(req, async connection => {
         const [result] = await connection.query(
           `INSERT INTO depart_plan (department, route, start, ob_agreement, type, laba, ascent_head, place, comment)
            SELECT id, ?, ?, ?, ?, ?, ?, ?, ? FROM depart WHERE id = ? AND depart_event = ?`,
@@ -165,9 +165,9 @@ const eventDepartmentPlanRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
     async (req, res) => {
-      const { eventId, departmentId, id } = req.params;
+      const { departmentId, id } = req.params;
       const { route, start, ob_agreement, type, laba, ascent_head, program_id_list, place, comment } = req.body;
-      const updated = await inOpenEvent(eventId, async connection => {
+      const updated = await inWritableEvent(req, async connection => {
         const [result] = await connection.query(
           `UPDATE depart_plan SET route = ?, start = ?, ob_agreement = ?, type = ?,
              laba = ?, ascent_head = ?, place = ?, comment = ?, updated_date = CURRENT_TIMESTAMP
@@ -194,8 +194,8 @@ const eventDepartmentPlanRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
     async (req, res) => {
-      const { eventId, departmentId, id } = req.params;
-      const result = await inOpenEvent(eventId, async connection => {
+      const { departmentId, id } = req.params;
+      const result = await inWritableEvent(req, async connection => {
         const [[plan]] = await connection.execute(
           "SELECT accepted, approved_st FROM depart_plan WHERE id = ? AND department = ? FOR UPDATE",
           [id, departmentId]
@@ -219,8 +219,8 @@ const eventDepartmentPlanRouter = (app, passport) => {
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
     async (req, res) => {
-      const { eventId, departmentId, id } = req.params;
-      const [result] = await inOpenEvent(eventId, connection => connection.execute(
+      const { departmentId, id } = req.params;
+      const [result] = await inWritableEvent(req, connection => connection.execute(
         `UPDATE depart_plan SET accepted = 'Не зачтено', updated_date = CURRENT_TIMESTAMP
          WHERE id = ? AND department = ?`, [id, departmentId]
       ));
@@ -238,7 +238,7 @@ const eventDepartmentPlanRouter = (app, passport) => {
       if (!Array.isArray(acceptedMember) || !acceptedMember.every(memberId => /^[1-9]\d*$/.test(memberId))) {
         return res.sendStatus(400);
       }
-      const saved = await inOpenEvent(eventId, async connection => {
+      const saved = await inWritableEvent(req, async connection => {
         const [[plan]] = await connection.execute(
           `SELECT dp.route, dp.start, dp.ascent_head, dp.prev_accepted_route, d.depart_inst, m.fio AS ascent_head_fio
            FROM depart_plan dp JOIN depart d ON d.id = dp.department

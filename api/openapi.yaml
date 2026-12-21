@@ -70,7 +70,7 @@ paths:
         - $ref: '#/components/parameters/EventId'
       responses:
         '200':
-          description: The event is closed. Changes to its participants, department assignments, and plans are blocked.
+          description: The event is closed. Only administrators can change its participants, department assignments, and plans.
           content:
             application/json:
               schema:
@@ -139,7 +139,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Only an administrator, the event head coach, or the department instructor can delete the plan }
         '404': { description: Plan not found for this event and department }
-        '409': { description: The event is closed or the plan has been accepted or approved }
+        '409': { description: The plan has been accepted or approved, or the event is closed and the caller is not an administrator }
         '500': { description: Database error }
   /eventList/{eventId}/department/{departmentId}/plan/{id}/approve:
     post:
@@ -163,7 +163,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Plan unavailable for approval by this member }
         '404': { description: Event not found }
-        '409': { description: The event is closed }
+        '409': { description: The event is closed and the caller is not an administrator }
         '500': { description: Database error }
   /regionalOffices/:
     get:
@@ -408,7 +408,7 @@ paths:
           $ref: '#/components/responses/ApplicationError'
         '409':
           $ref: '#/components/responses/ApplicationError'
-          description: The event is closed
+          description: The event is closed and the caller is not an administrator
         '500':
           $ref: '#/components/responses/ApplicationError'
 components:

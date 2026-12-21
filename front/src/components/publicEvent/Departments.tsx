@@ -9,10 +9,12 @@ import { useCanManageEvent } from './EventEditor'
 import { Plans } from './Plans'
 import { Status } from './Status'
 import { Roster } from './DepartmentRoster'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 
 export function Departments({ event, view }: { event: EventDetails; view: string }) {
   const { data, isLoading, isError, refetch } = useFetchEventDepartmentList(event.id)
-  const canManage = useCanManageEvent(event) && event.status !== 'closed' && view === ''
+  const isAdmin = useIsAdmin()
+  const canManage = useCanManageEvent(event) && (isAdmin || event.status !== 'closed') && view === ''
   const [editing, setEditing] = useState<DepartmentItem | null>()
   return (
     <>

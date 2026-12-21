@@ -27,7 +27,7 @@ interface EventAllDepartmentPlansTableMobileProps {
   eventStart: string
   eventFinish: string
   eventDistrict?: number
-  closed: boolean
+  readOnly: boolean
 }
 
 export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlansTableMobileProps> = ({
@@ -35,7 +35,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
   eventStart,
   eventFinish,
   eventDistrict,
-  closed,
+  readOnly,
 }) => {
   const { data } = useFetchEventAllDepartmentPlanList(eventId)
   const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
@@ -177,7 +177,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                   {departmentData.map((department: DepartmentItem) => {
                     const plans = plansForDate[department.id] || []
                     const canManage =
-                      !closed &&
+                      !readOnly &&
                       (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
 
                     return (
@@ -212,7 +212,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                               </div>
                             ))}
                           </div>
-                        ) : !closed && isAdmin && isDepartmentActiveOn(department, dateStr) ? (
+                        ) : !readOnly && isAdmin && isDepartmentActiveOn(department, dateStr) ? (
                           <Button
                             variant='outlined'
                             size='small'
@@ -237,7 +237,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
         date={selectedDate ?? ''}
         plan={selectedPlan}
         fixedDistrict={eventDistrict ? [eventDistrict] : undefined}
-        open={!closed && dialogOpen}
+        open={!readOnly && dialogOpen}
         setOpen={setDialogOpen}
       />
     </div>
