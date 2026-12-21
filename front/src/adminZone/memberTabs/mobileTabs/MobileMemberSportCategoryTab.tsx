@@ -8,7 +8,10 @@ interface MobileMemberSportCategoryTabProps {
   data: MemberSportCategoryItem[] | undefined
 }
 
-export const MobileMemberSportCategoryTab: React.FC<MobileMemberSportCategoryTabProps> = ({ isLoading, data }) => {
+export const MobileMemberSportCategoryTab: React.FC<MobileMemberSportCategoryTabProps> = ({
+  isLoading,
+  data,
+}) => {
   const [expandedItemId, setExpandedItemId] = useState<number | string>('')
   if (isLoading)
     return (

@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
-import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
-import { useFetchEquipmentTemplateEquip } from '../../../queries/equipment'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
+import { GridRowId, GridRowModesModel, GridEditInputCell } from '@mui/x-data-grid'
+import {
+  useFetchEquipmentTemplateEquip,
+  useFetchEquipmentTypeList,
+} from '../../../queries/equipment'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
-import { useFetchEquipmentTypeList } from '../../../queries/equipment'
-import { GridEditInputCell } from '@mui/x-data-grid'
 
 interface TemplateEquipDictionaryRow {
   type: string
@@ -35,16 +37,16 @@ interface TemplateEquipDictionaryTableProps {
   selectedTemplate: number | null | undefined
 }
 
-export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquipDictionaryTableProps) => {
+export const TemplateEquipDictionaryTable = ({
+  selectedTemplate,
+}: TemplateEquipDictionaryTableProps) => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEquipmentTemplateEquip(selectedTemplate)
 
-  const [rows, setRows] = useState<TemplateEquipDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<TemplateEquipDictionaryRow>(
+    data as TemplateEquipDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: TemplateEquipDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -64,13 +66,16 @@ export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquip
       })
   }
 
-  const handleSaveEditedItem = useCallback((data: TemplateEquipDictionaryRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(
-      `/api/dictionary/equipmentTemplate/${selectedTemplate}/equip/${id}`,
-      postedData,
-    )
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: TemplateEquipDictionaryRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(
+        `/api/dictionary/equipmentTemplate/${selectedTemplate}/equip/${id}`,
+        postedData,
+      )
+    },
+    [selectedTemplate],
+  )
 
   const renderSelectEditCell = (params: any) => {
     const pickMap = {
@@ -79,8 +84,8 @@ export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquip
     return (
       <SelectEditInputCell
         {...params}
-        dictionaryName="equipment_type"
-        nameField="equip_id"
+        dictionaryName='equipment_type'
+        nameField='equip_id'
         hook={useFetchEquipmentTypeList}
         pickMap={pickMap}
       />
@@ -102,7 +107,7 @@ export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquip
       width: 120,
       editable: true,
       renderEditCell: (props: any) => (
-        <GridEditInputCell {...props} disabled className="roTableInput" />
+        <GridEditInputCell {...props} disabled className='roTableInput' />
       ),
     },
     {
@@ -154,7 +159,7 @@ export const TemplateEquipDictionaryTable = ({ selectedTemplate }: TemplateEquip
         defaultItem={defaultItem}
         isLoading={isLoading}
         handleDeleteItem={handleDeleteItem}
-        height="600"
+        height='600'
       />
     </>
   )

@@ -19,12 +19,20 @@ interface SelectEditInputCellProps extends Partial<GridCellParams> {
   id: GridRowId
   dictionaryName?: string
   nameField?: string
-  hook?: (params: { dictionaryName: string; returnType: string }) => { isLoading: boolean; data: unknown }
+  hook?: (params: { dictionaryName: string; returnType: string }) => {
+    isLoading: boolean
+    data: unknown
+  }
   hookParams?: Record<string, unknown>
   pickMap?: Record<string, string>
   secondarySource?: string
   secondarySourceArray?: string[]
-  selectCallback?: (id: GridRowId, row: Record<string, unknown>, apiRef: any, newValue: DictionaryMappedItem | null) => void
+  selectCallback?: (
+    id: GridRowId,
+    row: Record<string, unknown>,
+    apiRef: any,
+    newValue: DictionaryMappedItem | null,
+  ) => void
 }
 
 function mapDictionaryData(
@@ -37,8 +45,8 @@ function mapDictionaryData(
     let itemName = ''
     let secondary = ''
     if (secondarySourceArray.length !== 0) {
-      const secondareArray = secondarySourceArray.map(
-        (secondarySourceItem) => String(item[secondarySourceItem] ?? ''),
+      const secondareArray = secondarySourceArray.map((secondarySourceItem) =>
+        String(item[secondarySourceItem] ?? ''),
       )
       secondary = secondareArray.join(', ')
     } else if (secondarySource) secondary = String(item[secondarySource] ?? '')

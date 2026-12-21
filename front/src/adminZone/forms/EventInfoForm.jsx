@@ -79,7 +79,7 @@ export const EventInfoForm = ({ eventData: data, isLoading, readOnly }) => {
 
   useEffect(() => {
     data && reset(data)
-  }, [data])
+  }, [data, reset])
 
   const isDirty = !!Object.keys(dirtyFields).length
   const handleSave = async (data, e) => {

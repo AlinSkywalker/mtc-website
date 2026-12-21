@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchSummitDictionaryList } from '../../queries/dictionary'
 import apiClient from '../../api/api'
@@ -37,12 +38,10 @@ export const SummitDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchSummitDictionaryList()
 
-  const [rows, setRows] = useState<SummitDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<SummitDictionaryRow>(
+    data as SummitDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data ?? ([] as any))
-  }, [data])
 
   const handleSaveNewItem = (data: SummitDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -62,7 +61,7 @@ export const SummitDictionaryTab = () => {
 
   const renderSelectEditCell = (params: any) => {
     return (
-      <DistrictSelectMenu {...params} dictionaryName="districtDictionary" nameField="mount_rai" />
+      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='mount_rai' />
     )
   }
 

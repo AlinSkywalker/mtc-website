@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel, GridRowSelectionModel } from '@mui/x-data-grid'
 import { useFetchBaseDictionaryList } from '../../../queries/dictionary'
 import apiClient from '../../../api/api'
@@ -52,12 +53,10 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchBaseDictionaryList()
 
-  const [rows, setRows] = useState<BaseDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<BaseDictionaryRow>(
+    data as BaseDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: BaseDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -79,17 +78,17 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
     return (
       <MultiValueSelectEditInputCell
         {...params}
-        dictionaryName="contractorDictionary"
-        nameListField="contr_name_list"
-        idListField="contr_id_list"
-        displayNameField="cont_fio"
+        dictionaryName='contractorDictionary'
+        nameListField='contr_name_list'
+        idListField='contr_id_list'
+        displayNameField='cont_fio'
       />
     )
   }
 
   const renderDistrictSelectEditCell = (params: any) => {
     return (
-      <DistrictSelectMenu {...params} dictionaryName="districtDictionary" nameField="base_rai" />
+      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='base_rai' />
     )
   }
 
@@ -180,7 +179,7 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
       onRowSelectionModelChange={onRowSelectionModelChange}
-      height="600"
+      height='600'
     />
   )
 }

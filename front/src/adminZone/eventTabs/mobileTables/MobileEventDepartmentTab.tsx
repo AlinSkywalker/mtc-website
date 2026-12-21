@@ -153,7 +153,11 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
         <Grid size={12}>{data?.map(renderItem)}</Grid>
       </Grid>
 
-      <Menu anchorEl={menuAnchorEl} open={!readOnly && Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
+      <Menu
+        anchorEl={menuAnchorEl}
+        open={!readOnly && Boolean(menuAnchorEl)}
+        onClose={handleCloseMenu}
+      >
         <MenuItem onClick={handleEdit(menuItem)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />

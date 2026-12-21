@@ -42,7 +42,11 @@ interface DepartmentForMemberItem extends DepartmentItem {
   depart_plans?: Record<string, string>
 }
 
-export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | undefined | null }) => {
+export const EventMemberDepartmentMobile = ({
+  eventId,
+}: {
+  eventId: number | undefined | null
+}) => {
   const queryClient = useQueryClient()
   const [selectedMember, setSelectedMember] = useState<EventMemberItem | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -144,7 +148,10 @@ export const EventMemberDepartmentMobile = ({ eventId }: { eventId: number | und
           <IconButton edge='start' onClick={() => setSelectedMember(null)}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant='subtitle1' sx={{ ml: 1, typography: 'subtitle1.noWrap', fontWeight: 'bold' }}>
+          <Typography
+            variant='subtitle1'
+            sx={{ ml: 1, typography: 'subtitle1.noWrap', fontWeight: 'bold' }}
+          >
             {selectedMember.fio}
           </Typography>
         </Toolbar>

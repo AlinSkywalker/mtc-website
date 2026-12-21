@@ -14,7 +14,10 @@ interface MobileMemberLabaAscentTabProps {
   data: MemberLabaAscentItemJoined[] | undefined
 }
 
-export const MobileMemberLabaAscentTab: React.FC<MobileMemberLabaAscentTabProps> = ({ isLoading, data }) => {
+export const MobileMemberLabaAscentTab: React.FC<MobileMemberLabaAscentTabProps> = ({
+  isLoading,
+  data,
+}) => {
   // const readOnly = !useIsAdmin()
 
   const [expandedItemId, setExpandedItemId] = useState<number | string>('')

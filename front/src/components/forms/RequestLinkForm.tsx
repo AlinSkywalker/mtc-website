@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
 import apiClient from '../../api/api'
@@ -18,12 +18,12 @@ export function RequestLinkForm() {
   const [sent, setSent] = useState(false)
   const {
     register,
-    watch,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: yupResolver(schema), defaultValues: { username: '' } })
-  const hasEmail = Boolean(watch('username').trim())
+  const hasEmail = Boolean(useWatch({ control, name: 'username' }).trim())
   const submit = handleSubmit(async ({ username }) => {
     if (sent) return
     try {

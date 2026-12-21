@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel, GridRowSelectionModel } from '@mui/x-data-grid'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -27,16 +28,16 @@ interface TemplateDictionaryTableProps {
   onRowSelectionModelChange: (selectionModel: GridRowSelectionModel) => void
 }
 
-export const TemplateDictionaryTable = ({ onRowSelectionModelChange }: TemplateDictionaryTableProps) => {
+export const TemplateDictionaryTable = ({
+  onRowSelectionModelChange,
+}: TemplateDictionaryTableProps) => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEquipmentTemplate()
 
-  const [rows, setRows] = useState<TemplateDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<TemplateDictionaryRow>(
+    data as TemplateDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: TemplateDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -88,7 +89,7 @@ export const TemplateDictionaryTable = ({ onRowSelectionModelChange }: TemplateD
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      height="600"
+      height='600'
       onRowSelectionModelChange={onRowSelectionModelChange}
     />
   )

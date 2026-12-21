@@ -1,3 +1,4 @@
+import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
 import apiClient from '../../../api/api'
@@ -59,12 +60,8 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventDepartmentList(eventId ?? 0)
 
-  const [rows, setRows] = useState<ExtendedDepartmentItem[]>((data ?? []) as unknown as ExtendedDepartmentItem[])
+  const [rows, setRows] = useEditableRows<ExtendedDepartmentItem>(data)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleSaveNewItem = (item: ExtendedDepartmentItem) => {
     const { id, isNew, ...postedData } = item
@@ -82,7 +79,7 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
       const { id, isNew, ...postedData } = item
       return apiClient.post(`/api/eventList/${eventId}/department/${id}`, postedData)
     },
-    [],
+    [eventId],
   )
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,8 +112,22 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
       valueOptions: [...DEPARTMENT_TYPE_ARRAY, 'ХЗ'],
     },
     { field: 'depart_name', headerName: 'Позывной', width: 150, editable: true },
-    { ...dateColumnType, field: 'depart_dates', headerName: 'Старт', width: 120, editable: true, minDate: 'event_start' },
-    { ...dateColumnType, field: 'depart_datef', headerName: 'Финиш', width: 120, editable: true, minDate: 'depart_dates' },
+    {
+      ...dateColumnType,
+      field: 'depart_dates',
+      headerName: 'Старт',
+      width: 120,
+      editable: true,
+      minDate: 'event_start',
+    },
+    {
+      ...dateColumnType,
+      field: 'depart_datef',
+      headerName: 'Финиш',
+      width: 120,
+      editable: true,
+      minDate: 'depart_dates',
+    },
     {
       field: 'inst_fio',
       headerName: 'Инструктор/Тренер',
@@ -131,7 +142,10 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
     depart_inst: false,
   }
 
-  const processRowUpdate = async (newRow: ExtendedDepartmentItem, oldRow: ExtendedDepartmentItem) => {
+  const processRowUpdate = async (
+    newRow: ExtendedDepartmentItem,
+    oldRow: ExtendedDepartmentItem,
+  ) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     if (

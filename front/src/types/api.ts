@@ -266,8 +266,10 @@ export interface EventItem<EventDate = string> {
   [key: string]: unknown
 }
 
-export type EventApplicationItem = import('../../../api/openapi').components['schemas']['EventApplication']
-export type ApplicationListItem = import('../../../api/openapi').components['schemas']['ApplicationListItem']
+export type EventApplicationItem =
+  import('../../../api/openapi').components['schemas']['EventApplication']
+export type ApplicationListItem =
+  import('../../../api/openapi').components['schemas']['ApplicationListItem']
 
 export interface EventMemberItem {
   id: number
@@ -554,7 +556,8 @@ export interface AscentChartPoint {
 
 export type BoardMemberItem = import('../../../api/openapi').components['schemas']['BoardMember']
 
-export type RegionalOfficeItem = import('../../../api/openapi').components['schemas']['RegionalOffice']
+export type RegionalOfficeItem =
+  import('../../../api/openapi').components['schemas']['RegionalOffice']
 
 // ============================================
 // MEMBERSHIP TYPES
@@ -642,14 +645,11 @@ export interface ChartDataPoint {
   value: number
 }
 
-export type MemberAscentChartDataPoint = [
-  label: string,
-  value: string
-]
+export type MemberAscentChartDataPoint = [label: string, value: string]
 
 export interface EventAscentChartDataPoint {
-  "rout_comp": string,
-  "count": number
+  rout_comp: string
+  count: number
 }
 
 // ============================================

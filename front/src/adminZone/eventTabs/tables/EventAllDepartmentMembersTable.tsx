@@ -34,18 +34,19 @@ export const EventAllDepartmentMembersTable: React.FC<EventAllDepartmentMembersT
     setIsShowPast((prev) => !prev)
   }
 
-  // Transform DepartmentMemberItem[] into Record<string, Record<number, string[]>>
-  const membersByDateAndDept = useMemo<Record<string, Record<number, string[]>>>(() => {
-    const map: Record<string, Record<number, string[]>> = {}
+  // Transform DepartmentMemberItem[] into Record<string, Record<number, { id: number; name: string }[]>>
+  const membersByDateAndDept = useMemo<
+    Record<string, Record<number, { id: number; name: string }[]>>
+  >(() => {
+    const map: Record<string, Record<number, { id: number; name: string }[]>> = {}
     if (!data || !Array.isArray(data)) return map
 
     for (const item of data) {
       const date = item.membd_date ?? ''
       const deptId = item.membd_dep ?? 0
-      const fio = item.fio ?? ''
       if (!map[date]) map[date] = {}
       if (!map[date][deptId]) map[date][deptId] = []
-      map[date][deptId].push(fio)
+      map[date][deptId].push({ id: item.id, name: item.fio ?? '' })
     }
     return map
   }, [data])
@@ -56,9 +57,11 @@ export const EventAllDepartmentMembersTable: React.FC<EventAllDepartmentMembersT
     return (
       <Grid key={department.id} className={'depPlanCell depPlanCell-inner depMembersCell'}>
         <Grid sx={{ textAlign: 'center' }}>
-          {depMembers.map((item, index) => (
-            <Fragment key={index}>
-              <Typography variant='caption' className='depMember'>{item}</Typography>
+          {depMembers.map((item) => (
+            <Fragment key={item.id}>
+              <Typography variant='caption' className='depMember'>
+                {item.name}
+              </Typography>
             </Fragment>
           ))}
         </Grid>
@@ -103,7 +106,7 @@ export const EventAllDepartmentMembersTable: React.FC<EventAllDepartmentMembersT
           const currentDate = new Date()
           currentDate.setHours(0, 0, 0, 0)
           const isPastDate = currentDate > itemDate
-          let rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
+          const rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
           if (!isShowPast && isPastDate) return null
           return (
             <Grid

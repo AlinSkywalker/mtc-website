@@ -19,11 +19,7 @@ export const MemberEventTab: React.FC<MemberEventTabProps> = ({ memberId }) => {
   const { isLoading, data } = useFetchMemberEvent(memberId ?? 0)
   const navigate = useNavigate()
 
-  const [rows, setRows] = React.useState<EventItem<Date>[]>(data ?? [])
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
+  const rows = data ?? []
 
   const handleClickName = (id: number) => () => {
     const link = `/crm/event/${id}`

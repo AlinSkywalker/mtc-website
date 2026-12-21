@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { invalidateEventManagementStaff, useFetchEventManagementStaff } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -35,22 +36,26 @@ export const EventManagementStuffTab: React.FC = () => {
   const { isLoading, data } = useFetchEventManagementStaff(numericEventId ?? 0)
   const [open, setOpen] = useState(false)
 
-  const [rows, setRows] = useState<ManagementStaffRow[]>(data as ManagementStaffRow[] | undefined ?? [])
+  const [rows, setRows] = useEditableRows<ManagementStaffRow>(
+    data as ManagementStaffRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as ManagementStaffRow[] | undefined ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: ManagementStaffRow) => {
     const { id, isNew, ...postedData } = data
     return apiClient.put(`/api/eventList/${numericEventId}/eventManagementStuff`, postedData)
   }
 
-  const handleSaveEditedItem = useCallback((data: ManagementStaffRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${numericEventId}/eventManagementStuff/${data.date}`, postedData)
-  }, [numericEventId])
+  const handleSaveEditedItem = useCallback(
+    (data: ManagementStaffRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(
+        `/api/eventList/${numericEventId}/eventManagementStuff/${data.date}`,
+        postedData,
+      )
+    },
+    [numericEventId],
+  )
 
   const renderSTSelectEditCell = (params: GridCellParams) => {
     const hookParams = { possibleRole: 'st' }

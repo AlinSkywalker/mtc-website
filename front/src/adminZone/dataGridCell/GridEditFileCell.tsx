@@ -10,12 +10,27 @@ export const fileColumnType = {
   renderCell: (params: { value: string; id: GridRowId; colDef: FileColumnDef }) => {
     return <GridFileCell {...params} />
   },
-  renderEditCell: (params: { id: GridRowId; field: string; value: string; colDef: FileColumnDef }) => {
+  renderEditCell: (params: {
+    id: GridRowId
+    field: string
+    value: string
+    colDef: FileColumnDef
+  }) => {
     return <GridEditFileCell {...params} />
   },
 } as unknown as GridColDef
 
-function GridEditFileCell({ id, field, value, colDef }: { id: GridRowId; field: string; value: string; colDef: FileColumnDef }) {
+function GridEditFileCell({
+  id,
+  field,
+  value,
+  colDef,
+}: {
+  id: GridRowId
+  field: string
+  value: string
+  colDef: FileColumnDef
+}) {
   const apiRef = useGridApiContext()
 
   const handleFileInput = (event: React.ChangeEvent<HTMLInputElement>) => {

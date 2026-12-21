@@ -25,14 +25,16 @@ export const EventChartsTab: React.FC<{ eventId: number | undefined }> = ({ even
   const { data: ascentChartData } = useFetchEventAscentChartData(eventId)
   const { data: memberChartData } = useFetchEventMemberChartData(eventId)
 
-  const ascentChartSeriesData: AscentChartSeriesItem[] = ROUTE_COMP_ARRAY.map((rout_comp, index) => {
-    return {
-      value: ascentChartData?.find((item) => item.rout_comp === rout_comp)?.count ?? 0,
-      itemStyle: {
-        color: ROUTE_COMP_ARRAY_COLORS[index],
-      },
-    }
-  })
+  const ascentChartSeriesData: AscentChartSeriesItem[] = ROUTE_COMP_ARRAY.map(
+    (rout_comp, index) => {
+      return {
+        value: ascentChartData?.find((item) => item.rout_comp === rout_comp)?.count ?? 0,
+        itemStyle: {
+          color: ROUTE_COMP_ARRAY_COLORS[index],
+        },
+      }
+    },
+  )
 
   const option = {
     xAxis: {

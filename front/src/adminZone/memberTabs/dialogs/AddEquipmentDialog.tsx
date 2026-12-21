@@ -20,8 +20,7 @@ import * as Yup from 'yup'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
-import { useFetchEquipmentTypeList } from '../../../queries/equipment'
-import { useFetchStorageList } from '../../../queries/equipment'
+import { useFetchEquipmentTypeList, useFetchStorageList } from '../../../queries/equipment'
 
 interface MemberEquipmentItem {
   id: number

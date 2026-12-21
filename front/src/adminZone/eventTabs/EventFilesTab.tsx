@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { useFetchEventFileList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -31,16 +32,12 @@ export const EventFilesTab: React.FC = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventFileList(numericEventId || 0)
 
-  const [rows, setRows] = useState<FileRow[]>(data as FileRow[] | undefined ?? [])
+  const [rows, setRows] = useEditableRows<FileRow>(data as FileRow[] | undefined)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   const { isCurrentMemberST } = useGetUserEventPermisson(numericEventId ?? 0)
   const isAdmin = useIsAdmin()
   const readOnly = !isAdmin && !isCurrentMemberST
-
-  useEffect(() => {
-    setRows(data as FileRow[] | undefined ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: FileRow) => {
     const formData = new FormData()
@@ -57,10 +54,13 @@ export const EventFilesTab: React.FC = () => {
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: FileRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${numericEventId}/files/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: FileRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/eventList/${numericEventId}/files/${id}`, postedData)
+    },
+    [numericEventId],
+  )
 
   const columns: any = [
     {

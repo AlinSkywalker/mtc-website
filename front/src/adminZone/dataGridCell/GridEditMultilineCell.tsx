@@ -4,7 +4,13 @@ import InputBase from '@mui/material/InputBase'
 import Popper from '@mui/material/Popper'
 import Paper from '@mui/material/Paper'
 
-function EditTextarea({ id, field, value, colDef, hasFocus }: {
+function EditTextarea({
+  id,
+  field,
+  value,
+  colDef,
+  hasFocus,
+}: {
   id: string
   field: string
   value: string
@@ -67,5 +73,11 @@ function EditTextarea({ id, field, value, colDef, hasFocus }: {
 
 export const multilineColumnType = {
   type: 'string',
-  renderEditCell: (params: { id: string; field: string; value: string; colDef: { computedWidth?: number }; hasFocus: boolean }) => <EditTextarea {...params} />,
+  renderEditCell: (params: {
+    id: string
+    field: string
+    value: string
+    colDef: { computedWidth?: number }
+    hasFocus: boolean
+  }) => <EditTextarea {...params} />,
 } as Partial<GridColDef>

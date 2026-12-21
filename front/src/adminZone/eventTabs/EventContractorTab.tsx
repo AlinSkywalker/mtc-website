@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { useFetchEventContractorList, useFetchContractorForEvent } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -31,12 +32,8 @@ export const EventContractorTab: React.FC = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventContractorList(numericEventId)
 
-  const [rows, setRows] = useState<ContractorRow[]>(data as ContractorRow[] | undefined ?? [])
+  const [rows, setRows] = useEditableRows<ContractorRow>(data as ContractorRow[] | undefined)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as ContractorRow[] | undefined ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: ContractorRow) => {
     const { id, isNew, ...postedData } = data
@@ -49,10 +46,13 @@ export const EventContractorTab: React.FC = () => {
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: ContractorRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${numericEventId}/contractor/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: ContractorRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/eventList/${numericEventId}/contractor/${id}`, postedData)
+    },
+    [numericEventId],
+  )
 
   const renderSelectEditCell = (params: GridCellParams) => {
     const hookParams = {

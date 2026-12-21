@@ -12,9 +12,9 @@ export function DayPicker({
   index: number
   select: (day: number) => void
 }) {
-  const current = useRef<HTMLButtonElement>(null)
+  const currentRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const button = current.current
+    const button = currentRef.current
     const strip = button?.parentElement
     if (button && strip) {
       strip.scrollLeft = button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2
@@ -47,7 +47,7 @@ export function DayPicker({
             <button
               type='button'
               key={day.getTime()}
-              ref={index === i ? current : null}
+              ref={index === i ? currentRef : null}
               aria-pressed={index === i}
               aria-label={format(day, 'd MMMM yyyy', { locale: ru })}
               className='flex min-w-16 shrink-0 flex-col items-center rounded-lg border bg-white px-3 py-2 text-sm hover:border-primary aria-pressed:border-secondary aria-pressed:bg-secondary aria-pressed:text-white'

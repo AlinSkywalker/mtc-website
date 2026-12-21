@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { useFetchEventEquipmentList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -22,8 +23,6 @@ interface EquipmentRow extends EventEquipmentItem {
   [key: string]: unknown
 }
 
-
-
 const defaultItem = {
   type: '',
   equip_name: '',
@@ -36,19 +35,17 @@ const validationSchema = Yup.object({
   type: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined }> = ({
+  eventId,
+}) => {
   const readOnly = !useIsAdmin()
   const isMobile = useIsMobile()
   const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventEquipmentList(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EquipmentRow[]>(data as EquipmentRow[] | undefined ?? [])
+  const [rows, setRows] = useEditableRows<EquipmentRow>(data as EquipmentRow[] | undefined)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as EquipmentRow[] | undefined ?? [])
-  }, [data])
 
   const { data: templateData } = useFetchEquipmentTemplate()
 
@@ -64,11 +61,14 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: EquipmentRow) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveEditedItem = useCallback(
+    (data: EquipmentRow) => {
+      const { id, isNew, ...postedData } = data
 
-    return apiClient.post(`/api/eventList/${numericEventId}/equipment/${id}`, postedData)
-  }, [])
+      return apiClient.post(`/api/eventList/${numericEventId}/equipment/${id}`, postedData)
+    },
+    [numericEventId],
+  )
 
   const renderSelectEditCell = (params: GridCellParams) => {
     const pickMap = {
@@ -171,9 +171,9 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
   const additionalButton = readOnly ? null : (
     <>
       <Select sx={{ width: 300 }} onChange={handleChangeTemplateSelect} value={selectedTemplate}>
-        {templateData?.map((item, index) => (
+        {templateData?.map((item) => (
           <MenuItem
-            key={index}
+            key={item.id}
             value={item.id}
           >{`${item.template_name} (${item.template_desc || ''})`}</MenuItem>
         ))}

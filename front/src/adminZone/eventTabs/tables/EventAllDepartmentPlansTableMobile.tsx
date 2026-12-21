@@ -30,18 +30,14 @@ interface EventAllDepartmentPlansTableMobileProps {
   readOnly: boolean
 }
 
-export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlansTableMobileProps> = ({
-  eventId,
-  eventStart,
-  eventFinish,
-  eventDistrict,
-  readOnly,
-}) => {
+export const EventAllDepartmentPlansTableMobile: React.FC<
+  EventAllDepartmentPlansTableMobileProps
+> = ({ eventId, eventStart, eventFinish, eventDistrict, readOnly }) => {
   const { data } = useFetchEventAllDepartmentPlanList(eventId)
   const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
-  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(new Set())
+  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(() => new Set())
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<number | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -70,12 +66,12 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
 
   const handleOpenDialog =
     (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
-      () => {
-        setSelectedDepartmentId(departmentId)
-        setSelectedDate(date)
-        setSelectedPlan(plan)
-        setDialogOpen(true)
-      }
+    () => {
+      setSelectedDepartmentId(departmentId)
+      setSelectedDate(date)
+      setSelectedPlan(plan)
+      setDialogOpen(true)
+    }
 
   // Build a map: "YYYY-MM-DD" -> { departmentId -> [plans] }
   const plansByDateAndDept = useMemo<Record<string, Record<number, DepartPlanItem[]>>>(() => {
@@ -178,7 +174,9 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                     const plans = plansForDate[department.id] || []
                     const canManage =
                       !readOnly &&
-                      (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
+                      (isAdmin ||
+                        isCurrentMemberST ||
+                        (memberId > 0 && memberId === department.depart_inst))
 
                     return (
                       <div key={department.id} className='mobile-department-card'>
@@ -188,12 +186,12 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
 
                         {plans.length > 0 ? (
                           <div className='mobile-dept-plans'>
-                            {plans.map((plan, idx) => (
-                              <div key={idx} className='mobile-dept-plan-item'>
+                            {plans.map((plan) => (
+                              <div key={plan.id} className='mobile-dept-plan-item'>
                                 <span className='mobile-dept-plan-text'>
                                   {renderPlanText(plan)}
                                 </span>
-                                {eventId && canManage && isPlanEditable(plan) && (
+                                {!!eventId && canManage && isPlanEditable(plan) && (
                                   <div className='flex shrink-0 items-center gap-1'>
                                     <PlanActionButton
                                       aria-label='Редактировать план'

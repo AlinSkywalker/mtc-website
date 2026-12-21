@@ -1,5 +1,11 @@
 import React from 'react'
-import { type GridColDef, GRID_DATE_COL_DEF, GRID_DATETIME_COL_DEF, useGridApiContext, type GridRowId } from '@mui/x-data-grid'
+import {
+  type GridColDef,
+  GRID_DATE_COL_DEF,
+  GRID_DATETIME_COL_DEF,
+  useGridApiContext,
+  type GridRowId,
+} from '@mui/x-data-grid'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
 import { format, parseISO } from 'date-fns'
@@ -8,7 +14,13 @@ import { WrappedGridEditDateInput } from './WrappedGridEditDateInput'
 export const dateColumnType = {
   ...GRID_DATE_COL_DEF,
   resizable: false,
-  renderEditCell: (params: { id: unknown; field: string; value: string; colDef: GridColDef; row: Record<string, unknown> }) => {
+  renderEditCell: (params: {
+    id: unknown
+    field: string
+    value: string
+    colDef: GridColDef
+    row: Record<string, unknown>
+  }) => {
     return <GridEditDateCell {...params} />
   },
   valueFormatter: (value: Date | null | undefined) => {
@@ -22,7 +34,13 @@ export const dateColumnType = {
 export const dateTimeColumnType = {
   ...GRID_DATETIME_COL_DEF,
   resizable: false,
-  renderEditCell: (params: { id: unknown; field: string; value: string; colDef: GridColDef; row: Record<string, unknown> }) => {
+  renderEditCell: (params: {
+    id: unknown
+    field: string
+    value: string
+    colDef: GridColDef
+    row: Record<string, unknown>
+  }) => {
     return <GridEditDateCell {...params} />
   },
   valueFormatter: (value: Date | null | undefined) => {
@@ -37,7 +55,13 @@ function dateIsValid(date: Date | null | undefined): boolean {
   return date instanceof Date && !isNaN(date.getTime())
 }
 
-function GridEditDateCell({ id, field, value, colDef, row }: {
+function GridEditDateCell({
+  id,
+  field,
+  value,
+  colDef,
+  row,
+}: {
   id: unknown
   field: string
   value: string

@@ -45,7 +45,12 @@ interface MobileMemberEquipmentTabProps {
   memberId: number
 }
 
-export const MobileMemberEquipmentTab: React.FC<MobileMemberEquipmentTabProps> = ({ isLoading, data, readOnly, memberId }) => {
+export const MobileMemberEquipmentTab: React.FC<MobileMemberEquipmentTabProps> = ({
+  isLoading,
+  data,
+  readOnly,
+  memberId,
+}) => {
   const queryClient = useQueryClient()
   const { enqueueSnackbar } = useSnackbar()
   const [expandedItemId, setExpandedItemId] = useState<number | string>('')
@@ -93,7 +98,10 @@ export const MobileMemberEquipmentTab: React.FC<MobileMemberEquipmentTabProps> =
     setDialogOpen(true)
   }
 
-  const handleOpenMenu = (event: React.MouseEvent<HTMLButtonElement>, item: MemberEquipmentItem) => {
+  const handleOpenMenu = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    item: MemberEquipmentItem,
+  ) => {
     event.stopPropagation()
     setMenuItem(item)
     setMenuAnchorEl(event.currentTarget)

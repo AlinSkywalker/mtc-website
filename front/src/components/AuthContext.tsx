@@ -73,7 +73,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUserInfo,
   }
 
-  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  return <AuthContext value={contextValue}>{children}</AuthContext>
 }
 
 export { AuthContext, AuthProvider }

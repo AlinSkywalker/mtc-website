@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { Button, Link } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -33,7 +34,9 @@ const validationSchema = Yup.object({
   member: Yup.number().integer().positive().required('Выберите участника'),
   date_start: Yup.string().required('Укажите дату заезда'),
   date_finish: Yup.string().required('Укажите дату отъезда'),
-  department_type: Yup.string().oneOf([...DEPARTMENT_TYPE_ARRAY]).required('Выберите тип отделения'),
+  department_type: Yup.string()
+    .oneOf([...DEPARTMENT_TYPE_ARRAY])
+    .required('Выберите тип отделения'),
 })
 
 export const ApplicationListTable = () => {
@@ -49,12 +52,8 @@ export const ApplicationListTable = () => {
   const handleClickEvent = (id: number) => () => {
     navigate(`/crm/event/${id}`)
   }
-  const [rows, setRows] = React.useState<ApplicationRow[]>(data ?? [])
+  const [rows, setRows] = useEditableRows<ApplicationRow>(data)
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleSaveNewItem = (row: ApplicationRow) => {
     const { event, member, date_start, date_finish, department_type } = row
@@ -96,8 +95,6 @@ export const ApplicationListTable = () => {
   }
 
   const renderAcceptButtonCell = (params: GridCellParams) => {
-    const buttonElement = React.useRef<HTMLButtonElement>(null)
-
     if (!params.row.accepted && !isAdmin && params.row.event_status === 'closed')
       return 'Мероприятие закрыто'
     if (!params.row.accepted) {
@@ -106,7 +103,6 @@ export const ApplicationListTable = () => {
           size='small'
           variant='contained'
           onClick={handleAcceptApplication(params.row.id as number, params.row.event as number)}
-          ref={buttonElement}
         >
           Принять
         </Button>

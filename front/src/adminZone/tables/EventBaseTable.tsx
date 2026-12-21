@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventBaseList, useFetchBaseForEvent } from '../../queries/eventBase'
 import apiClient from '../../api/api'
@@ -38,12 +39,8 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventBaseList(eventId)
 
-  const [rows, setRows] = useState<EventBaseRow[]>(data as unknown as EventBaseRow[])
+  const [rows, setRows] = useEditableRows<EventBaseRow>(data as EventBaseRow[] | undefined)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data as unknown as EventBaseRow[])
-  }, [data])
 
   const handleSaveNewItem = (row: EventBaseRow) => {
     const { id, isNew, ...postedData } = row
@@ -56,10 +53,13 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
     })
   }
 
-  const handleSaveEditedItem = useCallback((row: EventBaseRow) => {
-    const { id, isNew, ...postedData } = row
-    return apiClient.post(`/api/eventList/${eventId}/eventBase/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (row: EventBaseRow) => {
+      const { id, isNew, ...postedData } = row
+      return apiClient.post(`/api/eventList/${eventId}/eventBase/${id}`, postedData)
+    },
+    [eventId],
+  )
 
   const renderSelectEditCell = (params: GridCellParams) => {
     const hookParams = {

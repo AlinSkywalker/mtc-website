@@ -8,6 +8,7 @@ import { EventBasePopover } from '../../../components/EventBasePopover'
 import { Button } from '../../../components/ui/button'
 import { Field } from './EventDetailField'
 import { period } from './eventPeriod'
+import { getGuestDepartments } from '../guestDepartmentsData'
 
 type Popup = { kind: 'member' | 'base'; id: number; anchor: HTMLElement }
 
@@ -64,29 +65,28 @@ export function EventDetails({
         {event.base_names_list?.length ? (
           <Field label='Проживание'>
             {event.base_names_list.map((name, i) => (
-              <div key={i}>{info('base', event.base_id_list?.[i], name)}</div>
+              <div key={event.base_id_list?.[i] ?? name}>
+                {info('base', event.base_id_list?.[i], name)}
+              </div>
             ))}
           </Field>
         ) : null}
         {event.depart_types_list?.length ? (
           <Field label='Отделения' wide>
-            {event.depart_types_list.map((type, i) => (
-              <div key={i}>
-                <strong>{type}</strong>{' '}
-                {period(event.depart_start_dates_list?.[i], event.depart_finish_dates_list?.[i])}
-                {event.depart_instructors_fio_list?.[i] && (
-                  <>
-                    {' '}
-                    · {['СО', 'НП', 'УТ'].includes(type) ? 'Инструктор' : 'Тренер'} —{' '}
-                    {info(
-                      'member',
-                      Number(event.depart_instructors_id_list?.[i]),
-                      event.depart_instructors_fio_list[i],
-                    )}
-                  </>
-                )}
-              </div>
-            ))}
+            {getGuestDepartments(event).map(
+              ({ key, type, start, finish, instructor, instructorId }) => (
+                <div key={key}>
+                  <strong>{type}</strong> {period(start, finish)}
+                  {instructor && (
+                    <>
+                      {' '}
+                      · {['СО', 'НП', 'УТ'].includes(type) ? 'Инструктор' : 'Тренер'} —{' '}
+                      {info('member', instructorId, instructor)}
+                    </>
+                  )}
+                </div>
+              ),
+            )}
           </Field>
         ) : null}
       </dl>

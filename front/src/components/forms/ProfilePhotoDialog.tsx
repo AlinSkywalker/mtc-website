@@ -64,8 +64,8 @@ export function PhotoDialog({
   const [crop, setCrop] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const drag = useRef<{ id: number; x: number; y: number } | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const dragRef = useRef<{ id: number; x: number; y: number } | null>(null)
   const { data: fullPhoto } = useQuery({
     queryKey: ['profilePhoto', currentMemberId],
     queryFn: async () =>
@@ -92,7 +92,7 @@ export function PhotoDialog({
   }, [file])
 
   useEffect(() => {
-    if (image && canvas.current) draw(canvas.current, image, crop)
+    if (image && canvasRef.current) draw(canvasRef.current, image, crop)
   }, [image, crop])
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -216,7 +216,7 @@ export function PhotoDialog({
             <>
               <div className='relative mx-auto aspect-square w-full max-w-[min(320px,40dvh)] overflow-hidden rounded-lg bg-white'>
                 <canvas
-                  ref={canvas}
+                  ref={canvasRef}
                   width={720}
                   height={720}
                   tabIndex={0}
@@ -225,21 +225,21 @@ export function PhotoDialog({
                   onPointerDown={(e) => {
                     const size = e.currentTarget.clientWidth
                     e.currentTarget.setPointerCapture(e.pointerId)
-                    drag.current = {
+                    dragRef.current = {
                       id: e.pointerId,
                       x: e.clientX / size - crop.x,
                       y: e.clientY / size - crop.y,
                     }
                   }}
                   onLostPointerCapture={() => {
-                    drag.current = null
+                    dragRef.current = null
                   }}
                   onPointerMove={(e) => {
-                    if (drag.current?.id !== e.pointerId) return
+                    if (dragRef.current?.id !== e.pointerId) return
                     const size = e.currentTarget.clientWidth
                     update({
-                      x: e.clientX / size - drag.current.x,
-                      y: e.clientY / size - drag.current.y,
+                      x: e.clientX / size - dragRef.current.x,
+                      y: e.clientY / size - dragRef.current.y,
                     })
                   }}
                   onKeyDown={(e) => {

@@ -114,7 +114,10 @@ export const EditableTable = <T extends EditableRow>({
   )
   const { enqueueSnackbar } = useSnackbar()
 
-  const handleRowEditStart = (params: GridRowEditStartParams<T>, event: { defaultMuiPrevented?: boolean }) => {
+  const handleRowEditStart = (
+    params: GridRowEditStartParams<T>,
+    event: { defaultMuiPrevented?: boolean },
+  ) => {
     if (params.reason === GridRowEditStartReasons.cellDoubleClick) {
       event.defaultMuiPrevented = true
     }
@@ -123,7 +126,10 @@ export const EditableTable = <T extends EditableRow>({
     }
   }
 
-  const handleRowEditStop = (params: GridRowEditStopParams<T>, event: { defaultMuiPrevented?: boolean }) => {
+  const handleRowEditStop = (
+    params: GridRowEditStopParams<T>,
+    event: { defaultMuiPrevented?: boolean },
+  ) => {
     if (params.reason === GridRowEditStopReasons.rowFocusOut) {
       event.defaultMuiPrevented = true
     }
@@ -306,7 +312,10 @@ export const EditableTable = <T extends EditableRow>({
   }
 
   const rowStyles = React.useMemo(() => {
-    const map = new Map<string, { backgroundColor: string; '&:hover': { backgroundColor: string } }>()
+    const map = new Map<
+      string,
+      { backgroundColor: string; '&:hover': { backgroundColor: string } }
+    >()
     rows?.forEach((row: T) => {
       if (!row.background_color) return
       const cls = colorToClass(row.background_color)
@@ -346,7 +355,9 @@ export const EditableTable = <T extends EditableRow>({
             toolbar: {
               children: toolbar || (
                 <DictionaryEditToolbar
-                  setRows={setRows as unknown as React.Dispatch<React.SetStateAction<EditableRow[]>>}
+                  setRows={
+                    setRows as unknown as React.Dispatch<React.SetStateAction<EditableRow[]>>
+                  }
                   setRowModesModel={setRowModesModel}
                   fieldToFocus={fieldToFocus}
                   defaultItem={defaultItem}
@@ -363,7 +374,9 @@ export const EditableTable = <T extends EditableRow>({
           columnVisibilityModel={columnVisibilityModel}
           getCellClassName={(params) => {
             if (params.row.error) {
-              const fieldHasError = params.row.errors?.find((item: { path: string; message: string }) => item.path === params.field)
+              const fieldHasError = params.row.errors?.find(
+                (item: { path: string; message: string }) => item.path === params.field,
+              )
               if (fieldHasError) return 'errorField'
             }
             return ''

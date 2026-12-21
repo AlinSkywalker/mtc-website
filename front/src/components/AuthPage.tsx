@@ -1,16 +1,16 @@
 import { Link } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import back from '../assets/registration/back.svg'
 
 const content = {
   login: ['Вход', 'Войдите в аккаунт ЦАП.'],
   register: ['Регистрация', 'Создайте аккаунт, чтобы записываться на мероприятия ЦАП.'],
   reset: [
-    <>
+    <Fragment key='reset-title'>
       Восстановление
       <br />
       пароля
-    </>,
+    </Fragment>,
     'Укажите почту, которую использовали при регистрации.',
   ],
   password: ['Новый пароль', 'Придумайте новый пароль для аккаунта ЦАП.'],

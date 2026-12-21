@@ -1,3 +1,4 @@
+import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import { useFetchEventList } from '../../../queries/event'
 import { useFetchMemberList } from '../../../queries/member'
@@ -13,7 +14,13 @@ import { MultiValueSelecWithGroupingtEditInputCell } from '../../dataGridCell/Mu
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 import { EventItem } from '../../../types/api'
-import { GridRowModesModel, GridRowId, GridCellParams, GridColDef, GridRenderCellParams } from '@mui/x-data-grid'
+import {
+  GridRowModesModel,
+  GridRowId,
+  GridCellParams,
+  GridColDef,
+  GridRenderCellParams,
+} from '@mui/x-data-grid'
 
 interface EventListTableProps {
   rightPanel?: React.ReactNode
@@ -68,12 +75,8 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
   }
 
-  const [rows, setRows] = useState<ExtendedEventItem[]>((data ?? []) as unknown as ExtendedEventItem[])
+  const [rows, setRows] = useEditableRows<ExtendedEventItem>(data)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleSaveNewItem = (item: ExtendedEventItem) => {
     const { id, isNew, ...postedData } = item
@@ -86,13 +89,10 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     })
   }
 
-  const handleSaveEditedItem = useCallback(
-    (item: ExtendedEventItem) => {
-      const { id, isNew, ...postedData } = item
-      return apiClient.post(`/api/eventList/${id}`, postedData)
-    },
-    [],
-  )
+  const handleSaveEditedItem = useCallback((item: ExtendedEventItem) => {
+    const { id, isNew, ...postedData } = item
+    return apiClient.post(`/api/eventList/${id}`, postedData)
+  }, [])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const renderRaionSelectEditCell = (params: any) => {
@@ -168,10 +168,35 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
       renderCell: renderLink,
       editable: !readOnly,
     },
-    { ...multilineColumnType, field: 'event_desc', headerName: 'Анонс', width: 350, editable: !readOnly },
-    { ...multilineColumnType, field: 'event_full_desc', headerName: 'Описание', width: 350, editable: !readOnly },
-    { ...dateColumnType, field: 'event_start', headerName: 'Дата начала', width: 150, editable: !readOnly },
-    { ...dateColumnType, field: 'event_finish', headerName: 'Дата окончания', width: 150, editable: !readOnly, minDate: 'event_start' },
+    {
+      ...multilineColumnType,
+      field: 'event_desc',
+      headerName: 'Анонс',
+      width: 350,
+      editable: !readOnly,
+    },
+    {
+      ...multilineColumnType,
+      field: 'event_full_desc',
+      headerName: 'Описание',
+      width: 350,
+      editable: !readOnly,
+    },
+    {
+      ...dateColumnType,
+      field: 'event_start',
+      headerName: 'Дата начала',
+      width: 150,
+      editable: !readOnly,
+    },
+    {
+      ...dateColumnType,
+      field: 'event_finish',
+      headerName: 'Дата окончания',
+      width: 150,
+      editable: !readOnly,
+      minDate: 'event_start',
+    },
     {
       field: 'raion_name',
       headerName: 'Район проведения',

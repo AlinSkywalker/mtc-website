@@ -1,7 +1,7 @@
 import { Dialog } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers'
 import { useQueryClient } from '@tanstack/react-query'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { isValid } from 'date-fns'
 import { useSnackbar } from 'notistack'
 import apiClient from '../../../api/api'
@@ -34,14 +34,16 @@ export function EventApplicationDialog({ event, onClose }: Props) {
     register,
     control,
     setValue,
-    watch,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<Fields>({
     defaultValues: { department: '', departmentType: '', start: null, finish: null },
   })
-  const { department, departmentType, start, finish } = watch()
+  const [department, departmentType, start, finish] = useWatch({
+    control,
+    name: ['department', 'departmentType', 'start', 'finish'],
+  })
   const selected = departments.find((d) => String(d.id) === department)
   const reversed = !!(start && finish && start > finish)
   const valid = selected

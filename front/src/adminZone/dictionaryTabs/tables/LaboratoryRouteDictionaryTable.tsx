@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchLaboratoryRouteDictionaryList } from '../../../queries/dictionary'
 import apiClient from '../../../api/api'
@@ -39,18 +40,18 @@ interface LaboratoryRouteDictionaryTableProps {
   selectedLaboratory: number | null | undefined
 }
 
-export const LaboratoryRouteDictionaryTable = ({ selectedLaboratory }: LaboratoryRouteDictionaryTableProps) => {
+export const LaboratoryRouteDictionaryTable = ({
+  selectedLaboratory,
+}: LaboratoryRouteDictionaryTableProps) => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchLaboratoryRouteDictionaryList({
     laboratoryId: selectedLaboratory,
   })
 
-  const [rows, setRows] = useState<LaboratoryRouteDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<LaboratoryRouteDictionaryRow>(
+    data as LaboratoryRouteDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: LaboratoryRouteDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -94,10 +95,34 @@ export const LaboratoryRouteDictionaryTable = ({ selectedLaboratory }: Laborator
         let values: string[] = []
         if (row.labatr_typ === 'Скала') {
           values = [
-            '4a', '4b', '4c', '4c+', '5a', '5a+', '5b', '5b+',
-            '5c', '5c+', '6a', '6a+', '6b', '6b+', '6c', '6c+',
-            '7a', '7a+', '7b', '7b+', '7c', '7c+', '8a', '8a+',
-            '8b', '8b+', '8c', '8c+',
+            '4a',
+            '4b',
+            '4c',
+            '4c+',
+            '5a',
+            '5a+',
+            '5b',
+            '5b+',
+            '5c',
+            '5c+',
+            '6a',
+            '6a+',
+            '6b',
+            '6b+',
+            '6c',
+            '6c+',
+            '7a',
+            '7a+',
+            '7b',
+            '7b+',
+            '7c',
+            '7c+',
+            '8a',
+            '8a+',
+            '8b',
+            '8b+',
+            '8c',
+            '8c+',
           ]
         } else if (row.labatr_typ === 'Лед') {
           values = ['WI2', 'WI3', 'WI4', 'WI5', 'WI6', 'WI7']
@@ -154,7 +179,7 @@ export const LaboratoryRouteDictionaryTable = ({ selectedLaboratory }: Laborator
         defaultItem={defaultItem}
         isLoading={isLoading}
         handleDeleteItem={handleDeleteItem}
-        height="600"
+        height='600'
       />
     </>
   )

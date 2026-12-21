@@ -79,7 +79,13 @@ export function MultiValueSelecWithGroupingtEditInputCell({
     const groups: Record<string, DictionaryOption[]> = {}
     const query = search.trim().toLocaleLowerCase()
     for (const item of data) {
-      if (query && !String(item[labelField] ?? '').toLocaleLowerCase().includes(query)) continue
+      if (
+        query &&
+        !String(item[labelField] ?? '')
+          .toLocaleLowerCase()
+          .includes(query)
+      )
+        continue
       const group = String(item[groupByField] ?? '')
       if (!groups[group]) {
         groups[group] = []
@@ -109,12 +115,17 @@ export function MultiValueSelecWithGroupingtEditInputCell({
 
   return (
     <>
-      <Grid container sx={{ width: '100%', p: '0px 8px' }} flexWrap={'nowrap'} className='selectWithPopup'>
+      <Grid
+        container
+        sx={{ width: '100%', p: '0px 8px' }}
+        flexWrap={'nowrap'}
+        className='selectWithPopup'
+      >
         <Grid flexGrow={2} sx={{ overflow: 'hidden' }}>
           {nameList?.join(',')}
         </Grid>
         <Grid flexShrink={0}>
-          <IconButton onClick={handleClick} size="small" sx={{ padding: '2px' }}>
+          <IconButton onClick={handleClick} size='small' sx={{ padding: '2px' }}>
             <ArrowDropDownIcon />
           </IconButton>
         </Grid>
@@ -159,11 +170,7 @@ export function MultiValueSelecWithGroupingtEditInputCell({
                       }}
                       onClick={handleToggle(option)}
                     >
-                      <Checkbox
-                        checked={isSelected(option)}
-                        size='small'
-                        sx={{ p: 0.5 }}
-                      />
+                      <Checkbox checked={isSelected(option)} size='small' sx={{ p: 0.5 }} />
                       <ListItemText
                         primary={String(option[labelField] ?? '')}
                         sx={{ width: '100%', whiteSpace: 'normal' }}
@@ -173,10 +180,7 @@ export function MultiValueSelecWithGroupingtEditInputCell({
                 </Box>
               ))}
             </Box>
-            <Button
-              onClick={handleWriteToRow}
-              variant='contained'
-            >
+            <Button onClick={handleWriteToRow} variant='contained'>
               Выбрать
             </Button>
           </Grid>

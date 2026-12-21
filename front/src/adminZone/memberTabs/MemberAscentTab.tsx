@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberAscentList } from '../../queries/member'
 import apiClient from '../../api/api'
@@ -47,12 +48,8 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchMemberAscentList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<AscentRow[]>(data as AscentRow[] ?? [])
+  const [rows, setRows] = useEditableRows<AscentRow>(data as AscentRow[] | undefined)
   const [_rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
-
-  React.useEffect(() => {
-    setRows(data as AscentRow[] ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: AscentRow) => {
     const { id, isNew, ...postedData } = data
@@ -65,10 +62,13 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: AscentRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/memberList/${memberId}/ascent/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: AscentRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/memberList/${memberId}/ascent/${id}`, postedData)
+    },
+    [memberId],
+  )
 
   const renderEventSelectEditCell = (params: any) => {
     return (

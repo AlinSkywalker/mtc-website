@@ -1,15 +1,10 @@
-import { forwardRef } from 'react'
-import TextField, { TextFieldProps } from '@mui/material/TextField'
+import type { Ref } from 'react'
+import TextField, { type TextFieldProps } from '@mui/material/TextField'
 
-interface PhoneFieldProps extends Omit<TextFieldProps, 'inputRef'> {}
+interface PhoneFieldProps extends Omit<TextFieldProps, 'inputRef' | 'ref'> {
+  ref?: Ref<HTMLInputElement>
+}
 
-export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>((props, ref) => {
-  return (
-    <TextField
-      {...props}
-      inputRef={ref}
-      fullWidth
-      variant='outlined'
-    />
-  )
-})
+export function PhoneField({ ref, ...props }: PhoneFieldProps) {
+  return <TextField {...props} inputRef={ref} fullWidth variant='outlined' />
+}

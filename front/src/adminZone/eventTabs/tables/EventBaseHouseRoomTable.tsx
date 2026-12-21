@@ -1,3 +1,4 @@
+import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import {
   useFetchEventBaseHouseRoomList,
@@ -39,12 +40,10 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
   const queryClient = useQueryClient()
   const { data } = useFetchEventBaseHouseRoomList(eventId)
 
-  const [rows, setRows] = useState<ExtendedBaseHouseRoomItem[]>((data ?? []) as unknown as ExtendedBaseHouseRoomItem[])
+  const [rows, setRows] = useEditableRows<ExtendedBaseHouseRoomItem>(
+    data as unknown as ExtendedBaseHouseRoomItem[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows((data ?? []) as unknown as ExtendedBaseHouseRoomItem[])
-  }, [data])
 
   const handleSaveNewItem = (item: ExtendedBaseHouseRoomItem) => {
     const { id, isNew, ...postedData } = item
@@ -62,7 +61,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
       const { id, isNew, ...postedData } = item
       return apiClient.post(`/api/eventList/${eventId}/baseHouseRoom/${id}`, postedData)
     },
-    [],
+    [eventId],
   )
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -148,7 +147,10 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
     basehouse_id: false,
   }
 
-  const processRowUpdate = async (newRow: ExtendedBaseHouseRoomItem, oldRow: ExtendedBaseHouseRoomItem) => {
+  const processRowUpdate = async (
+    newRow: ExtendedBaseHouseRoomItem,
+    oldRow: ExtendedBaseHouseRoomItem,
+  ) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)

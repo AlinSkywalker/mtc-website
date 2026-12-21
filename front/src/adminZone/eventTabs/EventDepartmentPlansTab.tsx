@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react'
+import React, { use, useMemo, useState } from 'react'
 import Grid from '@mui/material/Grid'
 import { useFetchEventDepartmentList } from '../../queries/eventDepartment'
 import { EventDepartmentPlansTable } from './tables/EventDepartmentPlansTable'
@@ -26,7 +26,7 @@ export const EventDepartmentPlansTab: React.FC<{
 
   const { data } = useFetchEventDepartmentList(numericEventId ?? 0)
   const { isCurrentMemberST } = useGetUserEventPermisson(numericEventId ?? 0)
-  const authContext = useContext(AuthContext)
+  const authContext = use(AuthContext)
   const currentUserId = authContext?.userInfo?.memberId ?? 0
 
   const selectedDepartmentStartDate = useMemo(() => {
@@ -35,7 +35,10 @@ export const EventDepartmentPlansTab: React.FC<{
   const selectedDepartmentEndDate = useMemo(() => {
     return data?.find((item) => String(item.id) === selectedDepartment)?.depart_datef
   }, [selectedDepartment, data])
-  const handleSelectDepartment = (event: React.MouseEvent<HTMLElement>, newValue: string | null) => {
+  const handleSelectDepartment = (
+    event: React.MouseEvent<HTMLElement>,
+    newValue: string | null,
+  ) => {
     if (newValue) {
       setSelectedDepartment(newValue)
     }
@@ -84,7 +87,9 @@ export const EventDepartmentPlansTab: React.FC<{
             eventDistrict={eventDistrict}
             departmentStartDate={selectedDepartmentStartDate}
             departmentEndDate={selectedDepartmentEndDate}
-            canManage={!readOnly && visibleDepartments.some((item) => item.id === Number(selectedDepartment))}
+            canManage={
+              !readOnly && visibleDepartments.some((item) => item.id === Number(selectedDepartment))
+            }
           />
         </Grid>
       )}

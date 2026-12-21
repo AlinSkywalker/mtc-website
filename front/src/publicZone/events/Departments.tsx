@@ -14,7 +14,8 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 export function Departments({ event, view }: { event: EventDetails; view: string }) {
   const { data, isLoading, isError, refetch } = useFetchEventDepartmentList(event.id)
   const isAdmin = useIsAdmin()
-  const canManage = useCanManageEvent(event) && (isAdmin || event.status !== 'closed') && view === ''
+  const canManage =
+    useCanManageEvent(event) && (isAdmin || event.status !== 'closed') && view === ''
   const [editing, setEditing] = useState<DepartmentItem | null>()
   return (
     <>

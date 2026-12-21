@@ -16,7 +16,10 @@ interface MobileMemberAscentTabProps {
   data: MemberAscentItem[] | undefined
 }
 
-export const MobileMemberAscentTab: React.FC<MobileMemberAscentTabProps> = ({ isLoading, data }) => {
+export const MobileMemberAscentTab: React.FC<MobileMemberAscentTabProps> = ({
+  isLoading,
+  data,
+}) => {
   const [expandedItemId, setExpandedItemId] = useState<number | string>('')
   if (isLoading)
     return (

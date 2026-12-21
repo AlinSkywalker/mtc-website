@@ -1,3 +1,4 @@
+import { useEditableRows } from '../../useEditableRows'
 import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState, useCallback } from 'react'
 import {
@@ -60,12 +61,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
   const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem>()
   const { isLoading, data } = useFetchEventDepartmentPlanList(eventId, departmentId)
 
-  const [rows, setRows] = useState<ExtendedDepartPlanItem[]>((data ?? []) as unknown as ExtendedDepartPlanItem[])
+  const [rows, setRows] = useEditableRows<ExtendedDepartPlanItem>(data)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleSaveNewItem = (item: ExtendedDepartPlanItem) => {
     const { id, isNew, ...postedData } = item
@@ -88,7 +85,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
         postedData,
       )
     },
-    [],
+    [eventId, departmentId],
   )
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -163,7 +160,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       renderEditCell: renderRouteSelectEditCell,
       editable: true,
       valueGetter: (value: unknown, row: ExtendedDepartPlanItem) => {
-        if (value) return `${(row as DepartPlanItem).mount_name}, ${value} (${(row as DepartPlanItem).rout_comp})`
+        if (value)
+          return `${(row as DepartPlanItem).mount_name}, ${value} (${(row as DepartPlanItem).rout_comp})`
         else return value
       },
     },
@@ -199,7 +197,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       field: 'accept_day',
       headerName: '',
       width: 125,
-      renderCell: (params: { row: unknown;[key: string]: unknown }) => {
+      renderCell: (params: { row: unknown; [key: string]: unknown }) => {
         const plan = params.row as DepartPlanItem
         const state = planResultState(plan)
         if (!canManage || state === 'hidden') return null
@@ -225,7 +223,10 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
 
   const columnVisibilityModel = plansTableColumnVisibilityModel
 
-  const processRowUpdate = async (newRow: ExtendedDepartPlanItem, oldRow: ExtendedDepartPlanItem) => {
+  const processRowUpdate = async (
+    newRow: ExtendedDepartPlanItem,
+    oldRow: ExtendedDepartPlanItem,
+  ) => {
     eventDepartmentPlanValidationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)

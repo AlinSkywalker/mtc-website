@@ -10,7 +10,7 @@ import {
   Button,
   IconButton,
 } from '@mui/material'
-import React, { useRef, type ChangeEvent } from 'react'
+import React, { type ChangeEvent } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
 import { useForm, Controller, type FieldValues } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -79,7 +79,6 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
   editingItem,
 }) => {
   const isEdit = !!editingItem
-  const originalDatesRef = useRef<{ dates: string; datef: string }>({ dates: '', datef: '' })
 
   const queryClient = useQueryClient()
 
@@ -94,15 +93,13 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
     resolver: yupResolver(validationSchema) as any,
   })
 
-  const { data: members } = useFetchMemberList() as { data: (MemberItem & { alprazr?: string; skali?: string; ledu?: string })[] | undefined }
+  const { data: members } = useFetchMemberList() as {
+    data: (MemberItem & { alprazr?: string; skali?: string; ledu?: string })[] | undefined
+  }
 
   React.useEffect(() => {
     if (open) {
       if (isEdit && editingItem) {
-        originalDatesRef.current = {
-          dates: editingItem.eventmemb_dates || '',
-          datef: editingItem.eventmemb_datef || '',
-        }
         reset({
           fio: editingItem.fio || '',
           eventmemb_memb: editingItem.eventmemb_memb || '',
@@ -117,7 +114,6 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
           med_file: null,
         } as any)
       } else {
-        originalDatesRef.current = { dates: '', datef: '' }
         reset({ ...defaultValues, strah_file: null, med_file: null })
       }
     } else {
@@ -132,9 +128,10 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
 
   const onSubmit = (data: EventMemberFormData) => {
     const { fio, eventmemb_memb, ...restData } = data
-    const original = originalDatesRef.current
     const isDatesChanged =
-      isEdit && (data.eventmemb_dates !== original.dates || data.eventmemb_datef !== original.datef)
+      isEdit &&
+      (data.eventmemb_dates !== (editingItem?.eventmemb_dates || '') ||
+        data.eventmemb_datef !== (editingItem?.eventmemb_datef || ''))
     const postedData = {
       ...restData,
       fio,

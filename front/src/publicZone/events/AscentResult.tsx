@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Field } from '../../components/forms/Field'
 import { dateLabel } from '../../components/publicEvent/shared'
 import { type FormProps, useSaveResult } from './planResultForm'
@@ -8,13 +8,13 @@ export function AscentResult(props: FormProps) {
   const save = useSaveResult(props)
   const {
     register,
-    watch,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm({
     defaultValues: { start: '', finish: '', participants: props.members.map(() => true) },
   })
-  const count = watch('participants').filter(Boolean).length
+  const count = useWatch({ control, name: 'participants' }).filter(Boolean).length
   const submit = handleSubmit(({ participants, start, finish }) =>
     save.mutate({
       acceptedMember: props.members.filter((_, i) => participants[i]).map((m) => m.id),

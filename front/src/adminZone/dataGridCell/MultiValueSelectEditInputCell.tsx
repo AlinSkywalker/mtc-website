@@ -99,18 +99,20 @@ export function MultiValueSelectEditInputCell({
         onClose={handleWriteToRow}
       >
         {dictionaryData &&
-          Object.values(dictionaryData as unknown as Record<string, DictionaryItemForSelect>).map((item, index) => {
-            return (
-              <MenuItem value={item.id} key={index}>
-                <Checkbox checked={personId.includes(String(item.id))} sx={{ p: 0.5 }} />
-                <ListItemText
-                  primary={item.name}
-                  sx={{ width: '100%', whiteSpace: 'normal' }}
-                  secondary={item.cont_desc}
-                />
-              </MenuItem>
-            )
-          })}
+          Object.values(dictionaryData as unknown as Record<string, DictionaryItemForSelect>).map(
+            (item) => {
+              return (
+                <MenuItem value={item.id} key={item.id}>
+                  <Checkbox checked={personId.includes(String(item.id))} sx={{ p: 0.5 }} />
+                  <ListItemText
+                    primary={item.name}
+                    sx={{ width: '100%', whiteSpace: 'normal' }}
+                    secondary={item.cont_desc}
+                  />
+                </MenuItem>
+              )
+            },
+          )}
       </Select>
     </FormControl>
   )

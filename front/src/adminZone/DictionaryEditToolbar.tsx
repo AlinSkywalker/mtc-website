@@ -1,5 +1,11 @@
 import React from 'react'
-import { GridRowModes, Toolbar, type GridRowModesModel, type GridRowId, type GridPaginationModel } from '@mui/x-data-grid'
+import {
+  GridRowModes,
+  Toolbar,
+  type GridRowModesModel,
+  type GridRowId,
+  type GridPaginationModel,
+} from '@mui/x-data-grid'
 import AddIcon from '@mui/icons-material/Add'
 import { Button, Grid } from '@mui/material'
 import { v4 } from 'uuid'
@@ -60,7 +66,7 @@ export const DictionaryEditToolbar = ({
         )}
         {additionalButton}
       </Grid>
-      {rightPanel && <Grid>{rightPanel}</Grid>}
+      {rightPanel ? <Grid>{rightPanel}</Grid> : null}
     </Toolbar>
   )
 }

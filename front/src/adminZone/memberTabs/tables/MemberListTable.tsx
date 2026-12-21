@@ -1,3 +1,4 @@
+import { useEditableRows } from '../../useEditableRows'
 import React from 'react'
 import { useFetchMemberList } from '../../../queries/member'
 import { Link } from '@mui/material'
@@ -42,12 +43,8 @@ export const MemberListTable = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [rows, setRows] = React.useState<MemberRow[]>(data ?? [])
+  const [rows, setRows] = useEditableRows<MemberRow>(data)
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
-
-  React.useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleClickName = (id: number) => () => {
     navigate(`/crm/member/${id}`)

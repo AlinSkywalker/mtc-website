@@ -36,7 +36,9 @@ import { useSnackbar } from 'notistack'
 import { EventMemberDialog } from './dialogs/EventMemberDialog'
 import type { EventMemberItem } from '../../types/api'
 
-export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({
+  eventId,
+}) => {
   const numericEventId = eventId ? Number(eventId) : undefined
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
   const isAdmin = useIsAdmin()
@@ -44,7 +46,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
   const queryClient = useQueryClient()
   const { enqueueSnackbar } = useSnackbar()
 
-  const [expandedItemId, setExpandedItemId] = useState<number | ''>( '')
+  const [expandedItemId, setExpandedItemId] = useState<number | ''>('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<EventMemberItem | null>(null)
   const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null)
@@ -208,7 +210,11 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
         <Grid size={12}>{data?.map(renderMemberItem)}</Grid>
       </Grid>
 
-      <Menu anchorEl={menuAnchorEl} open={isAdmin && Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
+      <Menu
+        anchorEl={menuAnchorEl}
+        open={isAdmin && Boolean(menuAnchorEl)}
+        onClose={handleCloseMenu}
+      >
         {menuItem && (
           <>
             <MenuItem onClick={handleEdit(menuItem)}>

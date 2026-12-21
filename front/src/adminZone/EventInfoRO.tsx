@@ -53,7 +53,10 @@ interface BaseItem {
   base_name: string
 }
 
-const dashedTextStyle: React.CSSProperties = { textDecoration: 'underline dashed #1976d2', cursor: 'pointer' }
+const dashedTextStyle: React.CSSProperties = {
+  textDecoration: 'underline dashed #1976d2',
+  cursor: 'pointer',
+}
 
 export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoading }) => {
   const isMobile = useIsMobile()
@@ -149,8 +152,8 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
 
         <Grid size={12}>
           <Typography sx={{ fontWeight: 'bold' }}>Район проведения</Typography>
-          {data?.raion_name_list?.map((baseItem, index) => (
-            <Typography key={index}>{baseItem}</Typography>
+          {data?.raion_name_list?.map((baseItem) => (
+            <Typography key={baseItem}>{baseItem}</Typography>
           ))}
         </Grid>
         {(price || price_tourist) && (
@@ -260,7 +263,7 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
           </Grid>
         )}
 
-        {baseList?.length && baseList.length >= 0 && (
+        {baseList?.length ? (
           <Grid size={12}>
             <Typography sx={{ fontWeight: 'bold' }}>Проживание</Typography>
             {baseList.map((item) => (
@@ -273,7 +276,7 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
               </Typography>
             ))}
           </Grid>
-        )}
+        ) : null}
       </Grid>
       {open && (
         <EventMemberPopover

@@ -28,7 +28,9 @@ export function EquipmentList<T extends { id: number; equip_name: string; quanti
   }
   return (
     <>
-      {action && <div className='mb-6 flex flex-col sm:flex-row sm:justify-end'>{action}</div>}
+      {action ? (
+        <div className='mb-6 flex flex-col sm:flex-row sm:justify-end'>{action}</div>
+      ) : null}
       {!rows.length && <Status empty='Снаряжение пока не добавлено' />}
       <div className='grid gap-6 md:grid-cols-2'>
         {[...sections].map(([name, items]) => (

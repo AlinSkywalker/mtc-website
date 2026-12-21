@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchDistrictDictionaryList } from '../../queries/dictionary'
 import apiClient from '../../api/api'
@@ -36,12 +37,10 @@ export const DistrictDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchDistrictDictionaryList()
 
-  const [rows, setRows] = useState<DistrictDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<DistrictDictionaryRow>(
+    data as DistrictDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data ?? ([] as any))
-  }, [data])
 
   const handleSaveNewItem = (data: DistrictDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -60,7 +59,7 @@ export const DistrictDictionaryTab = () => {
   }, [])
 
   const renderSelectEditCell = (params: any) => {
-    return <SelectEditInputCell {...params} dictionaryName="regionDictionary" nameField="rai_reg" />
+    return <SelectEditInputCell {...params} dictionaryName='regionDictionary' nameField='rai_reg' />
   }
 
   const columns = [

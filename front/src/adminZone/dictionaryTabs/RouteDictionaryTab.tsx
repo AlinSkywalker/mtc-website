@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchRouteDictionaryList } from '../../queries/dictionary'
 import apiClient from '../../api/api'
@@ -47,12 +48,10 @@ export const RouteDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchRouteDictionaryList()
 
-  const [rows, setRows] = useState<RouteDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<RouteDictionaryRow>(
+    data as RouteDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data ?? ([] as any))
-  }, [data])
 
   const handleSaveNewItem = (data: RouteDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -74,9 +73,9 @@ export const RouteDictionaryTab = () => {
     return (
       <EditCascadeSelectMenu
         {...params}
-        finishDictionary="summitDictionary"
-        nameField="rout_mount"
-        displayField="mount_name"
+        finishDictionary='summitDictionary'
+        nameField='rout_mount'
+        displayField='mount_name'
       />
     )
   }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchContractorDictionaryList } from '../../queries/dictionary'
 import apiClient from '../../api/api'
@@ -38,12 +39,10 @@ export const ContractorDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchContractorDictionaryList()
 
-  const [rows, setRows] = useState<ContractorDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<ContractorDictionaryRow>(
+    data as ContractorDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data ?? ([] as any))
-  }, [data])
 
   const handleSaveNewItem = (data: ContractorDictionaryRow) => {
     const { id, isNew, ...postedData } = data

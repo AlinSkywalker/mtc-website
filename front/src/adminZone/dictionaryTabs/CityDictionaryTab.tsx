@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchCityDictionaryList } from '../../queries/dictionary'
 import apiClient from '../../api/api'
@@ -34,12 +35,10 @@ export const CityDictionaryTab = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchCityDictionaryList()
 
-  const [rows, setRows] = useState<CityDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<CityDictionaryRow>(
+    data as CityDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data ?? ([] as any))
-  }, [data])
 
   const handleSaveNewItem = (data: CityDictionaryRow) => {
     const { id, isNew, ...postedData } = data

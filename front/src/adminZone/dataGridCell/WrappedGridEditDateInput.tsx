@@ -1,10 +1,13 @@
-import React from 'react'
+import type { Ref } from 'react'
 import { GridEditDateInput } from './GridEditDateInput'
 
-export const WrappedGridEditDateInput = React.forwardRef(function WrappedGridEditDateInput(
-  props: { InputProps?: Record<string, unknown>; focused?: boolean; [key: string]: unknown },
-  ref: React.Ref<HTMLDivElement>,
-) {
-  const { InputProps, focused, ...other } = props
+interface Props {
+  ref?: Ref<HTMLDivElement>
+  InputProps?: Record<string, unknown>
+  focused?: boolean
+  [key: string]: unknown
+}
+
+export function WrappedGridEditDateInput({ ref, InputProps, focused: _focused, ...other }: Props) {
   return <GridEditDateInput fullWidth {...InputProps} {...other} ref={ref} />
-})
+}

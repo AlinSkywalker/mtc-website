@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { useFetchEventProtocol } from '../../queries/event'
 import Grid from '@mui/material/Grid'
 import { DataGrid } from '@mui/x-data-grid'
@@ -11,12 +11,8 @@ export const EventProtocolTab: React.FC<{ eventName?: string }> = ({ eventName }
   const numericEventId = eventId ? Number(eventId) : undefined
   const { isLoading, data } = useFetchEventProtocol(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EventProtocolItem[]>(data as EventProtocolItem[] | undefined ?? [])
+  const rows = (data as EventProtocolItem[] | undefined) ?? []
   const csvOptions = { utf8WithBom: true, fileName: `Протокол ${eventName ?? ''}`, delimiter: ';' }
-  useEffect(() => {
-    setRows(data as EventProtocolItem[] | undefined ?? [])
-  }, [data])
-
   const columns = [
     {
       field: 'number',

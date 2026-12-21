@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
 import Autocomplete, { type AutocompleteRenderInputParams } from '@mui/material/Autocomplete'
@@ -16,10 +16,23 @@ interface MappedDictItem {
   parentId: string
 }
 
-function mapDictionaryData(dictionaryName: string, dictionaryData: Record<string, unknown>[] = []): MappedDictItem[] {
+function mapDictionaryData(
+  dictionaryName: string,
+  dictionaryData: Record<string, unknown>[] = [],
+): MappedDictItem[] {
   return dictionaryData.map((item) => ({
     id: String(item.id ?? ''),
-    name: String(item.region_name ?? item.city_name ?? item.rai_name ?? item.laba_name ?? item.mount_name ?? item.rout_name ?? item.cont_fio ?? item.base_name ?? ''),
+    name: String(
+      item.region_name ??
+        item.city_name ??
+        item.rai_name ??
+        item.laba_name ??
+        item.mount_name ??
+        item.rout_name ??
+        item.cont_fio ??
+        item.base_name ??
+        '',
+    ),
     parentId: String(item.rai_reg ?? item.mount_rai ?? ''),
   }))
 }
@@ -57,7 +70,6 @@ export function DistrictSelectMenu({
   const regionMappedData = mapDictionaryData('regionDictionary', regionData)
   const districtMappedData = mapDictionaryData('districtDictionary', districtData)
 
-  const [regionAutocompleteOptions, setRegionAutocompleteOptions] = useState<MappedDictItem[]>(regionMappedData)
   const [regionAutocompleteValue, setRegionAutocompleteValue] = useState<MappedDictItem>({
     id: String(rai_reg ?? ''),
     name: String(region_name ?? ''),
@@ -65,7 +77,6 @@ export function DistrictSelectMenu({
   })
   const [regionInputValue, setRegionInputValue] = React.useState(String(region_name ?? ''))
 
-  const [districtAutocompleteOptions, setDistrictAutocompleteOptions] = useState<MappedDictItem[]>(districtMappedData)
   const [districtAutocompleteValue, setDistrictAutocompleteValue] = useState<MappedDictItem>({
     id: initialDistrictId || '',
     name: String(rai_name ?? ''),
@@ -73,28 +84,16 @@ export function DistrictSelectMenu({
   })
   const [districtInputValue, setDistrictInputValue] = React.useState(String(rai_name ?? ''))
 
-  useEffect(() => {
-    setRegionAutocompleteOptions(regionMappedData)
-  }, [regionData])
-  useEffect(() => {
-    let newDistrictData = districtMappedData
-    if (rai_reg) {
-      newDistrictData = newDistrictData.filter((item) => item.parentId === String(rai_reg))
-    }
-    setDistrictAutocompleteOptions(newDistrictData)
-  }, [districtData])
+  const regionAutocompleteOptions = regionMappedData
+  const districtAutocompleteOptions = regionAutocompleteValue.id
+    ? districtMappedData.filter((item) => item.parentId === regionAutocompleteValue.id)
+    : districtMappedData
 
   const handleRegionChange = (newValue: MappedDictItem | null) => {
-    setRegionAutocompleteValue(newValue ?? regionAutocompleteValue)
+    setRegionAutocompleteValue(newValue ?? { name: '', id: '', parentId: '' })
 
     setDistrictAutocompleteValue({ name: '', id: '', parentId: '' })
     setDistrictInputValue('')
-
-    setDistrictAutocompleteOptions(
-      newValue
-        ? districtMappedData.filter((item) => item.parentId === newValue.id)
-        : districtMappedData,
-    )
   }
 
   const apiRef = useGridApiContext()
@@ -107,7 +106,11 @@ export function DistrictSelectMenu({
       value: regionAutocompleteValue.name,
     })
     apiRef.current.setEditCellValue({ id, field: 'rai_reg ', value: regionAutocompleteValue.id })
-    apiRef.current.setEditCellValue({ id, field: nameField ?? '', value: districtAutocompleteValue.id })
+    apiRef.current.setEditCellValue({
+      id,
+      field: nameField ?? '',
+      value: districtAutocompleteValue.id,
+    })
     apiRef.current.setEditCellValue({
       id,
       field: 'rai_name',
@@ -115,7 +118,9 @@ export function DistrictSelectMenu({
     })
   }
 
-  const renderInput = (params: AutocompleteRenderInputParams) => <TextField {...params} sx={{ height: 36, fontSize: 14 }} />
+  const renderInput = (params: AutocompleteRenderInputParams) => (
+    <TextField {...params} sx={{ height: 36, fontSize: 14 }} />
+  )
 
   return (
     <>

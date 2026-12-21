@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberLabaAscentList } from '../../queries/member'
 import apiClient from '../../api/api'
@@ -47,12 +48,8 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
   const isMobile = useIsMobile()
   const { isLoading, data } = useFetchMemberLabaAscentList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<LabaAscentRow[]>(data as LabaAscentRow[] ?? [])
+  const [rows, setRows] = useEditableRows<LabaAscentRow>(data as LabaAscentRow[] | undefined)
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
-
-  React.useEffect(() => {
-    setRows(data as LabaAscentRow[] ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: LabaAscentRow) => {
     const { id, isNew, ...postedData } = data
@@ -65,10 +62,13 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: LabaAscentRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/memberList/${memberId}/labaAscent/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: LabaAscentRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/memberList/${memberId}/labaAscent/${id}`, postedData)
+    },
+    [memberId],
+  )
 
   const renderLabaSelectEditCell = (params: any) => {
     return (

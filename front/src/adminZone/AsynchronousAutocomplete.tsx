@@ -1,5 +1,12 @@
 import React from 'react'
-import { Autocomplete, CircularProgress, TextField, MenuItem, ListItemText, type AutocompleteRenderOptionState } from '@mui/material'
+import {
+  Autocomplete,
+  CircularProgress,
+  TextField,
+  MenuItem,
+  ListItemText,
+  type AutocompleteRenderOptionState,
+} from '@mui/material'
 
 export interface AsyncAutocompleteOption {
   id: number | string
@@ -39,12 +46,12 @@ export function AsynchronousAutocomplete({
 
   const handleOpen = () => {
     setOpen(true)
-      ; (async () => {
-        setLoading(true)
-        const { data } = await request()
-        setLoading(false)
-        setOptions(data)
-      })()
+    ;(async () => {
+      setLoading(true)
+      const { data } = await request()
+      setLoading(false)
+      setOptions(data)
+    })()
   }
 
   const handleClose = () => {
@@ -55,12 +62,18 @@ export function AsynchronousAutocomplete({
     onChange(newValue ? { id: newValue.id, [dataNameField]: newValue[dataNameField] } : null)
   }
 
-  const renderAutocompleteOption = (props: React.HTMLAttributes<HTMLLIElement>, option: AsyncAutocompleteOption, { selected }: AutocompleteRenderOptionState) => {
-    const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & { key: React.Key }
+  const renderAutocompleteOption = (
+    props: React.HTMLAttributes<HTMLLIElement>,
+    option: AsyncAutocompleteOption,
+    { selected }: AutocompleteRenderOptionState,
+  ) => {
+    const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & {
+      key: React.Key
+    }
     let secondary = ''
     if (secondarySourceArray.length !== 0) {
-      const secondareArray = secondarySourceArray.map(
-        (secondarySourceItem) => String(option[secondarySourceItem] ?? ''),
+      const secondareArray = secondarySourceArray.map((secondarySourceItem) =>
+        String(option[secondarySourceItem] ?? ''),
       )
       secondary = secondareArray.join(', ')
     }

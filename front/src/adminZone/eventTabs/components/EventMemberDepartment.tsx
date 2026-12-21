@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useMemo, useState } from 'react'
 import {
   useFetchEventMemberDepartmentList,
   useFetchEventDepartmentListForMember,
@@ -9,7 +10,14 @@ import { EditableTable } from '../../EditableTable'
 import { useFetchEventMemberList } from '../../../queries/event'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import Grid from '@mui/material/Grid'
-import { DataGrid, GridEditInputCell, Toolbar, type GridRowModesModel, type GridCellParams, type GridRowSelectionModel } from '@mui/x-data-grid'
+import {
+  DataGrid,
+  GridEditInputCell,
+  Toolbar,
+  type GridRowModesModel,
+  type GridCellParams,
+  type GridRowSelectionModel,
+} from '@mui/x-data-grid'
 import { Button, Select, MenuItem } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import ErrorIcon from '@mui/icons-material/Error'
@@ -61,9 +69,9 @@ function selectedMemberId({ type, ids }: GridRowSelectionModel) {
 export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined | null }) => {
   const queryClient = useQueryClient()
 
-  const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>(emptyRowSelection)
+  const [rowSelectionModel, setRowSelectionModel] =
+    useState<GridRowSelectionModel>(emptyRowSelection)
   const [selectedDepartment, setSelectedDepartment] = useState<string>('')
-  const [rows, setRows] = useState<DepartmentDateRow[]>([])
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
   const selectedMember = selectedMemberId(rowSelectionModel)
 
@@ -80,24 +88,14 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
     return membersData?.some((item) => !item.allDaysWithDept)
   }, [membersData])
 
-  const [membersRows, setMembersRows] = useState<MemberRow[]>([])
-
-  useEffect(() => {
-    if (membersData) {
-      setMembersRows(membersData)
-    }
-  }, [membersData])
+  const membersRows: MemberRow[] = membersData ?? []
 
   const { isLoading, data } = useFetchEventMemberDepartmentList({
     eventId,
     memberId: selectedMember,
   })
 
-  useEffect(() => {
-    if (data) {
-      setRows(data)
-    }
-  }, [data])
+  const [rows, setRows] = useEditableRows<DepartmentDateRow>(data)
 
   const { data: departmentForMemberData } = useFetchEventDepartmentListForMember({
     eventId,
@@ -116,9 +114,15 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
   )
 
   const selectCallback = useCallback(
-    (id: number | string, row: Record<string, unknown>, apiRef: any, newValue: { item: DepartmentForMemberItem } | null) => {
+    (
+      id: number | string,
+      row: Record<string, unknown>,
+      apiRef: any,
+      newValue: { item: DepartmentForMemberItem } | null,
+    ) => {
       if (newValue) {
-        const selectedDeptAndDayPlan = newValue.item.depart_plans?.[String((row as { membd_date?: string }).membd_date)]
+        const selectedDeptAndDayPlan =
+          newValue.item.depart_plans?.[String((row as { membd_date?: string }).membd_date)]
         apiRef.setEditCellValue({
           id,
           field: 'depart_plan',
@@ -245,7 +249,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
     queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember, 'departmentByDate'],
     })
-  }, [eventId, selectedMember, selectedDepartment])
+  }, [eventId, selectedMember, selectedDepartment, queryClient])
 
   const handleChangeDepartmentSelect = (event: { target: { value: string } }) => {
     setSelectedDepartment(event.target.value)
@@ -259,9 +263,9 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
           onChange={handleChangeDepartmentSelect}
           value={selectedDepartment}
         >
-          {departmentForMemberData?.map((item, index) => (
+          {departmentForMemberData?.map((item) => (
             <MenuItem
-              key={index}
+              key={item.id}
               value={item.id}
             >{`${item.depart_tip} ${item.depart_name} (${item.depart_dates} - ${item.depart_datef})`}</MenuItem>
           ))}

@@ -95,17 +95,20 @@ export const EventDepartmentTab: React.FC<{ event: EventItem<Date> }> = ({ event
           variant='scrollable'
           scrollButtons='auto'
         >
-          {tabs.map((tab, index) => (
-            <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+          {tabs.map((tab) => (
+            <Tab key={tab.name} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
           ))}
         </Tabs>
       </Box>
       <Routes>
         {closed && !isAdmin && (
-          <Route path='/depMembers' element={<Navigate replace to={`${basePath}/depMembersView`} />} />
+          <Route
+            path='/depMembers'
+            element={<Navigate replace to={`${basePath}/depMembersView`} />}
+          />
         )}
-        {tabs.map((tab, index) => (
-          <Route key={index} path={tab.path} element={tab.component} />
+        {tabs.map((tab) => (
+          <Route key={tab.name} path={tab.path} element={tab.component} />
         ))}
       </Routes>
     </>

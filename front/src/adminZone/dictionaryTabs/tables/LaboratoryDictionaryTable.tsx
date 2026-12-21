@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel, GridRowSelectionModel } from '@mui/x-data-grid'
 import { useFetchLaboratoryDictionaryList } from '../../../queries/dictionary'
 import apiClient from '../../../api/api'
@@ -35,16 +36,16 @@ interface LaboratoryDictionaryTableProps {
   onRowSelectionModelChange: (selectionModel: GridRowSelectionModel) => void
 }
 
-export const LaboratoryDictionaryTable = ({ onRowSelectionModelChange }: LaboratoryDictionaryTableProps) => {
+export const LaboratoryDictionaryTable = ({
+  onRowSelectionModelChange,
+}: LaboratoryDictionaryTableProps) => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchLaboratoryDictionaryList()
 
-  const [rows, setRows] = useState<LaboratoryDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<LaboratoryDictionaryRow>(
+    data as LaboratoryDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: LaboratoryDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -64,7 +65,7 @@ export const LaboratoryDictionaryTable = ({ onRowSelectionModelChange }: Laborat
 
   const renderSelectEditCell = (params: any) => {
     return (
-      <DistrictSelectMenu {...params} dictionaryName="districtDictionary" nameField="laba_rai" />
+      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='laba_rai' />
     )
   }
 
@@ -116,7 +117,7 @@ export const LaboratoryDictionaryTable = ({ onRowSelectionModelChange }: Laborat
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      height="600"
+      height='600'
       onRowSelectionModelChange={onRowSelectionModelChange}
     />
   )

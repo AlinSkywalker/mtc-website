@@ -12,7 +12,7 @@ import {
 } from '@mui/material'
 import React from 'react'
 import CloseIcon from '@mui/icons-material/Close'
-import { useForm, Controller, type FieldValues } from 'react-hook-form'
+import { useForm, Controller, type FieldValues, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
 import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
@@ -85,7 +85,6 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
 }) => {
   const isEdit = !!editingItem
   const queryClient = useQueryClient()
-  const originalDatesRef = React.useRef<{ depart_dates: string; depart_datef: string } | null>(null)
 
   const {
     handleSubmit,
@@ -93,13 +92,12 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
     setValue,
     formState: { errors },
     reset,
-    watch,
   } = useForm({
     defaultValues,
     resolver: yupResolver(validationSchema) as any,
   })
 
-  const departTip = watch('depart_tip')
+  const departTip = useWatch({ control, name: 'depart_tip' })
   const instructorHookParams = ['НП', 'УТ'].includes(departTip)
     ? { possibleRole: 'instructor' }
     : {}
@@ -108,10 +106,6 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
   React.useEffect(() => {
     if (open) {
       if (isEdit && editingItem) {
-        originalDatesRef.current = {
-          depart_dates: editingItem.depart_dates || '',
-          depart_datef: editingItem.depart_datef || '',
-        }
         reset({
           depart_tip: editingItem.depart_tip || '',
           depart_name: editingItem.depart_name || '',
@@ -121,7 +115,6 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
           depart_inst: String(editingItem.depart_inst || ''),
         })
       } else {
-        originalDatesRef.current = null
         reset({ ...defaultValues })
       }
     } else {
@@ -135,11 +128,10 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
   }
 
   const onSubmit = (data: DepartmentFormData) => {
-    const original = originalDatesRef.current
-    const isDatesChanged = isEdit
-      ? original &&
-        (data.depart_dates !== original.depart_dates || data.depart_datef !== original.depart_datef)
-      : false
+    const isDatesChanged =
+      isEdit &&
+      (data.depart_dates !== (editingItem.depart_dates || '') ||
+        data.depart_datef !== (editingItem.depart_datef || ''))
 
     const postData = {
       ...data,

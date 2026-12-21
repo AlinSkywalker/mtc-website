@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
 import Autocomplete, { type AutocompleteRenderInputParams } from '@mui/material/Autocomplete'
@@ -107,12 +107,11 @@ export function EditCascadeSelectMenu({
   const summitMappedData = mapDictionaryData(
     'summitDictionary',
     fixedDistrict
-      ? (summitData)?.filter((item) => fixedDistrict.includes(item.mount_rai))
-      : (summitData),
+      ? summitData?.filter((item) => fixedDistrict.includes(item.mount_rai))
+      : summitData,
   )
   const routeMappedData = mapDictionaryData('routeDictionary', routeData)
 
-  const [regionAutocompleteOptions, setRegionAutocompleteOptions] = useState<MappedDictItem[]>(regionMappedData)
   const [regionAutocompleteValue, setRegionAutocompleteValue] = useState<MappedDictItem>({
     id: String(rai_reg ?? ''),
     name: String(region_name ?? ''),
@@ -121,7 +120,6 @@ export function EditCascadeSelectMenu({
   })
   const [regionInputValue, setRegionInputValue] = React.useState(String(region_name ?? ''))
 
-  const [districtAutocompleteOptions, setDistrictAutocompleteOptions] = useState<MappedDictItem[]>(districtMappedData)
   const [districtAutocompleteValue, setDistrictAutocompleteValue] = useState<MappedDictItem>({
     id: String(mount_rai ?? ''),
     name: String(rai_name ?? ''),
@@ -130,7 +128,6 @@ export function EditCascadeSelectMenu({
   })
   const [districtInputValue, setDistrictInputValue] = React.useState(String(rai_name ?? ''))
 
-  const [summitAutocompleteOptions, setSummitAutocompleteOptions] = useState<MappedDictItem[]>(summitMappedData)
   const [summitAutocompleteValue, setSummitAutocompleteValue] = useState<MappedDictItem>({
     id: String(rout_mount ?? ''),
     name: String(mount_name ?? ''),
@@ -139,7 +136,6 @@ export function EditCascadeSelectMenu({
   })
   const [summitInputValue, setSummitInputValue] = React.useState(String(mount_name ?? ''))
 
-  const [routeAutocompleteOptions, setRouteAutocompleteOptions] = useState<MappedDictItem[]>(routeMappedData)
   const [routeAutocompleteValue, setRouteAutocompleteValue] = useState<MappedDictItem>({
     id: String(row[nameField ?? 'asc_route'] ?? ''),
     name: String(rout_name ?? ''),
@@ -148,36 +144,19 @@ export function EditCascadeSelectMenu({
   })
   const [routeInputValue, setRouteInputValue] = React.useState(String(rout_name ?? ''))
 
-  useEffect(() => {
-    setRegionAutocompleteOptions(regionMappedData)
-  }, [regionData])
-
-  useEffect(() => {
-    let newDistrictData = districtMappedData
-    if (regionAutocompleteValue.id) {
-      newDistrictData = newDistrictData.filter((item) => item.parentId === regionAutocompleteValue.id)
-    }
-    setDistrictAutocompleteOptions(newDistrictData)
-  }, [districtData, regionAutocompleteValue.id])
-
-  useEffect(() => {
-    let newSummitData = summitMappedData
-    if (districtAutocompleteValue.id) {
-      newSummitData = newSummitData.filter((item) => item.parentId === districtAutocompleteValue.id)
-    }
-    setSummitAutocompleteOptions(newSummitData)
-  }, [summitData, districtAutocompleteValue.id])
-
-  useEffect(() => {
-    let newRouteData = routeMappedData
-    if (summitAutocompleteValue.id) {
-      newRouteData = newRouteData.filter((item) => item.parentId === summitAutocompleteValue.id)
-    }
-    setRouteAutocompleteOptions(newRouteData)
-  }, [routeData, summitAutocompleteValue.id])
+  const regionAutocompleteOptions = regionMappedData
+  const districtAutocompleteOptions = regionAutocompleteValue.id
+    ? districtMappedData.filter((item) => item.parentId === regionAutocompleteValue.id)
+    : districtMappedData
+  const summitAutocompleteOptions = districtAutocompleteValue.id
+    ? summitMappedData.filter((item) => item.parentId === districtAutocompleteValue.id)
+    : summitMappedData
+  const routeAutocompleteOptions = summitAutocompleteValue.id
+    ? routeMappedData.filter((item) => item.parentId === summitAutocompleteValue.id)
+    : routeMappedData
 
   const handleRegionChange = (newValue: MappedDictItem | null) => {
-    setRegionAutocompleteValue(newValue ?? regionAutocompleteValue)
+    setRegionAutocompleteValue(newValue ?? { name: '', id: '', parentId: '', secondary: '' })
 
     setDistrictAutocompleteValue({ name: '', id: '', parentId: '', secondary: '' })
     setDistrictInputValue('')
@@ -187,36 +166,23 @@ export function EditCascadeSelectMenu({
 
     setRouteAutocompleteValue({ name: '', id: '', parentId: '', secondary: '' })
     setRouteInputValue('')
-
-    setDistrictAutocompleteOptions(
-      newValue
-        ? districtMappedData.filter((item) => item.parentId === newValue.id)
-        : districtMappedData,
-    )
   }
 
   const handleDistrictChange = (newValue: MappedDictItem | null) => {
-    setDistrictAutocompleteValue(newValue ?? districtAutocompleteValue)
+    setDistrictAutocompleteValue(newValue ?? { name: '', id: '', parentId: '', secondary: '' })
 
     setSummitAutocompleteValue({ name: '', id: '', parentId: '', secondary: '' })
     setSummitInputValue('')
 
     setRouteAutocompleteValue({ name: '', id: '', parentId: '', secondary: '' })
     setRouteInputValue('')
-
-    setSummitAutocompleteOptions(
-      newValue ? summitMappedData.filter((item) => item.parentId === newValue.id) : summitMappedData,
-    )
   }
 
   const handleSummitChange = (newValue: MappedDictItem | null) => {
-    setSummitAutocompleteValue(newValue ?? summitAutocompleteValue)
+    setSummitAutocompleteValue(newValue ?? { name: '', id: '', parentId: '', secondary: '' })
 
     setRouteAutocompleteValue({ name: '', id: '', parentId: '', secondary: '' })
     setRouteInputValue('')
-    setRouteAutocompleteOptions(
-      newValue ? routeMappedData.filter((item) => item.parentId === newValue.id) : routeMappedData,
-    )
   }
 
   const apiRef = useGridApiContext()
@@ -274,8 +240,14 @@ export function EditCascadeSelectMenu({
   const displayValue = row[displayField]
   let submitDisabled = !districtAutocompleteValue?.id
 
-  const renderOption = (props: React.HTMLAttributes<HTMLLIElement>, option: MappedDictItem, { selected }: { selected: boolean }) => {
-    const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & { key: React.Key }
+  const renderOption = (
+    props: React.HTMLAttributes<HTMLLIElement>,
+    option: MappedDictItem,
+    { selected }: { selected: boolean },
+  ) => {
+    const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & {
+      key: React.Key
+    }
     return (
       <MenuItem value={option.id} key={key} {...optionProps}>
         <ListItemText
@@ -286,7 +258,9 @@ export function EditCascadeSelectMenu({
       </MenuItem>
     )
   }
-  const renderInput = (params: AutocompleteRenderInputParams) => <TextField {...params} sx={{ height: 36, fontSize: 14 }} />
+  const renderInput = (params: AutocompleteRenderInputParams) => (
+    <TextField {...params} sx={{ height: 36, fontSize: 14 }} />
+  )
 
   if (finishDictionary === 'routeDictionary') submitDisabled = !routeAutocompleteValue?.id
   else if (finishDictionary === 'summitDictionary') submitDisabled = !summitAutocompleteValue?.id
@@ -352,7 +326,8 @@ export function EditCascadeSelectMenu({
                 fullWidth
               />
             )}
-            {(finishDictionary === 'routeDictionary' || finishDictionary === 'summitDictionary') && (
+            {(finishDictionary === 'routeDictionary' ||
+              finishDictionary === 'summitDictionary') && (
               <Autocomplete
                 id='summitDictionary-select'
                 value={summitAutocompleteValue}

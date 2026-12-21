@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { Check, ChevronDown } from 'lucide-react'
 import type { EventDepartPlanLabaAscentItem, LaboratoryRouteItem } from '../../types/api'
@@ -15,7 +15,7 @@ export function TrainingResult({
   const save = useSaveResult(props)
   const [active, setActive] = useState(0)
   const [formElement, setFormElement] = useState<HTMLFormElement | null>(null)
-  const { register, watch, handleSubmit, control } = useForm({
+  const { register, handleSubmit, control } = useForm({
     defaultValues: {
       results: props.members.map((member) =>
         routes.map((route) => {
@@ -33,7 +33,7 @@ export function TrainingResult({
       ),
     },
   })
-  const results = watch('results')
+  const results = useWatch({ control, name: 'results' })
   const canSave = !save.isPending && results.some((rows) => rows.some((row) => row.done))
   const submit = (accept: boolean) =>
     handleSubmit(({ results }) => {

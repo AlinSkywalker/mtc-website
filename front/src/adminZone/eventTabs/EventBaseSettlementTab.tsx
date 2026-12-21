@@ -30,7 +30,10 @@ export const EventBaseSettlementTab: React.FC = () => {
         />
       </Grid>
       <Grid size={5}>
-        <EventBaseHouseRoomMemberTable eventId={numericEventId} selectedBaseRoom={selectedBaseRoom as unknown as number} />
+        <EventBaseHouseRoomMemberTable
+          eventId={numericEventId}
+          selectedBaseRoom={selectedBaseRoom as unknown as number}
+        />
       </Grid>
     </Grid>
   )

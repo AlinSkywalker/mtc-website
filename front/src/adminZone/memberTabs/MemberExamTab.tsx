@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberExamList } from '../../queries/member'
 import apiClient from '../../api/api'
@@ -40,12 +41,8 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
   const isMobile = useIsMobile()
   const { isLoading, data } = useFetchMemberExamList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<ExamRow[]>(data as ExamRow[] ?? [])
+  const [rows, setRows] = useEditableRows<ExamRow>(data as ExamRow[] | undefined)
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
-
-  React.useEffect(() => {
-    setRows(data as ExamRow[] ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: ExamRow) => {
     const { id, isNew, ...postedData } = data
@@ -58,10 +55,13 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: ExamRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/memberList/${memberId}/exam/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: ExamRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/memberList/${memberId}/exam/${id}`, postedData)
+    },
+    [memberId],
+  )
 
   const columns: GridColDef<ExamRow>[] = [
     {

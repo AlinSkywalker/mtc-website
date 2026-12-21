@@ -52,14 +52,14 @@ export const EventBaseTab: React.FC = () => {
           variant='scrollable'
           scrollButtons='auto'
         >
-          {tabs.map((tab, index) => (
-            <Tab key={index} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
+          {tabs.map((tab) => (
+            <Tab key={tab.name} label={tab.label} component={Link} to={`${basePath}${tab.path}`} />
           ))}
         </Tabs>
       </Box>
       <Routes>
-        {tabs.map((tab, index) => (
-          <Route key={index} path={`${tab.path}/*`} element={tab.component} />
+        {tabs.map((tab) => (
+          <Route key={tab.name} path={`${tab.path}/*`} element={tab.component} />
         ))}
       </Routes>
     </>

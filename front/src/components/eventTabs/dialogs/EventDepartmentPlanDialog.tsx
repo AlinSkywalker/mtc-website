@@ -20,8 +20,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
 import { DEPARTMENT_PLAN_TYPES } from '../../../constants'
 import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartment'
-import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
-import { useFetchDictionaryByName } from '../../../queries/dictionary'
+import { useFetchLaboratoryForEvent, useFetchDictionaryByName } from '../../../queries/dictionary'
 import { useIsMobile } from '../../../hooks/useIsMobile'
 import { PublicPlanForm } from '../../../publicZone/events/PublicPlanForm'
 import type { DepartmentItem, DepartPlanItem, RouteItem, SummitItem } from '../../../types/api'
@@ -99,15 +98,22 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
   const showAscent = watchType === 'Восхождение'
 
   const { data: labaData } = useFetchLaboratoryForEvent({ eventId: eventId ?? 0 })
-  const labaOptions = labaData?.map((l: { id: number; laba_name: string }) => ({ id: l.id, name: l.laba_name }))
+  const labaOptions = labaData?.map((l: { id: number; laba_name: string }) => ({
+    id: l.id,
+    name: l.laba_name,
+  }))
 
   const { data: membersData } = useFetchEventDepartmentMemberList({
     eventId,
     departmentId,
     selectedDate: plan?.start || date,
   })
-  const membersOptions = (membersData as ({ member_id: number; member_fio: string } | undefined)[] | undefined)
-    ?.filter((m): m is { member_id: number; member_fio: string } => !!m?.member_id && !!m?.member_fio)
+  const membersOptions = (
+    membersData as ({ member_id: number; member_fio: string } | undefined)[] | undefined
+  )
+    ?.filter(
+      (m): m is { member_id: number; member_fio: string } => !!m?.member_id && !!m?.member_fio,
+    )
     .map((m) => ({ id: m.member_id, name: m.member_fio }))
 
   const { data: summitData } = useFetchDictionaryByName<SummitItem>({
@@ -125,8 +131,8 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
   const routeOptions = routeData
     ? selectedMountId
       ? routeData
-        .filter((r) => r.rout_mount === selectedMountId)
-        .map((r) => ({ id: r.id, name: r.rout_name, comp: r.rout_comp, head: r.rout_sup }))
+          .filter((r) => r.rout_mount === selectedMountId)
+          .map((r) => ({ id: r.id, name: r.rout_name, comp: r.rout_comp, head: r.rout_sup }))
       : routeData.map((r) => ({ id: r.id, name: r.rout_name, comp: r.rout_comp, head: r.rout_sup }))
     : []
 
@@ -212,7 +218,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
         department={publicDepartment}
         date={date}
         editing={isEdit}
-        laboratories={showLaba ? labaOptions ?? [] : undefined}
+        laboratories={showLaba ? (labaOptions ?? []) : undefined}
         summits={summitOptions ?? []}
         routes={routeOptions}
         members={membersOptions ?? []}
@@ -383,7 +389,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                         <MenuItem key={r.id} value={r.name}>
                           <Box>
                             <Typography variant='body1'>{r.name}</Typography>
-                            {(r.comp || r.head) && (
+                            {Boolean(r.comp || r.head) && (
                               <Typography variant='caption' color='text.secondary'>
                                 {[r.comp, r.head].filter(Boolean).join(', ')}
                               </Typography>

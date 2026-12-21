@@ -58,19 +58,18 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
 
   const handleOpenDialog =
     (departmentId: number, date: string, plan: DepartPlanItem | null = null) =>
-      () => {
-        setSelectedDepartmentId(departmentId)
-        setSelectedDate(date)
-        setSelectedPlan(plan)
-        setDialogOpen(true)
-      }
+    () => {
+      setSelectedDepartmentId(departmentId)
+      setSelectedDate(date)
+      setSelectedPlan(plan)
+      setDialogOpen(true)
+    }
 
   const renderCell = (department: DepartmentItem, date: string) => {
-    const plans = data?.filter(
-      (plan) => plan.department === department.id && plan.start === date,
-    )
+    const plans = data?.filter((plan) => plan.department === department.id && plan.start === date)
     const canManage =
-      !readOnly && (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
+      !readOnly &&
+      (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
 
     const renderPlanPlace = (plan: DepartPlanItem) => {
       if (plan?.type === 'Занятие' || plan?.type === 'Отдых' || plan?.type === 'Подход/отход') {
@@ -86,7 +85,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
         {plans && plans.length > 0 ? (
           plans.map((plan, index) => (
             <Grid
-              key={index}
+              key={plan.id}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -106,7 +105,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
                   {renderPlanPlace(plan)}
                 </Grid>
               </Grid>
-              {eventId && canManage && isPlanEditable(plan) && (
+              {!!eventId && canManage && isPlanEditable(plan) && (
                 <div className='ml-2 flex shrink-0 items-center gap-1'>
                   <PlanActionButton
                     aria-label='Редактировать план'
@@ -172,7 +171,7 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
         const currentDate = new Date()
         currentDate.setHours(0, 0, 0, 0)
         const isPastDate = currentDate > itemDate
-        let rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
+        const rowClassName = isPastDate ? 'depPlanRow depPlanRowPast' : 'depPlanRow'
 
         if (!isShowPast && isPastDate) return null
 

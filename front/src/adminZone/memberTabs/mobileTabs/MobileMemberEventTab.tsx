@@ -12,9 +12,11 @@ interface MobileMemberEventTabProps {
 export const MobileMemberEventTab: React.FC<MobileMemberEventTabProps> = ({ isLoading, data }) => {
   const navigate = useNavigate()
 
-  const handleItemClickName = (id: number): (() => void) => () => {
-    navigate(`/crm/event/${id}/`)
-  }
+  const handleItemClickName =
+    (id: number): (() => void) =>
+    () => {
+      navigate(`/crm/event/${id}/`)
+    }
 
   if (isLoading)
     return (

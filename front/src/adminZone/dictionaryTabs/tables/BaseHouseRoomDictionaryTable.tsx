@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../../useEditableRows'
+import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
 import { useFetchBaseHouseRoomDictionaryList } from '../../../queries/dictionary'
 import apiClient from '../../../api/api'
@@ -43,16 +44,17 @@ interface BaseHouseRoomDictionaryTableProps {
   selectedBaseHouse: unknown
 }
 
-export const BaseHouseRoomDictionaryTable = ({ selectedBase, selectedBaseHouse }: BaseHouseRoomDictionaryTableProps) => {
+export const BaseHouseRoomDictionaryTable = ({
+  selectedBase,
+  selectedBaseHouse,
+}: BaseHouseRoomDictionaryTableProps) => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchBaseHouseRoomDictionaryList(selectedBaseHouse as any)
 
-  const [rows, setRows] = useState<BaseHouseRoomDictionaryRow[]>([])
+  const [rows, setRows] = useEditableRows<BaseHouseRoomDictionaryRow>(
+    data as BaseHouseRoomDictionaryRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as any)
-  }, [data])
 
   const handleSaveNewItem = (data: BaseHouseRoomDictionaryRow) => {
     const { id, isNew, ...postedData } = data
@@ -145,7 +147,7 @@ export const BaseHouseRoomDictionaryTable = ({ selectedBase, selectedBaseHouse }
 
   return (
     <>
-      <Typography variant="h6" gutterBottom>
+      <Typography variant='h6' gutterBottom>
         Номера в корпусах
       </Typography>
       <EditableTable
@@ -160,7 +162,7 @@ export const BaseHouseRoomDictionaryTable = ({ selectedBase, selectedBaseHouse }
         defaultItem={defaultItem}
         isLoading={isLoading}
         handleDeleteItem={handleDeleteItem}
-        height="600"
+        height='600'
         addButtonDisabled={!selectedBaseHouse}
       />
     </>

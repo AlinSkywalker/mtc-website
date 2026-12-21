@@ -34,7 +34,7 @@ export function Plans({
   const selectedDepartment = departments.find((d) => String(d.id) === departmentId)
   const visibleDepartments = selectedDepartment ? [selectedDepartment] : departments
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({})
-  const [selection, select] = useState<Selection>()
+  const [selection, setSelection] = useState<Selection>()
   if (!data)
     return <Status loading={isLoading} error={isError} retry={refetch} subject='планы отделений' />
   const todayKey = format(today, 'yyyy-MM-dd')
@@ -182,7 +182,7 @@ export function Plans({
                           canManage={
                             canWrite && (canApprove || (memberId > 0 && memberId === d.depart_inst))
                           }
-                          select={select}
+                          select={setSelection}
                         />
                       </td>
                     ))}
@@ -202,7 +202,7 @@ export function Plans({
           plan={selection.plan}
           fixedDistrict={event.raion_id_list}
           open
-          setOpen={() => select(undefined)}
+          setOpen={() => setSelection(undefined)}
         />
       )}
       {canWrite && selection?.kind === 'result' && (
@@ -211,7 +211,7 @@ export function Plans({
           eventId={event.id}
           departmentId={selection.departmentId}
           plan={selection.plan}
-          onClose={() => select(undefined)}
+          onClose={() => setSelection(undefined)}
         />
       )}
     </>

@@ -1,7 +1,7 @@
 import { Field } from './Field'
 import { PasswordInput } from './PasswordInput'
 import { Link } from 'react-router-dom'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Autocomplete, TextField } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
@@ -62,13 +62,12 @@ export function RegistrationForm() {
     register,
     handleSubmit,
     control,
-    watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ defaultValues, resolver: yupResolver(schema) })
   const { setIsAuthenticated, setUserInfo } = useAuth()
   const cities = useFetchCityDictionaryList()
-  const consent = watch('personal_data_consent')
+  const consent = useWatch({ control, name: 'personal_data_consent' })
   const submit = handleSubmit(async (values) => {
     if (!values.date_birth) return
     try {

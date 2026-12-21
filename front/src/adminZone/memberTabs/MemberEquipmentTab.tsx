@@ -1,3 +1,4 @@
+import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberEquipmentList } from '../../queries/member'
 import apiClient from '../../api/api'
@@ -47,12 +48,8 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
   const isAdmin = useIsAdmin()
   const { isLoading, data } = useFetchMemberEquipmentList(memberId ?? 0)
 
-  const [rows, setRows] = React.useState<EquipmentItemRow[]>(data as EquipmentItemRow[] ?? [])
+  const [rows, setRows] = useEditableRows<EquipmentItemRow>(data as EquipmentItemRow[] | undefined)
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
-
-  React.useEffect(() => {
-    setRows(data as EquipmentItemRow[] ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: EquipmentItemRow) => {
     const { id, isNew, ...postedData } = data
@@ -65,10 +62,13 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: EquipmentItemRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/memberList/${memberId}/equipment/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: EquipmentItemRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(`/api/memberList/${memberId}/equipment/${id}`, postedData)
+    },
+    [memberId],
+  )
 
   const renderEquipmentTypeSelectEditCell = (params: any) => {
     return (

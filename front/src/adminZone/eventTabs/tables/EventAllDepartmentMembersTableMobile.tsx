@@ -19,16 +19,14 @@ interface EventAllDepartmentMembersTableMobileProps {
   eventFinish: Date
 }
 
-export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMembersTableMobileProps> = ({
-  eventId,
-  eventStart,
-  eventFinish,
-}) => {
+export const EventAllDepartmentMembersTableMobile: React.FC<
+  EventAllDepartmentMembersTableMobileProps
+> = ({ eventId, eventStart, eventFinish }) => {
   const { data } = useFetchEventAllDepartmentMembersList(eventId)
   const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
   const isPastEvent = new Date(eventFinish) < new Date()
   const [isShowPast, setIsShowPast] = useState(isPastEvent)
-  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(new Set())
+  const [collapsedDates, setCollapsedDates] = useState<Set<string>>(() => new Set())
 
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
@@ -47,17 +45,17 @@ export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMe
   }, [])
 
   // Build a map: "YYYY-MM-DD" -> { departmentId -> [members] }
-  const membersByDateAndDept = useMemo<Record<string, Record<number, string[]>>>(() => {
-    const map: Record<string, Record<number, string[]>> = {}
+  const membersByDateAndDept = useMemo<
+    Record<string, Record<number, { id: number; name: string }[]>>
+  >(() => {
+    const map: Record<string, Record<number, { id: number; name: string }[]>> = {}
     if (!data) return map
-    console.log('data', data)
     for (const item of data) {
       const dateKey = item.membd_date ?? ''
       const deptId = item.membd_dep ?? 0
-      const fio = item.fio ?? ''
       if (!map[dateKey]) map[dateKey] = {}
       if (!map[dateKey][deptId]) map[dateKey][deptId] = []
-      map[dateKey][deptId].push(fio)
+      map[dateKey][deptId].push({ id: item.id, name: item.fio ?? '' })
     }
     return map
   }, [data])
@@ -121,9 +119,7 @@ export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMe
                   onClick={() => toggleDate(dateStr)}
                   className='mobile-date-toggle'
                 >
-                  <ExpandMoreIcon
-                    className={collapsedDates.has(dateStr) ? '' : 'expanded'}
-                  />
+                  <ExpandMoreIcon className={collapsedDates.has(dateStr) ? '' : 'expanded'} />
                 </IconButton>
               </div>
               {!collapsedDates.has(dateStr) && (
@@ -139,9 +135,9 @@ export const EventAllDepartmentMembersTableMobile: React.FC<EventAllDepartmentMe
 
                         {members.length > 0 ? (
                           <div className='mobile-dept-members'>
-                            {members.map((member, idx) => (
-                              <div key={idx} className='mobile-dept-member-item'>
-                                {member}
+                            {members.map((member) => (
+                              <div key={member.id} className='mobile-dept-member-item'>
+                                {member.name}
                               </div>
                             ))}
                           </div>

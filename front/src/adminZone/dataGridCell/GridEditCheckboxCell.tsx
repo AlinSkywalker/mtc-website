@@ -15,7 +15,15 @@ export const checkboxColumnType = {
   },
 } as unknown as GridColDef
 
-function GridEditCheckboxCell({ id, field, value }: { id: GridRowId; field: string; value: boolean }) {
+function GridEditCheckboxCell({
+  id,
+  field,
+  value,
+}: {
+  id: GridRowId
+  field: string
+  value: boolean
+}) {
   const apiRef = useGridApiContext()
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>, newValue: boolean) => {

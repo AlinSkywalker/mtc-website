@@ -8,7 +8,9 @@ import { EventInfoForm } from '../forms/EventInfoForm'
 import { EventApplicationDialog } from '../../components/eventTabs/dialogs/EventApplicationDialog'
 import type { EventItem } from '../../types/api'
 
-export const EventDescriptionTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+export const EventDescriptionTab: React.FC<{ eventId: number | string | undefined }> = ({
+  eventId,
+}) => {
   const readOnly = !useIsAdmin()
   const params = useParams()
   const { id: currentId } = params
@@ -39,7 +41,10 @@ export const EventDescriptionTab: React.FC<{ eventId: number | string | undefine
         </Grid>
       )}
       {isApplicationDialogOpen && eventData && (
-        <EventApplicationDialog event={eventData} onClose={() => setIsApplicationDialogOpen(false)} />
+        <EventApplicationDialog
+          event={eventData}
+          onClose={() => setIsApplicationDialogOpen(false)}
+        />
       )}
     </Card>
   )

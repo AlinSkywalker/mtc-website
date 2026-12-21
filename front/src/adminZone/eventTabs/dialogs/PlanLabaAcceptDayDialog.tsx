@@ -1,18 +1,26 @@
 import CloseIcon from '@mui/icons-material/Close'
-import { Button, Checkbox, FormControl, Grid, MenuItem, Select, type SelectChangeEvent, Typography } from '@mui/material'
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  Grid,
+  MenuItem,
+  Select,
+  type SelectChangeEvent,
+  Typography,
+} from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import { useQueryClient } from '@tanstack/react-query'
-import React, { useEffect, useState, type ChangeEvent } from 'react'
+import React, { useMemo, useState, type ChangeEvent } from 'react'
 import apiClient from '../../../api/api'
 import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartment'
 import { DataGrid, Toolbar, type GridRowSelectionModel } from '@mui/x-data-grid'
 import { useFetchLaboratoryRouteDictionaryList } from '../../../queries/dictionary'
 import { useFetchEventDepartPlanLabaAscent } from '../../../queries/eventDepartPlanLabaAscent'
-import type { EventMemberItem } from '../../../types/api'
 
 interface PlanLabaAcceptDayDialogProps {
   eventId: number | undefined | null
@@ -66,10 +74,10 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
     laboratoryId: labaId,
   })
 
-  const [state, setState] = useState<{ [memberId: number]: MemberRoutes }>({})
   const [selectedMember, setSelectedMember] = useState<string>('')
 
-  const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>(emptyRowSelection)
+  const [rowSelectionModel, setRowSelectionModel] =
+    useState<GridRowSelectionModel>(emptyRowSelection)
 
   const { data: selectedDateDepartmentMembers } = useFetchEventDepartmentMemberList({
     eventId,
@@ -80,25 +88,20 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
   const { isLoading: isLabaAscentsLoading, data: selectedDateDepartmentLabaAscents } =
     useFetchEventDepartPlanLabaAscent(eventId, departmentId, selectedPlan?.id ?? 0)
 
-  const [memberRows, setMemberRows] = React.useState<Array<EventMemberItem & { id: number }>>([])
+  const memberRows =
+    selectedDateDepartmentMembers?.flatMap((item) =>
+      typeof item.member_id === 'number' ? [{ ...item, id: item.member_id }] : [],
+    ) ?? []
 
-  React.useEffect(() => {
-    setMemberRows(
-      selectedDateDepartmentMembers?.map((item) => ({
-        ...item,
-        id: item.member_id as number,
-      })) ?? [],
-    )
-  }, [selectedDateDepartmentMembers])
-
-  useEffect(() => {
+  const loadedResults = useMemo(() => {
     const labRoutes = laboratoryRouteData
     const members = selectedDateDepartmentMembers
     const labAscents = selectedDateDepartmentLabaAscents
 
     if (labRoutes?.length && members?.length) {
       const membersId: { [memberId: number]: MemberRoutes } = {}
-      members.forEach((memberItem) => {
+      members.forEach(({ member_id: memberId }) => {
+        if (typeof memberId !== 'number') return
         const labaRoutes: MemberRoutes = {}
         labRoutes.forEach((routeItem) => {
           const { id, labatr_name, labatr_sl } = routeItem
@@ -107,9 +110,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
           let ascent_type = 'Онсайт'
           if (!isLabaAscentsLoading) {
             const savedAscent = labAscents?.find(
-              (ascentItem) =>
-                ascentItem.ascent_member === memberItem.member_id &&
-                ascentItem.laba_route === id,
+              (ascentItem) => ascentItem.ascent_member === memberId && ascentItem.laba_route === id,
             )
             if (savedAscent) {
               done = true
@@ -124,14 +125,27 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
             labatr_sl: labatr_sl ?? '',
             ascent_belay,
             ascent_type,
-            member_id: memberItem.member_id as number,
+            member_id: memberId,
           }
         })
-        membersId[memberItem.member_id as number] = labaRoutes
+        membersId[memberId] = labaRoutes
       })
-      setState(membersId)
+      return membersId
     }
-  }, [selectedDateDepartmentMembers, laboratoryRouteData, selectedDateDepartmentLabaAscents, isLabaAscentsLoading])
+    return {}
+  }, [
+    selectedDateDepartmentMembers,
+    laboratoryRouteData,
+    selectedDateDepartmentLabaAscents,
+    isLabaAscentsLoading,
+  ])
+
+  const [previousResults, setPreviousResults] = useState(loadedResults)
+  const [state, setState] = useState(loadedResults)
+  if (loadedResults !== previousResults) {
+    setPreviousResults(loadedResults)
+    setState(loadedResults)
+  }
 
   const handleRowSelectionModelChange = (newRowSelectionModel: GridRowSelectionModel) => {
     setRowSelectionModel(newRowSelectionModel)
@@ -202,31 +216,29 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
     })
   }
 
-  const handleChangeMark = (routeId: number) => (
-    event: SelectChangeEvent,
-    child: React.ReactNode,
-  ) => {
-    setState((prevState) => {
-      const newState = { ...prevState }
-      const memberId = Number(selectedMember)
-      if (newState[memberId] && newState[memberId][routeId]) {
-        let newValue: string = 'Уверенно'
-        if (typeof child === 'string') {
-          newValue = child
-        } else if (typeof child === 'object' && child !== null && 'props' in child) {
-          newValue = (child as { props: { value: string } }).props.value
+  const handleChangeMark =
+    (routeId: number) => (event: SelectChangeEvent, child: React.ReactNode) => {
+      setState((prevState) => {
+        const newState = { ...prevState }
+        const memberId = Number(selectedMember)
+        if (newState[memberId] && newState[memberId][routeId]) {
+          let newValue: string = 'Уверенно'
+          if (typeof child === 'string') {
+            newValue = child
+          } else if (typeof child === 'object' && child !== null && 'props' in child) {
+            newValue = (child as { props: { value: string } }).props.value
+          }
+          newState[memberId] = {
+            ...newState[memberId],
+            [routeId]: {
+              ...newState[memberId][routeId],
+              ascent_belay: newValue,
+            },
+          }
         }
-        newState[memberId] = {
-          ...newState[memberId],
-          [routeId]: {
-            ...newState[memberId][routeId],
-            ascent_belay: newValue,
-          },
-        }
-      }
-      return newState
-    })
-  }
+        return newState
+      })
+    }
 
   const renderRouteItem = (routeItem: RouteState) => {
     return (

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { useFetchEventMemberList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -25,8 +26,6 @@ interface EventMemberRow extends EventMemberItem {
   [key: string]: unknown
 }
 
-
-
 const defaultItem = {
   eventmemb_memb: '',
   eventmemb_nstrah: 0,
@@ -46,21 +45,19 @@ const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+export const EventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({
+  eventId,
+}) => {
   const isAdmin = useIsAdmin()
   const readOnly = !isAdmin
   const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EventMemberRow[]>(data ?? [])
+  const [rows, setRows] = useEditableRows<EventMemberRow>(data)
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   const navigate = useNavigate()
-
-  useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: EventMemberRow) => {
     const { id, isNew, med_file, strah_file, ...postedData } = data
@@ -68,7 +65,10 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     formData.append('data', JSON.stringify(postedData))
 
     formData.append('med_file', (data.med_file as FileList | undefined)?.[0] as unknown as string)
-    formData.append('strah_file', (data.strah_file as FileList | undefined)?.[0] as unknown as string)
+    formData.append(
+      'strah_file',
+      (data.strah_file as FileList | undefined)?.[0] as unknown as string,
+    )
     return apiClient.put(`/api/eventList/${numericEventId}/member`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
@@ -80,18 +80,24 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     })
   }
 
-  const handleSaveEditedItem = useCallback((data: EventMemberRow) => {
-    const { id, isNew, ...postedData } = data
+  const handleSaveEditedItem = useCallback(
+    (data: EventMemberRow) => {
+      const { id, isNew, ...postedData } = data
 
-    const formData = new FormData()
-    formData.append('data', JSON.stringify({ ...postedData, id }))
-    formData.append('med_file', (data.med_file as FileList | undefined)?.[0] as unknown as string)
-    formData.append('strah_file', (data.strah_file as FileList | undefined)?.[0] as unknown as string)
+      const formData = new FormData()
+      formData.append('data', JSON.stringify({ ...postedData, id }))
+      formData.append('med_file', (data.med_file as FileList | undefined)?.[0] as unknown as string)
+      formData.append(
+        'strah_file',
+        (data.strah_file as FileList | undefined)?.[0] as unknown as string,
+      )
 
-    return apiClient.post(`/api/eventList/${numericEventId}/member/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-  }, [])
+      return apiClient.post(`/api/eventList/${numericEventId}/member/${id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    },
+    [numericEventId],
+  )
 
   const renderSelectEditCell = (params: GridCellParams) => {
     const pickMap = {
@@ -179,7 +185,6 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Страховка',
       width: 100,
       editable: !readOnly,
-
     },
     {
       ...fileColumnType,
@@ -191,7 +196,6 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       filePathField: 'strah_file_path',
       fileNameField: 'strah_file_name',
       fileCol: 'strah_file',
-
     },
     {
       ...checkboxColumnType,
@@ -199,7 +203,6 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Справка',
       width: 100,
       editable: !readOnly,
-
     },
     {
       ...fileColumnType,
@@ -211,7 +214,6 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       filePathField: 'med_file_path',
       fileNameField: 'med_file_name',
       fileCol: 'med_file',
-
     },
     {
       field: 'eventmemb_role',
@@ -234,7 +236,6 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Проживание по полу',
       width: 100,
       editable: !readOnly,
-
     },
     {
       field: 'gender',
@@ -300,26 +301,26 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
   const fieldToFocus = 'fio'
   const columnVisibilityModel: any = !isAdmin
     ? {
-      eventmemb_memb: false,
-      med_file: false,
-      strah_file: false,
-      memb_email: false,
-      tel_1: false,
-      eventmemb_gen: false,
-      eventmemb_pred: false,
-      eventmemb_nstrah: false,
-      eventmemb_nmed: false,
-      med_file_name: false,
-      med_file_path: false,
-      strah_file_name: false,
-      strah_file_path: false,
-      alerts: false,
-    }
+        eventmemb_memb: false,
+        med_file: false,
+        strah_file: false,
+        memb_email: false,
+        tel_1: false,
+        eventmemb_gen: false,
+        eventmemb_pred: false,
+        eventmemb_nstrah: false,
+        eventmemb_nmed: false,
+        med_file_name: false,
+        med_file_path: false,
+        strah_file_name: false,
+        strah_file_path: false,
+        alerts: false,
+      }
     : {
-      eventmemb_memb: false,
-      med_file: false,
-      strah_file: false,
-    }
+        eventmemb_memb: false,
+        med_file: false,
+        strah_file: false,
+      }
 
   const processRowUpdate = async (newRow: EventMemberRow, oldRow?: EventMemberRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })

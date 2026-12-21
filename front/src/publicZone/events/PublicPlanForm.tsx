@@ -74,7 +74,7 @@ export function PublicPlanForm({
             }}
           >
             <option value=''>{placeholder}</option>
-            {field.value && !options.some((o) => o.id === field.value) && (
+            {Boolean(field.value) && !options.some((o) => o.id === field.value) && (
               <option value={field.value}>{form.getValues(name)}</option>
             )}
             {options.map((option) => (

@@ -1,4 +1,5 @@
-import React, { useContext, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import { use, useState } from 'react'
 import { Button, Grid, Link } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import apiClient from '../../api/api'
@@ -41,19 +42,17 @@ export const MembershipApplicationListTable = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const authContext = useContext(AuthContext)
+  const authContext = use(AuthContext)
   const memberId = authContext?.userInfo?.memberId ?? 0
 
   const handleClickName = (id: number) => () => {
     navigate(`/crm/member/${id}`)
   }
 
-  const [rows, setRows] = useState<MembershipApplicationRow[]>(data as unknown as MembershipApplicationRow[])
+  const [rows, setRows] = useEditableRows<MembershipApplicationRow>(
+    data as MembershipApplicationRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  React.useEffect(() => {
-    setRows(data as unknown as MembershipApplicationRow[])
-  }, [data])
 
   const handleDeleteItem = (id: number) => () => {
     apiClient.delete(`/api/applicationList/${id}`).then(() => {
@@ -105,8 +104,6 @@ export const MembershipApplicationListTable = () => {
   }
 
   const renderAcceptButtonCell = (params: GridCellParams) => {
-    const buttonElement = React.useRef<HTMLButtonElement>(null)
-
     const votingResults = params.row.voting_results as Record<number, string> | undefined
     if (!votingResults?.[memberId]) {
       return (
@@ -120,7 +117,6 @@ export const MembershipApplicationListTable = () => {
             size='small'
             variant='contained'
             onClick={handleVote(params.row.id as number, 'yes')}
-            ref={buttonElement}
             sx={{ mr: 2 }}
             disabled={isVoting}
           >
@@ -130,7 +126,6 @@ export const MembershipApplicationListTable = () => {
             size='small'
             variant='contained'
             onClick={handleVote(params.row.id as number, 'no')}
-            ref={buttonElement}
             disabled={isVoting}
           >
             ПРОТИВ
@@ -141,15 +136,12 @@ export const MembershipApplicationListTable = () => {
   }
 
   const renderConfirmPaymentButtonCell = (params: GridCellParams) => {
-    const buttonElement = React.useRef<HTMLButtonElement>(null)
-
     if ((params.row.payment_confirmed as number) !== 1 && isMainAdmin) {
       return (
         <Button
           size='small'
           variant='contained'
           onClick={handleConfirmPayment(params.row.id as number)}
-          ref={buttonElement}
           disabled={isVoting}
         >
           Подтвердить оплату
@@ -203,7 +195,10 @@ export const MembershipApplicationListTable = () => {
     memb_city: false,
   }
 
-  const processRowUpdate = async (_newRow: MembershipApplicationRow, _oldRow: MembershipApplicationRow) => { }
+  const processRowUpdate = async (
+    _newRow: MembershipApplicationRow,
+    _oldRow: MembershipApplicationRow,
+  ) => {}
 
   return (
     <EditableTable<MembershipApplicationRow>

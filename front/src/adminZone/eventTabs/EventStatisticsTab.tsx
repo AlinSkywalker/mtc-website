@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { useFetchEventStatistics } from '../../queries/event'
 import { DataGrid } from '@mui/x-data-grid'
 import Grid from '@mui/material/Grid'
 import { useParams } from 'react-router-dom'
-import type { EventStatisticsItem } from '../../types/api'
 
 export const EventStatisticsTab: React.FC = () => {
   const { id: eventId } = useParams<{ id: string }>()
   const numericEventId = eventId ? Number(eventId) : undefined
   const { isLoading, data } = useFetchEventStatistics(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<EventStatisticsItem[]>(data ?? [])
-
-  useEffect(() => {
-    setRows(data ?? [])
-  }, [data])
+  const rows = data ?? []
 
   const columns = [
     {

@@ -55,9 +55,9 @@ export function Overview({
             <h2 className={heading}>Команда</h2>
             <dl className='grid gap-4 sm:grid-cols-2'>
               {team.map(
-                (person, i) =>
+                (person) =>
                   person.name && (
-                    <div key={i}>
+                    <div key={JSON.stringify([person.role, person.id ?? person.name])}>
                       <dt className={label}>{person.role}</dt>
                       <dd className='mt-1'>{itemLink(person, 'member')}</dd>
                     </div>
@@ -68,7 +68,7 @@ export function Overview({
         )}
       </div>
       <div className='grid gap-5'>
-        {(event.sport_prepayment || prices.some(([, price, note]) => price || note)) && (
+        {(Boolean(event.sport_prepayment) || prices.some(([, price, note]) => price || note)) && (
           <section className={`${panel} p-5 md:p-6`}>
             <h2 className={heading}>Стоимость</h2>
             <dl className='divide-y'>
@@ -103,8 +103,8 @@ export function Overview({
           <section className={`${panel} p-5 md:p-6`}>
             <h2 className={heading}>Проживание</h2>
             <ul className='space-y-2'>
-              {bases.map((base, i) => (
-                <li key={i}>{itemLink(base, 'base')}</li>
+              {bases.map((base) => (
+                <li key={base.id ?? base.name}>{itemLink(base, 'base')}</li>
               ))}
             </ul>
           </section>

@@ -1,5 +1,5 @@
 import { Dialog } from '@mui/material'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useFetchEquipmentTypeList, useFetchStorageList } from '../../queries/equipment'
 import type { EquipmentItem } from '../../types/api'
 import { Field } from './Field'
@@ -25,7 +25,7 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
   const storage = useFetchStorageList()
   const {
     register,
-    watch,
+    control,
     setValue,
     handleSubmit,
     formState: { errors },
@@ -39,7 +39,10 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
       loss: !!item?.loss,
     },
   })
-  const category = watch('category')
+  const [category, equip, equipmentStorage] = useWatch({
+    control,
+    name: ['category', 'equip', 'equip_storage'],
+  })
   const categories = [...new Set(types.data?.map((t) => categoryLabel(t.equip_type)))]
   const options = types.data?.filter((t) => categoryLabel(t.equip_type) === category)
   const failed = types.isError || storage.isError
@@ -109,7 +112,7 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
                 className='reg-input reg-icon-input'
                 id='equip'
                 disabled={!category}
-                value={watch('equip')}
+                value={equip}
                 {...register('equip', {
                   valueAsNumber: true,
                   validate: (v) => options?.some((t) => t.id === v) || required,
@@ -153,7 +156,7 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
               <select
                 className='reg-input reg-icon-input'
                 id='equip_storage'
-                value={watch('equip_storage')}
+                value={equipmentStorage}
                 {...register('equip_storage', { valueAsNumber: true })}
               >
                 <option value={0}>Выберите склад</option>

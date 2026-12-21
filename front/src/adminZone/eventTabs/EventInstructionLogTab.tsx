@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useEditableRows } from '../useEditableRows'
+import React, { useCallback, useState } from 'react'
 import { useFetchEventInstructionLog } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -27,22 +28,26 @@ export const EventInstructionLogTab: React.FC = () => {
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventInstructionLog(numericEventId ?? 0)
 
-  const [rows, setRows] = useState<InstructionLogRow[]>(data as InstructionLogRow[] | undefined ?? [])
+  const [rows, setRows] = useEditableRows<InstructionLogRow>(
+    data as InstructionLogRow[] | undefined,
+  )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
-
-  useEffect(() => {
-    setRows(data as InstructionLogRow[] | undefined ?? [])
-  }, [data])
 
   const handleSaveNewItem = (data: InstructionLogRow) => {
     const { id, isNew, ...postedData } = data
     return apiClient.put(`/api/eventList/${numericEventId}/evenInstructionLog`, postedData)
   }
 
-  const handleSaveEditedItem = useCallback((data: InstructionLogRow) => {
-    const { id, isNew, ...postedData } = data
-    return apiClient.post(`/api/eventList/${numericEventId}/eventInstructionLog/${id}`, postedData)
-  }, [])
+  const handleSaveEditedItem = useCallback(
+    (data: InstructionLogRow) => {
+      const { id, isNew, ...postedData } = data
+      return apiClient.post(
+        `/api/eventList/${numericEventId}/eventInstructionLog/${id}`,
+        postedData,
+      )
+    },
+    [numericEventId],
+  )
 
   const columns: any = [
     {

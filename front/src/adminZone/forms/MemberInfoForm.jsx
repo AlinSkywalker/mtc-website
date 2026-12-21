@@ -79,7 +79,7 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
 
   useEffect(() => {
     memberData && reset(memberData)
-  }, [memberData])
+  }, [memberData, reset])
 
   const isDirty = !!Object.keys(dirtyFields).length
   const handleSave = async (data, e) => {
@@ -114,6 +114,11 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
 
   const fetchAllCities = () => apiClient.get(`/api/cityDictionary`)
 
+  const isMobile = useIsMobile()
+
+  const [fullsizePhoto, setFullsizePhoto] = React.useState()
+  const [isPhotoLoading, setIsPhotoLoading] = useState(false)
+
   if (isLoading) {
     return (
       <Container
@@ -124,11 +129,6 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
       </Container>
     )
   }
-  const isMobile = useIsMobile()
-
-  const [fullsizePhoto, setFullsizePhoto] = React.useState()
-  const [isPhotoLoading, setIsPhotoLoading] = useState(false)
-
   const handleClickPhoto = async () => {
     setOpen(true)
     setIsPhotoLoading(true)
@@ -180,8 +180,8 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
                       <FormControl fullWidth>
                         <InputLabel id='ageLabel'>Пол</InputLabel>
                         <Select {...field} label='Пол' fullWidth labelId='ageLabel'>
-                          {['М', 'Ж'].map((item, index) => (
-                            <MenuItem value={item} key={index}>
+                          {['М', 'Ж'].map((item) => (
+                            <MenuItem value={item} key={item}>
                               {item}
                             </MenuItem>
                           ))}
@@ -211,8 +211,8 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
                       <FormControl fullWidth>
                         <InputLabel id='sizeShoeLabel'>Размер обуви</InputLabel>
                         <Select {...field} label='Размер обуви' fullWidth labelId='sizeShoeLabel'>
-                          {sizeShoeOptions.map((item, index) => (
-                            <MenuItem value={item} key={index}>
+                          {sizeShoeOptions.map((item) => (
+                            <MenuItem value={item} key={item}>
                               {item}
                             </MenuItem>
                           ))}
@@ -229,8 +229,8 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
                       <FormControl fullWidth>
                         <InputLabel id='sizeClothLabel'>Размер одежды</InputLabel>
                         <Select {...field} label='Размер одежды' fullWidth labelId='sizeClothLabel'>
-                          {sizeClothOptions.map((item, index) => (
-                            <MenuItem value={item} key={index}>
+                          {sizeClothOptions.map((item) => (
+                            <MenuItem value={item} key={item}>
                               {item}
                             </MenuItem>
                           ))}
@@ -386,8 +386,8 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
                             '8b',
                             '8c',
                             '9a',
-                          ].map((item, index) => (
-                            <MenuItem value={item} key={index}>
+                          ].map((item) => (
+                            <MenuItem value={item} key={item}>
                               {item}
                             </MenuItem>
                           ))}
@@ -409,8 +409,8 @@ export const MemberInfoForm = ({ memberData, isLoading }) => {
                           fullWidth
                           labelId='leduLabel'
                         >
-                          {['WI2', 'WI3', 'WI4', 'WI5', 'WI6', 'WI7'].map((item, index) => (
-                            <MenuItem value={item} key={index}>
+                          {['WI2', 'WI3', 'WI4', 'WI5', 'WI6', 'WI7'].map((item) => (
+                            <MenuItem value={item} key={item}>
                               {item}
                             </MenuItem>
                           ))}
