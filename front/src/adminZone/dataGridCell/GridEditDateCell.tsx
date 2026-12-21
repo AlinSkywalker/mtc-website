@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React from 'react'
 import {
   type GridColDef,
@@ -73,11 +74,13 @@ function GridEditDateCell({
   const Component = colDef.type === 'dateTime' ? DateTimePicker : DatePicker
   const handleChange = (newValue: Date | null) => {
     const dateFormat = colDef.type === 'dateTime' ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd'
-    apiRef.current.setEditCellValue({
-      id: id as GridRowId,
-      field,
-      value: newValue ? format(newValue, dateFormat) : '',
-    })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id: id as GridRowId,
+        field,
+        value: newValue ? format(newValue, dateFormat) : '',
+      }),
+    ).catch(notifyRequestError)
   }
   const pickerValue = parseISO(value || '')
   let minDate: Date | undefined

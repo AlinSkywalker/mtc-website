@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import {
   Dialog,
   DialogTitle,
@@ -90,7 +91,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
   } = useForm({
     defaultValues,
@@ -127,7 +128,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
     onClose()
   }
 
-  const onSubmit = (data: DepartmentFormData) => {
+  const onSubmit = async (data: DepartmentFormData) => {
     const isDatesChanged =
       isEdit &&
       (data.depart_dates !== (editingItem.depart_dates || '') ||
@@ -147,11 +148,9 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
       : `/api/eventList/${eventId}/department`
     const method = isEdit ? 'post' : 'put'
 
-    const apiCall = apiClient[method](url, postData)
-    apiCall.then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
-      handleClose()
-    })
+    await apiClient[method](url, postData)
+    await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
+    handleClose()
   }
 
   return (
@@ -173,7 +172,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit as any)}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit as any))}>
         <DialogContent>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -301,7 +300,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
 
         <DialogActions>
           <Button onClick={handleClose}>Отмена</Button>
-          <Button type='submit' variant='contained'>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
             {isEdit ? 'Сохранить' : 'Добавить'}
           </Button>
         </DialogActions>

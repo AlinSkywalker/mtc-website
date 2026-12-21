@@ -230,7 +230,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     eventDepartmentPlanValidationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'department', departmentId, 'plan'],
     })
   }

@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventEquipmentList } from '../../queries/event'
@@ -56,9 +57,12 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
   }
 
   const handleDeleteItem = (id: unknown) => () => {
-    apiClient.delete(`/api/eventList/${numericEventId}/equipment/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${numericEventId}/equipment/${id}`)
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] }),
+      )
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -151,7 +155,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
 
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
   }
 
   const [selectedTemplate, setSelectedTemplate] = useState('')
@@ -164,9 +168,10 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
       .post(`/api/eventList/${numericEventId}/copyEquipmentTemplate`, {
         templateId: selectedTemplate,
       })
-      .then((res) => {
-        queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] })
-      })
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'equipment'] }),
+      )
+      .catch(notifyRequestError)
   }
   const additionalButton = readOnly ? null : (
     <>

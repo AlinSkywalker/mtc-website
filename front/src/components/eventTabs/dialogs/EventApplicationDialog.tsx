@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import { Dialog } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers'
 import { useQueryClient } from '@tanstack/react-query'
@@ -117,7 +118,7 @@ export function EventApplicationDialog({ event, onClose }: Props) {
       aria-labelledby='application-title'
       aria-describedby='application-event'
     >
-      <form className='registration profile-editor-form' onSubmit={submit} noValidate>
+      <form className='registration profile-editor-form' onSubmit={handleAsync(submit)} noValidate>
         <header>
           <div>
             <h2 id='application-title'>Заявка на участие</h2>

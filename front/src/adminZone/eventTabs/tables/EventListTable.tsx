@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import { useFetchEventList } from '../../../queries/event'
@@ -72,7 +73,7 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
 
   const handleClickName = (id: number) => () => {
     const canManage = !readOnly || data?.find((event) => event.id === id)?.isHeadCoach
-    navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
+    void navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
   }
 
   const [rows, setRows] = useEditableRows<ExtendedEventItem>(data)
@@ -84,9 +85,10 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/eventList/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['eventList'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['eventList'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((item: ExtendedEventItem) => {
@@ -279,11 +281,11 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     ) {
       const updatedRow = { ...newRow, isDatesChanged: true }
       await handleSave(updatedRow)
-      queryClient.invalidateQueries({ queryKey: ['eventList'] })
+      await queryClient.invalidateQueries({ queryKey: ['eventList'] })
       return
     }
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['eventList'] })
+    await queryClient.invalidateQueries({ queryKey: ['eventList'] })
   }
 
   const handleChangeShow = (event: React.MouseEvent<HTMLElement>, newValue: string | null) => {

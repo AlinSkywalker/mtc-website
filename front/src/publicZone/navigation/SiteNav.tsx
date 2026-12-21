@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { Link } from 'react-router-dom'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { enqueueSnackbar } from 'notistack'
@@ -89,7 +90,7 @@ export function SiteNav({
                 <>
                   <MenuLink url='/crm/profile' label='Мой профиль' />
                   {isAdmin && <MenuLink url='/crm/event' label='Перейти в админку' />}
-                  <Menu.Item className={itemStyle} onSelect={logout}>
+                  <Menu.Item className={itemStyle} onSelect={handleAsync(logout)}>
                     Выйти
                   </Menu.Item>
                 </>

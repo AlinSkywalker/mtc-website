@@ -23,7 +23,7 @@ export const MemberEventTab: React.FC<MemberEventTabProps> = ({ memberId }) => {
 
   const handleClickName = (id: number) => () => {
     const link = `/crm/event/${id}`
-    navigate(link)
+    void navigate(link)
   }
   const renderLink = (params: GridCellParams) => {
     const link = (params.value as string) ?? ''

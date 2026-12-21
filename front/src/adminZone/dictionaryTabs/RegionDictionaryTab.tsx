@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
@@ -41,9 +42,10 @@ export const RegionDictionaryTab = () => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/regionDictionary/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['regionDictionary'] })
-    })
+    apiClient
+      .delete(`/api/regionDictionary/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['regionDictionary'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = (data: RegionDictionaryRow) => {
@@ -76,7 +78,7 @@ export const RegionDictionaryTab = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['regionDictionary'] })
+    await queryClient.invalidateQueries({ queryKey: ['regionDictionary'] })
   }
 
   return (

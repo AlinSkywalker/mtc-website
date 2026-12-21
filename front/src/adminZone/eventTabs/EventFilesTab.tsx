@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventFileList } from '../../queries/event'
@@ -49,9 +50,10 @@ export const EventFilesTab: React.FC = () => {
   }
 
   const handleDeleteItem = (id: unknown) => () => {
-    apiClient.delete(`/api/eventList/${numericEventId}/files/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${numericEventId}/files/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -94,7 +96,7 @@ export const EventFilesTab: React.FC = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'files'] })
   }
 
   const isRowEditable = (row: FileRow) => {

@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useMemo, useState } from 'react'
 import {
@@ -232,7 +233,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
 
   const processRowUpdate = async (newRow: DepartmentDateRow, oldRow: DepartmentDateRow) => {
     await handleSaveEditedItem(newRow, oldRow)
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember, 'departmentByDate'],
     })
   }
@@ -246,7 +247,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
       `/api/eventList/${eventId}/member/${selectedMember}/departmentForAllDates`,
       postedData,
     )
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember, 'departmentByDate'],
     })
   }, [eventId, selectedMember, selectedDepartment, queryClient])
@@ -273,7 +274,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
         <Button
           color='primary'
           startIcon={selectedDepartment ? <AddIcon /> : <></>}
-          onClick={handleClickAddDepartment}
+          onClick={handleAsync(handleClickAddDepartment)}
           disabled={!selectedMember}
         >
           {selectedDepartment ? 'Добавить в отделение на все даты' : 'Сбросить отделения'}

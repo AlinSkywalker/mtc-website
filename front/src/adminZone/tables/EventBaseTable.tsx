@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventBaseList, useFetchBaseForEvent } from '../../queries/eventBase'
@@ -48,9 +49,10 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
   }
 
   const handleDeleteItem = (id: number) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/eventBase/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${eventId}/eventBase/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -97,7 +99,7 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] })
   }
   const isRowEditable = (_row: EventBaseRow) => {
     return true

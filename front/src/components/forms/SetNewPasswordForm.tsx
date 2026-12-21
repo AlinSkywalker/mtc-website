@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -84,7 +85,7 @@ export function SetNewPasswordForm({ token }: { token: string }) {
     )
 
   return (
-    <form noValidate onSubmit={submit} className='reset-card'>
+    <form noValidate onSubmit={handleAsync(submit)} className='reset-card'>
       <div className='reg-section'>
         <Field name='password' label='Новый пароль' error={errors.password?.message}>
           <PasswordInput field={register('password')} placeholder='Введите новый пароль' />

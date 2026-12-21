@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useForm, useWatch } from 'react-hook-form'
 import { Field } from '../../components/forms/Field'
 import { dateLabel } from '../../components/publicEvent/shared'
@@ -33,7 +34,7 @@ export function AscentResult(props: FormProps) {
         </button>
       }
     >
-      <form id='ascent-result' className='grid gap-4' onSubmit={submit}>
+      <form id='ascent-result' className='grid gap-4' onSubmit={handleAsync(submit)}>
         <div className='editor-row'>
           <Field name='ascent-start' label='Старт'>
             <input

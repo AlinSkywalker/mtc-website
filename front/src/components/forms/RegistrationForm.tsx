@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { Field } from './Field'
 import { PasswordInput } from './PasswordInput'
 import { Link } from 'react-router-dom'
@@ -99,7 +100,7 @@ export function RegistrationForm() {
   return (
     <form
       noValidate
-      onSubmit={submit}
+      onSubmit={handleAsync(submit)}
       className='reg-card flex flex-col gap-[18px] rounded-lg bg-white px-4 py-5 md:gap-5 md:px-8 md:py-7'
     >
       <section className='reg-section'>

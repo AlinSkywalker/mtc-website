@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../utils/asyncAction'
 import React, { useState } from 'react'
 import AccountCircle from '@mui/icons-material/AccountCircle'
 import { useNavigate } from 'react-router-dom'
@@ -23,26 +24,29 @@ export const AppToolbarProfileMenu: React.FC = () => {
   const navigate = useNavigate()
 
   const handleLogout = () => {
-    apiClient.get(`/api/logout`).then(() => {
-      localStorage.removeItem('token')
-      setIsAuthenticated(false)
-      setUserInfo({
-        id: -1,
-        role: '',
-        memberId: -1,
-        isClubMember: false,
-        isBoardMember: false,
-        isHeadCoach: false,
+    apiClient
+      .get(`/api/logout`)
+      .then(() => {
+        localStorage.removeItem('token')
+        setIsAuthenticated(false)
+        setUserInfo({
+          id: -1,
+          role: '',
+          memberId: -1,
+          isClubMember: false,
+          isBoardMember: false,
+          isHeadCoach: false,
+        })
       })
-    })
+      .catch(notifyRequestError)
   }
   const handleGoToProfilePage = () => {
-    navigate('/crm/profile')
+    void navigate('/crm/profile')
     handleMenuClose()
   }
 
   const handleGoToLoginPage = () => {
-    navigate('/crm/login')
+    void navigate('/crm/login')
   }
 
   return (

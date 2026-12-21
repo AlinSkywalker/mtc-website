@@ -88,7 +88,7 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
   const price_tourist = getFormattedNumber(data.price_tourist)
   const sport_prepaymnet = getFormattedNumber(data.sport_prepaymnet)
 
-  const handleClickMember = async (memberId: number, event: React.MouseEvent<HTMLElement>) => {
+  const handleClickMember = (memberId: number, event: React.MouseEvent<HTMLElement>) => {
     try {
       setAnchorEl(event.currentTarget)
       setMemberData(memberId)
@@ -97,7 +97,7 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
     }
   }
 
-  const handleClickBase = async (baseId: number, event: React.MouseEvent<HTMLElement>) => {
+  const handleClickBase = (baseId: number, event: React.MouseEvent<HTMLElement>) => {
     try {
       setAnchorElBase(event.currentTarget)
       setBaseData(baseId)

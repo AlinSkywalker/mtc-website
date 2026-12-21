@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React, { useState } from 'react'
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
@@ -190,50 +191,88 @@ export function EditCascadeSelectMenu({
   const handleSubmit = () => {
     handleClose()
 
-    apiRef.current.setEditCellValue({ id, field: 'rai_reg', value: regionAutocompleteValue.id })
-    apiRef.current.setEditCellValue({
-      id,
-      field: 'region_name',
-      value: regionAutocompleteValue.name,
-    })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: 'rai_reg', value: regionAutocompleteValue.id }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: 'region_name',
+        value: regionAutocompleteValue.name,
+      }),
+    ).catch(notifyRequestError)
 
-    apiRef.current.setEditCellValue({ id, field: 'mount_rai', value: districtAutocompleteValue.id })
-    apiRef.current.setEditCellValue({
-      id,
-      field: 'rai_name',
-      value: districtAutocompleteValue.name,
-    })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: 'mount_rai',
+        value: districtAutocompleteValue.id,
+      }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: 'rai_name',
+        value: districtAutocompleteValue.name,
+      }),
+    ).catch(notifyRequestError)
     if (finishDictionary === 'routeDictionary' || finishDictionary === 'summitDictionary') {
-      apiRef.current.setEditCellValue({
-        id,
-        field: 'rout_mount',
-        value: summitAutocompleteValue.id,
-      })
-      apiRef.current.setEditCellValue({
-        id,
-        field: 'mount_name',
-        value: summitAutocompleteValue.name,
-      })
+      Promise.resolve(
+        apiRef.current.setEditCellValue({
+          id,
+          field: 'rout_mount',
+          value: summitAutocompleteValue.id,
+        }),
+      ).catch(notifyRequestError)
+      Promise.resolve(
+        apiRef.current.setEditCellValue({
+          id,
+          field: 'mount_name',
+          value: summitAutocompleteValue.name,
+        }),
+      ).catch(notifyRequestError)
     }
     if (finishDictionary === 'routeDictionary') {
-      apiRef.current.setEditCellValue({ id, field: 'asc_route', value: routeAutocompleteValue.id })
-      apiRef.current.setEditCellValue({
-        id,
-        field: 'rout_name',
-        value: routeAutocompleteValue.name,
-      })
+      Promise.resolve(
+        apiRef.current.setEditCellValue({
+          id,
+          field: 'asc_route',
+          value: routeAutocompleteValue.id,
+        }),
+      ).catch(notifyRequestError)
+      Promise.resolve(
+        apiRef.current.setEditCellValue({
+          id,
+          field: 'rout_name',
+          value: routeAutocompleteValue.name,
+        }),
+      ).catch(notifyRequestError)
     }
     if (nameField) {
       if (finishDictionary === 'districtDictionary')
-        apiRef.current.setEditCellValue({
-          id,
-          field: nameField,
-          value: districtAutocompleteValue.id,
-        })
+        Promise.resolve(
+          apiRef.current.setEditCellValue({
+            id,
+            field: nameField,
+            value: districtAutocompleteValue.id,
+          }),
+        ).catch(notifyRequestError)
       if (finishDictionary === 'routeDictionary')
-        apiRef.current.setEditCellValue({ id, field: nameField, value: routeAutocompleteValue.id })
+        Promise.resolve(
+          apiRef.current.setEditCellValue({
+            id,
+            field: nameField,
+            value: routeAutocompleteValue.id,
+          }),
+        ).catch(notifyRequestError)
       if (finishDictionary === 'summitDictionary')
-        apiRef.current.setEditCellValue({ id, field: nameField, value: summitAutocompleteValue.id })
+        Promise.resolve(
+          apiRef.current.setEditCellValue({
+            id,
+            field: nameField,
+            value: summitAutocompleteValue.id,
+          }),
+        ).catch(notifyRequestError)
     }
   }
 

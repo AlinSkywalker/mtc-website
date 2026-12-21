@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
@@ -59,9 +60,10 @@ export const RouteDictionaryTab = () => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/routeDictionary/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['routeDictionary'] })
-    })
+    apiClient
+      .delete(`/api/routeDictionary/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['routeDictionary'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((data: RouteDictionaryRow) => {
@@ -141,7 +143,7 @@ export const RouteDictionaryTab = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['routeDictionary'] })
+    await queryClient.invalidateQueries({ queryKey: ['routeDictionary'] })
   }
 
   return (

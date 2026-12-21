@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React, { useState } from 'react'
 import { unstable_useEnhancedEffect as useEnhancedEffect } from '@mui/utils'
 import MenuItem from '@mui/material/MenuItem'
@@ -160,15 +161,21 @@ export function SelectEditInputCell({
 
   const handleChange = (newValue: DictionaryMappedItem | null) => {
     setAutocompleteValue(newValue ?? autocompleteValue)
-    apiRef.current.setEditCellValue({ id, field: field || '', value: newValue?.name || '' })
-    apiRef.current.setEditCellValue({ id, field: nameField || '', value: newValue?.id || '' })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: field || '', value: newValue?.name || '' }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: nameField || '', value: newValue?.id || '' }),
+    ).catch(notifyRequestError)
     if (pickMap) {
       Object.keys(pickMap).forEach((pickMapItem) => {
-        apiRef.current.setEditCellValue({
-          id,
-          field: pickMapItem,
-          value: newValue?.item?.[pickMapItem],
-        })
+        Promise.resolve(
+          apiRef.current.setEditCellValue({
+            id,
+            field: pickMapItem,
+            value: newValue?.item?.[pickMapItem],
+          }),
+        ).catch(notifyRequestError)
       })
     }
     if (selectCallback) {

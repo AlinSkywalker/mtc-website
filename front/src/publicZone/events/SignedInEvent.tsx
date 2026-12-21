@@ -14,7 +14,7 @@ export function SignedInEvent({ id }: { id: number }) {
           subject='мероприятие'
           loading={isLoading}
           error={isError || !data}
-          retry={refetch}
+          retry={() => void refetch()}
         />
       </EventNotice>
     )

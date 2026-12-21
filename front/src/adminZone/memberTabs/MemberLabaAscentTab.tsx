@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberLabaAscentList } from '../../queries/member'
@@ -57,9 +58,10 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/memberList/${memberId}/labaAscent/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['member', memberId, 'labaAscent'] })
-    })
+    apiClient
+      .delete(`/api/memberList/${memberId}/labaAscent/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['member', memberId, 'labaAscent'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -157,7 +159,7 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['member', memberId, 'labaAscent'] })
+    await queryClient.invalidateQueries({ queryKey: ['member', memberId, 'labaAscent'] })
   }
 
   if (!memberId) return null

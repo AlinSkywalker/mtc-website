@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
@@ -121,7 +122,7 @@ export function ProfileForm({ data, onCancel, handleSaveProfileData }: Props) {
       aria-labelledby='profile-edit-title'
       aria-describedby='profile-edit-description'
     >
-      <form className='registration profile-editor-form' noValidate onSubmit={submit}>
+      <form className='registration profile-editor-form' noValidate onSubmit={handleAsync(submit)}>
         <header>
           <div>
             <h2 id='profile-edit-title'>Редактирование профиля</h2>

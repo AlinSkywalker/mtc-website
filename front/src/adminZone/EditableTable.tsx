@@ -166,7 +166,7 @@ export const EditableTable = <T extends EditableRow>({
       await processRowUpdate(newRow, oldRow)
 
       const updatedRow = { ...newRow, isNew: false, error: false, errors: [] } as unknown as T
-      setRows(rows.map((row) => (row.id === newRow.id ? updatedRow : row)))
+      setRows((current) => current.map((row) => (row.id === newRow.id ? updatedRow : row)))
       resultRow = updatedRow
     } catch (e: unknown) {
       const error = e as { inner?: Array<{ path: string; message: string }> }
@@ -175,7 +175,7 @@ export const EditableTable = <T extends EditableRow>({
         errors = error.inner.map((item) => ({ path: item.path, message: item.message }))
       }
       const errorRow = { ...newRow, error: true, errors: errors ?? undefined } as unknown as T
-      setRows(rows.map((row) => (row.id === newRow.id ? errorRow : row)))
+      setRows((current) => current.map((row) => (row.id === newRow.id ? errorRow : row)))
       throw errorRow
     }
     return resultRow
@@ -198,7 +198,7 @@ export const EditableTable = <T extends EditableRow>({
     setDeletedItem('')
   }
 
-  const handleYes = async () => {
+  const handleYes = () => {
     handleDeleteItem?.(deletedItem)()
     setDeletedItem('')
   }

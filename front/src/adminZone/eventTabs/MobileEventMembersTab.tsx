@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React, { useState } from 'react'
 import { useFetchEventMemberList } from '../../queries/event'
 import {
@@ -71,7 +72,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
   }
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const handleDeleteClick = (id: number) => () => {
@@ -84,10 +85,13 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
     setDeleteConfirmOpen(false)
     const id = deleteItemId
     if (!id) return
-    apiClient.delete(`/api/eventList/${numericEventId}/member/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
-      enqueueSnackbar('Участник удален', { variant: 'success' })
-    })
+    apiClient
+      .delete(`/api/eventList/${numericEventId}/member/${id}`)
+      .then(async () => {
+        await queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
+        enqueueSnackbar('Участник удален', { variant: 'success' })
+      })
+      .catch(notifyRequestError)
   }
 
   const handleDeleteCancel = () => {

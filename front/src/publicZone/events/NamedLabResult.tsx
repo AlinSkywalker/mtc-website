@@ -6,7 +6,7 @@ import { TrainingData } from './TrainingResultData'
 
 export function NamedLab(props: FormProps) {
   const lab = useFetchLaboratoryByName(props.plan.type === 'Лекция' ? 'Лекторий' : 'Практорий')
-  if (lab.isError) return <Failure {...props} retry={lab.refetch} />
+  if (lab.isError) return <Failure {...props} retry={() => void lab.refetch()} />
   if (!lab.data)
     return (
       <Frame {...props}>

@@ -1,3 +1,4 @@
+import { handleAsync, notifyRequestError } from '../../../utils/asyncAction'
 import { useState, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import apiClient from '../../../api/api'
@@ -78,7 +79,7 @@ export const EventMemberDepartmentMobile = ({
       `/api/eventList/${eventId}/member/${selectedMember.id}/departmentForAllDates`,
       { departmentId: selectedMassDepartment },
     )
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember.id, 'departmentByDate'],
     })
   }
@@ -96,10 +97,10 @@ export const EventMemberDepartmentMobile = ({
       `/api/eventList/${eventId}/member/${selectedMember?.id}/departmentForDate`,
       postedData,
     )
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember?.id, 'departmentByDate'],
     })
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member'],
     })
   }
@@ -180,7 +181,7 @@ export const EventMemberDepartmentMobile = ({
           fullWidth
           variant='contained'
           startIcon={selectedMassDepartment ? <AddIcon /> : null}
-          onClick={handleMassApply}
+          onClick={handleAsync(handleMassApply)}
         >
           {selectedMassDepartment ? 'Назначить на все даты' : 'Сбросить'}
         </Button>
@@ -208,7 +209,7 @@ export const EventMemberDepartmentMobile = ({
                 value={dateRow.membd_dep || ''}
                 onChange={(e) => {
                   const dept = availableDepartments?.find((d) => d.id === Number(e.target.value))
-                  handleDateDepartmentChange(dateRow, dept)
+                  handleDateDepartmentChange(dateRow, dept).catch(notifyRequestError)
                 }}
                 sx={{ mb: 1 }}
               >

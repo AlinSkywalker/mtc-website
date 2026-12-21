@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
@@ -69,9 +70,10 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/department/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${eventId}/department/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -159,11 +161,11 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
         depart_datef_old: oldRow?.depart_datef,
       }
       await handleSave(updatedRow)
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
+      await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
       return
     }
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
   }
 
   if (!eventId) return null

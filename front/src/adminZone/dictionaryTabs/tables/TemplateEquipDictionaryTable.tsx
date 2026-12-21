@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel, GridEditInputCell } from '@mui/x-data-grid'
@@ -59,11 +60,12 @@ export const TemplateEquipDictionaryTable = ({
   const handleDeleteItem = (id: GridRowId) => () => {
     apiClient
       .delete(`/api/dictionary/equipmentTemplate/${selectedTemplate}/equip/${id}`)
-      .then(() => {
+      .then(() =>
         queryClient.invalidateQueries({
           queryKey: ['equipmentTemplateEquipDictionary', selectedTemplate],
-        })
-      })
+        }),
+      )
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -140,7 +142,7 @@ export const TemplateEquipDictionaryTable = ({
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ['equipmentTemplateEquipDictionary', selectedTemplate],
     })
   }

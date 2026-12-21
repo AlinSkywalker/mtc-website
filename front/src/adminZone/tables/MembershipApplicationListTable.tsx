@@ -1,3 +1,4 @@
+import { handleAsync, notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { use, useState } from 'react'
 import { Button, Grid, Link } from '@mui/material'
@@ -46,7 +47,7 @@ export const MembershipApplicationListTable = () => {
   const memberId = authContext?.userInfo?.memberId ?? 0
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const [rows, setRows] = useEditableRows<MembershipApplicationRow>(
@@ -55,9 +56,10 @@ export const MembershipApplicationListTable = () => {
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
   const handleDeleteItem = (id: number) => () => {
-    apiClient.delete(`/api/applicationList/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['applicationList'] })
-    })
+    apiClient
+      .delete(`/api/applicationList/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['applicationList'] }))
+      .catch(notifyRequestError)
   }
 
   const renderMemberLink = (params: GridCellParams) => {
@@ -73,35 +75,20 @@ export const MembershipApplicationListTable = () => {
 
   const isMainAdmin = useIsMainAdmin()
 
-  const handleVote = (id: number, vote: 'yes' | 'no') => () => {
+  const submitApplicationAction = async (id: number, action: string) => {
     setIsVoting(true)
-    return apiClient
-      .post(`/api/membershipApplication/${id}/vote/${vote}`)
-      .then(() => {
-        queryClient.invalidateQueries({
-          queryKey: ['membershipApplication'],
-        })
-        setIsVoting(false)
-      })
-      .catch(() => {
-        setIsVoting(false)
-      })
+    try {
+      await apiClient.post(`/api/membershipApplication/${id}/${action}`)
+      await queryClient.invalidateQueries({ queryKey: ['membershipApplication'] })
+    } finally {
+      setIsVoting(false)
+    }
   }
 
-  const handleConfirmPayment = (id: number) => () => {
-    setIsVoting(true)
-    return apiClient
-      .post(`/api/membershipApplication/${id}/confirmPayment`)
-      .then(() => {
-        queryClient.invalidateQueries({
-          queryKey: ['membershipApplication'],
-        })
-        setIsVoting(false)
-      })
-      .catch(() => {
-        setIsVoting(false)
-      })
-  }
+  const handleVote = (id: number, vote: 'yes' | 'no') => () =>
+    submitApplicationAction(id, `vote/${vote}`)
+
+  const handleConfirmPayment = (id: number) => () => submitApplicationAction(id, 'confirmPayment')
 
   const renderAcceptButtonCell = (params: GridCellParams) => {
     const votingResults = params.row.voting_results as Record<number, string> | undefined
@@ -116,7 +103,7 @@ export const MembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleVote(params.row.id as number, 'yes')}
+            onClick={handleAsync(handleVote(params.row.id as number, 'yes'))}
             sx={{ mr: 2 }}
             disabled={isVoting}
           >
@@ -125,7 +112,7 @@ export const MembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleVote(params.row.id as number, 'no')}
+            onClick={handleAsync(handleVote(params.row.id as number, 'no'))}
             disabled={isVoting}
           >
             ПРОТИВ
@@ -141,7 +128,7 @@ export const MembershipApplicationListTable = () => {
         <Button
           size='small'
           variant='contained'
-          onClick={handleConfirmPayment(params.row.id as number)}
+          onClick={handleAsync(handleConfirmPayment(params.row.id as number))}
           disabled={isVoting}
         >
           Подтвердить оплату

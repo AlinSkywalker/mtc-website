@@ -15,7 +15,7 @@ export const MobileMemberEventTab: React.FC<MobileMemberEventTabProps> = ({ isLo
   const handleItemClickName =
     (id: number): (() => void) =>
     () => {
-      navigate(`/crm/event/${id}/`)
+      void navigate(`/crm/event/${id}/`)
     }
 
   if (isLoading)

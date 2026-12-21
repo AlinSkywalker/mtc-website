@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
@@ -65,9 +66,12 @@ export const BaseHouseRoomDictionaryTable = ({
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/baseHouseRoomDictionary/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['baseHouseRoomDictionary', selectedBaseHouse] })
-    })
+    apiClient
+      .delete(`/api/baseHouseRoomDictionary/${id}`)
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ['baseHouseRoomDictionary', selectedBaseHouse] }),
+      )
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((data: BaseHouseRoomDictionaryRow) => {
@@ -142,7 +146,9 @@ export const BaseHouseRoomDictionaryTable = ({
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['baseHouseRoomDictionary', selectedBaseHouse] })
+    await queryClient.invalidateQueries({
+      queryKey: ['baseHouseRoomDictionary', selectedBaseHouse],
+    })
   }
 
   return (

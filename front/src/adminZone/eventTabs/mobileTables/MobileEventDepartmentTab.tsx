@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import React, { useState } from 'react'
 import {
   Card,
@@ -70,10 +71,13 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
     setDeleteConfirmOpen(false)
     const id = deleteItemId
     if (id === null || !eventId) return
-    apiClient.delete(`/api/eventList/${eventId}/department/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
-      enqueueSnackbar('Подразделение удалено', { variant: 'success' })
-    })
+    apiClient
+      .delete(`/api/eventList/${eventId}/department/${id}`)
+      .then(async () => {
+        await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'department'] })
+        enqueueSnackbar('Подразделение удалено', { variant: 'success' })
+      })
+      .catch(notifyRequestError)
   }
 
   const handleDeleteCancel = () => {

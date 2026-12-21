@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React from 'react'
 import { useGridApiContext, type GridRowId, type GridColDef } from '@mui/x-data-grid'
 import { Checkbox } from '@mui/material'
@@ -27,7 +28,9 @@ function GridEditCheckboxCell({
   const apiRef = useGridApiContext()
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>, newValue: boolean) => {
-    apiRef.current.setEditCellValue({ id, field, value: event.target.checked })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field, value: event.target.checked }),
+    ).catch(notifyRequestError)
   }
 
   return <Checkbox checked={value} onChange={handleChange} />

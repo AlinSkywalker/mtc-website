@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import CloseIcon from '@mui/icons-material/Close'
 import {
   Button,
@@ -176,15 +177,16 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
         `/api/eventList/${eventId}/department/${departmentId}/plan/${selectedPlan?.id}/labaAscents?withAccept=${withAccept}`,
         postData,
       )
-      .then((res) => {
-        queryClient.invalidateQueries({
+      .then(async (res) => {
+        await queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
         })
-        queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
         })
         handleClose()
       })
+      .catch(notifyRequestError)
   }
 
   const handleClose = () => {

@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import type { GridRowId } from '@mui/x-data-grid'
 import { Link } from '@mui/material'
 import { type FileColumnDef, handleDownloadFile } from './gridFileDownload'
@@ -13,11 +14,8 @@ export function GridFileCell({
 }) {
   return (
     <Link
-      onClick={handleDownloadFile(
-        id,
-        colDef.downloadApiPath,
-        colDef.filePathField,
-        colDef.fileNameField,
+      onClick={handleAsync(
+        handleDownloadFile(id, colDef.downloadApiPath, colDef.filePathField, colDef.fileNameField),
       )}
     >
       {value}

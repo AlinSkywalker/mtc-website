@@ -30,7 +30,7 @@ export function Files({ id }: { id: number }) {
         <Status
           loading={isLoading}
           error={isError}
-          retry={refetch}
+          retry={() => void refetch()}
           subject='файлы'
           empty='Файлов пока нет'
         />

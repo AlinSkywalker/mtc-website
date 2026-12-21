@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventMemberList } from '../../queries/event'
@@ -75,9 +76,10 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
   }
 
   const handleDeleteItem = (id: unknown) => () => {
-    apiClient.delete(`/api/eventList/${numericEventId}/member/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${numericEventId}/member/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -121,7 +123,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     )
   }
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
   const renderLink = (params: { value: string; row: { eventmemb_memb?: number } }) => {
     const link = params.value ?? ''
@@ -337,7 +339,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       }
     }
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'member'] })
   }
 
   if (!numericEventId) return null

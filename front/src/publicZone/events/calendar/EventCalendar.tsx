@@ -68,7 +68,7 @@ export function EventCalendar({ isAuthenticated }: { isAuthenticated: boolean })
       {isError && (
         <div role='alert'>
           Не удалось загрузить мероприятия.{' '}
-          <Button variant='link' onClick={() => refetch()}>
+          <Button variant='link' onClick={() => void refetch()}>
             Повторить
           </Button>
         </div>

@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { Button, Grid, Link, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -18,15 +19,17 @@ export const MobileApplicationListTable = () => {
   const queryClient = useQueryClient()
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const handleClickEvent = (id: number) => () => {
-    navigate(`/crm/event/${id}`)
+    void navigate(`/crm/event/${id}`)
   }
 
   const handleAcceptApplication = (id: number, eventId: number) => () => {
-    acceptApplication(id).then(() => invalidateAcceptedApplication(queryClient, eventId))
+    acceptApplication(id)
+      .then(() => invalidateAcceptedApplication(queryClient, eventId))
+      .catch(notifyRequestError)
   }
 
   const renderItem = (item: ApplicationListItem) => {

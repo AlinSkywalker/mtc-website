@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { useFetchMemberExamList } from '../../queries/member'
@@ -50,9 +51,10 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/memberList/${memberId}/exam/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['member', memberId, 'exam'] })
-    })
+    apiClient
+      .delete(`/api/memberList/${memberId}/exam/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['member', memberId, 'exam'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -114,7 +116,7 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['member', memberId, 'exam'] })
+    await queryClient.invalidateQueries({ queryKey: ['member', memberId, 'exam'] })
   }
 
   if (!memberId) return null

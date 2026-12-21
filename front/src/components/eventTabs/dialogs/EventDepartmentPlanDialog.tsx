@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import {
   Dialog,
   DialogTitle,
@@ -194,10 +195,10 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
 
     try {
       await apiClient[method](url, postData)
-      queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: ['event', eventId, 'department', departmentId, 'plan'],
       })
-      queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
       })
       enqueueSnackbar(isEdit ? 'План успешно обновлен' : 'План успешно создан', {
@@ -223,11 +224,13 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
         routes={routeOptions}
         members={membersOptions ?? []}
         onCancel={handleClose}
-        onSubmit={handleSubmit(onSubmit, () => {
-          if (showAscent && !selectedMountId) {
-            form.setError('mount_name', { message: 'Выберите гору' })
-          }
-        })}
+        onSubmit={handleAsync(
+          handleSubmit(onSubmit, () => {
+            if (showAscent && !selectedMountId) {
+              form.setError('mount_name', { message: 'Выберите гору' })
+            }
+          }),
+        )}
       />
     )
   }
@@ -252,7 +255,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit))}>
         <DialogContent sx={{ minWidth: '300px' }}>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>

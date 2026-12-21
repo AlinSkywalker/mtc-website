@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React from 'react'
 import { useGridApiContext, type GridColDef } from '@mui/x-data-grid'
 import InputBase from '@mui/material/InputBase'
@@ -36,7 +37,9 @@ function EditTextarea({
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const newValue = event.target.value
       setValueState(newValue)
-      apiRef.current.setEditCellValue({ id, field, value: newValue, debounceMs: 200 }, event)
+      Promise.resolve(
+        apiRef.current.setEditCellValue({ id, field, value: newValue, debounceMs: 200 }, event),
+      ).catch(notifyRequestError)
     },
     [apiRef, field, id],
   )

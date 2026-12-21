@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -34,7 +35,7 @@ export function RequestLinkForm() {
     }
   })
   return (
-    <form noValidate onSubmit={submit} className='reset-card'>
+    <form noValidate onSubmit={handleAsync(submit)} className='reset-card'>
       <Field name='username' label='Электронная почта' error={errors.username?.message}>
         <input
           className='reg-input'

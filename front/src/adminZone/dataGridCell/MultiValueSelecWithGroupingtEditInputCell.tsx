@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React, { useMemo } from 'react'
 import { useFetchDictionaryByName } from '../../queries/dictionary'
 import { useGridApiContext, type GridRowId } from '@mui/x-data-grid'
@@ -96,9 +97,19 @@ export function MultiValueSelecWithGroupingtEditInputCell({
   }, [dictionaryData, groupByField, labelField, search])
 
   const handleWriteToRow = () => {
-    apiRef.current.setEditCellValue({ id, field: displayNameField, value: personName?.join(', ') })
-    apiRef.current.setEditCellValue({ id, field: nameListField, value: personName })
-    apiRef.current.setEditCellValue({ id, field: idListField, value: personId })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: displayNameField,
+        value: personName?.join(', '),
+      }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: nameListField, value: personName }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: idListField, value: personId }),
+    ).catch(notifyRequestError)
     setAnchorEl(null)
   }
 

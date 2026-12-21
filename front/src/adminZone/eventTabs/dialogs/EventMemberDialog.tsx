@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import {
   Dialog,
   DialogTitle,
@@ -86,7 +87,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
   } = useForm({
     defaultValues: { ...defaultValues, strah_file: null, med_file: null } as any,
@@ -126,7 +127,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
     onClose()
   }
 
-  const onSubmit = (data: EventMemberFormData) => {
+  const onSubmit = async (data: EventMemberFormData) => {
     const { fio, eventmemb_memb, ...restData } = data
     const isDatesChanged =
       isEdit &&
@@ -156,12 +157,11 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
       : `/api/eventList/${eventId}/member`
     const method = isEdit ? 'post' : 'put'
 
-    apiClient[method](url, formData, {
+    await apiClient[method](url, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-    }).then(() => {
-      handleClose()
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
     })
+    await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'member'] })
+    handleClose()
   }
 
   return (
@@ -183,7 +183,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit as any)}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit as any))}>
         <DialogContent>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -425,7 +425,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
 
         <DialogActions>
           <Button onClick={handleClose}>Отмена</Button>
-          <Button type='submit' variant='contained'>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
             {isEdit ? 'Сохранить' : 'Добавить'}
           </Button>
         </DialogActions>

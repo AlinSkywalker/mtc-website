@@ -1,3 +1,4 @@
+import { handleAsync, notifyRequestError } from '../../utils/asyncAction'
 import React from 'react'
 import { useGridApiContext, type GridRowId, type GridColDef } from '@mui/x-data-grid'
 import { Link, Grid } from '@mui/material'
@@ -36,21 +37,29 @@ function GridEditFileCell({
   const handleFileInput = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.currentTarget.files
 
-    apiRef.current.setEditCellValue({ id, field: colDef.fileCol, value: files })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: colDef.fileCol, value: files }),
+    ).catch(notifyRequestError)
   }
   const handleClearFile = () => {
-    apiRef.current.setEditCellValue({ id, field: colDef.fileCol, value: '' })
-    apiRef.current.setEditCellValue({ id, field, value: '' })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: colDef.fileCol, value: '' }),
+    ).catch(notifyRequestError)
+    Promise.resolve(apiRef.current.setEditCellValue({ id, field, value: '' })).catch(
+      notifyRequestError,
+    )
   }
   if (value) {
     return (
       <Grid container alignItems={'center'}>
         <Link
-          onClick={handleDownloadFile(
-            id,
-            colDef.downloadApiPath,
-            colDef.filePathField,
-            colDef.fileNameField,
+          onClick={handleAsync(
+            handleDownloadFile(
+              id,
+              colDef.downloadApiPath,
+              colDef.filePathField,
+              colDef.fileNameField,
+            ),
           )}
         >
           {value}

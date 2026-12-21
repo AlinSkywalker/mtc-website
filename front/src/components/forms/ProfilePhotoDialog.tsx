@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '@mui/material'
 import { useDropzone } from 'react-dropzone'
@@ -336,7 +337,7 @@ export function PhotoDialog({
           <Button
             className='h-11 flex-1 bg-[#a33e16] hover:bg-[#873312] sm:flex-none'
             disabled={!image || saving}
-            onClick={save}
+            onClick={handleAsync(save)}
           >
             {saving ? 'Сохранение…' : 'Сохранить фото'}
           </Button>

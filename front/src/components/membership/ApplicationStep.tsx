@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useForm } from 'react-hook-form'
 import { isAxiosError } from 'axios'
 import apiClient from '../../api/api'
@@ -25,7 +26,7 @@ export function ApplicationStep() {
     }
   })
   return (
-    <form className={card} onSubmit={submit}>
+    <form className={card} onSubmit={handleAsync(submit)}>
       <Step number={1} title='Подать заявку на вступление' />
       {isSubmitSuccessful ? (
         <p role='status'>Заявка успешно отправлена</p>

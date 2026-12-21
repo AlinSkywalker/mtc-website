@@ -31,13 +31,13 @@ export const AppToolbarDesktopMenuItem: React.FC<AppToolbarDesktopMenuItemProps>
     if (isSubPagesExist) {
       setAnchorEl(event.currentTarget)
     } else {
-      navigate(menuItem.url)
+      void navigate(menuItem.url)
     }
   }
 
   const handleSubMenuItemClick = (subItem: PageItem) => () => {
     setAnchorEl(null)
-    navigate(subItem.url)
+    void navigate(subItem.url)
   }
 
   return (

@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventContractorList, useFetchContractorForEvent } from '../../queries/event'
@@ -41,9 +42,12 @@ export const EventContractorTab: React.FC = () => {
   }
 
   const handleDeleteItem = (id: unknown) => () => {
-    apiClient.delete(`/api/eventList/${numericEventId}/contractor/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${numericEventId}/contractor/${id}`)
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] }),
+      )
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -137,7 +141,7 @@ export const EventContractorTab: React.FC = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'contractor'] })
   }
 
   if (!numericEventId) return null

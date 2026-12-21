@@ -1,3 +1,4 @@
+import { handleAsync } from '../utils/asyncAction'
 import React from 'react'
 import {
   Autocomplete,
@@ -44,15 +45,17 @@ export function AsynchronousAutocomplete({
 
   const [inputValue, setInputValue] = React.useState(value?.[dataNameField] as string | undefined)
 
-  const handleOpen = () => {
+  const handleOpen = handleAsync(async () => {
     setOpen(true)
-    ;(async () => {
-      setLoading(true)
+    if (loading) return
+    setLoading(true)
+    try {
       const { data } = await request()
-      setLoading(false)
       setOptions(data)
-    })()
-  }
+    } finally {
+      setLoading(false)
+    }
+  })
 
   const handleClose = () => {
     setOpen(false)

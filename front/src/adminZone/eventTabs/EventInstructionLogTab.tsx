@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventInstructionLog } from '../../queries/event'
@@ -74,15 +75,19 @@ export const EventInstructionLogTab: React.FC = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventInstructionLog'] })
+    await queryClient.invalidateQueries({
+      queryKey: ['event', numericEventId, 'eventInstructionLog'],
+    })
   }
 
   const handleGenerateLog = async () => {
     await apiClient.put(`/api/eventList/${numericEventId}/generateEventInstructionLog/`)
-    queryClient.invalidateQueries({ queryKey: ['event', numericEventId, 'eventInstructionLog'] })
+    await queryClient.invalidateQueries({
+      queryKey: ['event', numericEventId, 'eventInstructionLog'],
+    })
   }
   const generateLogButton = (
-    <Button onClick={handleGenerateLog}>Сформировать книгу распоряжений</Button>
+    <Button onClick={handleAsync(handleGenerateLog)}>Сформировать книгу распоряжений</Button>
   )
 
   if (!numericEventId) return null

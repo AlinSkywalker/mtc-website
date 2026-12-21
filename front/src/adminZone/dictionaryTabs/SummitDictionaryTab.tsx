@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
@@ -49,9 +50,10 @@ export const SummitDictionaryTab = () => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/summitDictionary/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['summitDictionary'] })
-    })
+    apiClient
+      .delete(`/api/summitDictionary/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['summitDictionary'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((data: SummitDictionaryRow) => {
@@ -98,7 +100,7 @@ export const SummitDictionaryTab = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['summitDictionary'] })
+    await queryClient.invalidateQueries({ queryKey: ['summitDictionary'] })
   }
 
   return (

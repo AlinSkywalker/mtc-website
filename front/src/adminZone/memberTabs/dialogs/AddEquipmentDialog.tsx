@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import {
   Dialog,
   DialogTitle,
@@ -84,7 +85,7 @@ export const AddEquipmentDialog: React.FC<AddEquipmentDialogProps> = ({
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
   } = useForm<EquipmentFormValues>({
     defaultValues,
@@ -119,7 +120,7 @@ export const AddEquipmentDialog: React.FC<AddEquipmentDialogProps> = ({
     onClose()
   }
 
-  const onSubmit = (data: EquipmentFormValues) => {
+  const onSubmit = async (data: EquipmentFormValues) => {
     const postData = {
       equip_member: memberId,
       equip_name: data.equip_name,
@@ -136,13 +137,12 @@ export const AddEquipmentDialog: React.FC<AddEquipmentDialogProps> = ({
       : `/api/memberList/${memberId}/equipment`
     const method = isEdit ? ('post' as const) : ('put' as const)
 
-    apiClient[method](url, postData).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['member', memberId, 'equipment'] })
-      enqueueSnackbar(isEdit ? 'Снаряжение обновлено' : 'Снаряжение успешно добавлено', {
-        variant: 'success',
-      })
-      handleClose()
+    await apiClient[method](url, postData)
+    await queryClient.invalidateQueries({ queryKey: ['member', memberId, 'equipment'] })
+    enqueueSnackbar(isEdit ? 'Снаряжение обновлено' : 'Снаряжение успешно добавлено', {
+      variant: 'success',
     })
+    handleClose()
   }
 
   return (
@@ -164,7 +164,7 @@ export const AddEquipmentDialog: React.FC<AddEquipmentDialogProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit))}>
         <DialogContent>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -288,7 +288,7 @@ export const AddEquipmentDialog: React.FC<AddEquipmentDialogProps> = ({
 
         <DialogActions>
           <Button onClick={handleClose}>Отмена</Button>
-          <Button type='submit' variant='contained'>
+          <Button type='submit' variant='contained' disabled={isSubmitting}>
             {isEdit ? 'Сохранить' : 'Добавить'}
           </Button>
         </DialogActions>

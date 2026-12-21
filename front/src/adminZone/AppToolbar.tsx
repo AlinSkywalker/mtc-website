@@ -17,7 +17,7 @@ export const AppToolbar: React.FC<AppToolbarProps> = ({ children, pages, withPro
   const navigate = useNavigate()
 
   const handleGoToMainPage = () => {
-    navigate('/')
+    void navigate('/')
   }
 
   return (

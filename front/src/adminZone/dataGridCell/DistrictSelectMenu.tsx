@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React, { useState } from 'react'
 import Grid from '@mui/material/Grid'
 import TextField from '@mui/material/TextField'
@@ -100,22 +101,30 @@ export function DistrictSelectMenu({
 
   const handleSubmit = () => {
     handleClose()
-    apiRef.current.setEditCellValue({
-      id,
-      field: 'region_name',
-      value: regionAutocompleteValue.name,
-    })
-    apiRef.current.setEditCellValue({ id, field: 'rai_reg ', value: regionAutocompleteValue.id })
-    apiRef.current.setEditCellValue({
-      id,
-      field: nameField ?? '',
-      value: districtAutocompleteValue.id,
-    })
-    apiRef.current.setEditCellValue({
-      id,
-      field: 'rai_name',
-      value: districtAutocompleteValue.name,
-    })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: 'region_name',
+        value: regionAutocompleteValue.name,
+      }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: 'rai_reg ', value: regionAutocompleteValue.id }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: nameField ?? '',
+        value: districtAutocompleteValue.id,
+      }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: 'rai_name',
+        value: districtAutocompleteValue.name,
+      }),
+    ).catch(notifyRequestError)
   }
 
   const renderInput = (params: AutocompleteRenderInputParams) => (

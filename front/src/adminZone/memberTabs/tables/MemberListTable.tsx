@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React from 'react'
 import { useFetchMemberList } from '../../../queries/member'
@@ -47,7 +48,7 @@ export const MemberListTable = () => {
   const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const handleSaveNewItem = (data: MemberRow) => {
@@ -56,9 +57,10 @@ export const MemberListTable = () => {
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/memberList/${id}`).then((res) => {
-      queryClient.invalidateQueries({ queryKey: ['memberList'] })
-    })
+    apiClient
+      .delete(`/api/memberList/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['memberList'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = React.useCallback((data: MemberRow) => {
@@ -156,7 +158,7 @@ export const MemberListTable = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['memberList'] })
+    await queryClient.invalidateQueries({ queryKey: ['memberList'] })
   }
 
   return (

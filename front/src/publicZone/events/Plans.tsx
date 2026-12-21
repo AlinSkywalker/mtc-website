@@ -36,7 +36,14 @@ export function Plans({
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({})
   const [selection, setSelection] = useState<Selection>()
   if (!data)
-    return <Status loading={isLoading} error={isError} retry={refetch} subject='планы отделений' />
+    return (
+      <Status
+        loading={isLoading}
+        error={isError}
+        retry={() => void refetch()}
+        subject='планы отделений'
+      />
+    )
   const todayKey = format(today, 'yyyy-MM-dd')
   const departmentStart = selectedDepartment?.depart_dates?.slice(0, 10)
   const departmentFinish = selectedDepartment?.depart_datef?.slice(0, 10)

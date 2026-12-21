@@ -15,7 +15,7 @@ export function PublicPlanResult(props: Props) {
     departmentId,
     selectedDate: plan.start,
   })
-  if (query.isError) return <Failure {...props} retry={query.refetch} />
+  if (query.isError) return <Failure {...props} retry={() => void query.refetch()} />
   if (!query.data)
     return (
       <Frame {...props}>

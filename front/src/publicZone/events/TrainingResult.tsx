@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import * as Menu from '@radix-ui/react-dropdown-menu'
@@ -50,7 +51,7 @@ export function TrainingResult({
       error={save.isError}
       actions={
         <>
-          <button type='button' disabled={!canSave} onClick={submit(false)}>
+          <button type='button' disabled={!canSave} onClick={handleAsync(submit(false))}>
             Сохранить
           </button>
           <button
@@ -67,7 +68,7 @@ export function TrainingResult({
       <form
         ref={setFormElement}
         id='training-result'
-        onSubmit={submit(true)}
+        onSubmit={handleAsync(submit(true))}
         className='grid gap-4'
       >
         <Field name='result-member' label='Участник'>

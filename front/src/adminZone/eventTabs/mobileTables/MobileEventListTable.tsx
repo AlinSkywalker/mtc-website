@@ -16,7 +16,7 @@ export const MobileEventListTable: React.FC = () => {
 
   const handleItemClickName = (id: number) => {
     const canManage = isAdmin || data?.find((event) => event.id === id)?.isHeadCoach
-    navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
+    void navigate(canManage ? `/crm/event/${id}/` : `/event/${id}`)
   }
 
   const handleChangeShow = (event: React.MouseEvent<HTMLElement>, newValue: string) => {

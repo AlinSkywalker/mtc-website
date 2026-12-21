@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { Dialog } from '@mui/material'
 import { useForm, useWatch } from 'react-hook-form'
 import { useFetchEquipmentTypeList, useFetchStorageList } from '../../queries/equipment'
@@ -58,7 +59,7 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
       aria-labelledby='equipment-title'
       aria-describedby='equipment-description'
     >
-      <form className='registration profile-editor-form' noValidate onSubmit={submit}>
+      <form className='registration profile-editor-form' noValidate onSubmit={handleAsync(submit)}>
         <header>
           <div>
             <h2 id='equipment-title'>
@@ -82,8 +83,8 @@ export function EquipmentForm({ item, busy, onCancel, onSave }: Props) {
                 type='button'
                 className='underline'
                 onClick={() => {
-                  types.refetch()
-                  storage.refetch()
+                  void types.refetch()
+                  void storage.refetch()
                 }}
               >
                 Повторить

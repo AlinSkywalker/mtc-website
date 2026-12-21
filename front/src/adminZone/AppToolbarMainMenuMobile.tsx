@@ -35,7 +35,7 @@ export const AppToolbarMainMenuMobile: React.FC<AppToolbarMainMenuMobileProps> =
   }
 
   const handleCloseGoToPage = (page: PageItem) => () => {
-    navigate(page.url)
+    void navigate(page.url)
     handleMainMenuClose()
   }
 

@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useState } from 'react'
 import { useSnackbar } from 'notistack'
 import apiClient from '../../api/api'
@@ -93,7 +94,7 @@ export function FileCard({
         aria-label={`Скачать ${name}`}
         aria-busy={pending}
         disabled={pending}
-        onClick={download}
+        onClick={handleAsync(download)}
         className={`flex h-11 shrink-0 items-center justify-center gap-[7px] rounded-md bg-[#eaf0f5] px-2.5 text-sm font-semibold hover:bg-accent disabled:cursor-wait disabled:opacity-60 md:h-10 md:px-3.5 ${documentLayout ? '' : 'md:self-end'}`}
       >
         <img src={downloadIcon} alt='' />

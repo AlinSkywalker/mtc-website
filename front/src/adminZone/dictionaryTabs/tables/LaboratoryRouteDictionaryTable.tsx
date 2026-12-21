@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
 import { GridRowId, GridRowModesModel } from '@mui/x-data-grid'
@@ -62,9 +63,14 @@ export const LaboratoryRouteDictionaryTable = ({
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/laboratoryRouteDictionary/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['laboratoryRouteDictionary', selectedLaboratory] })
-    })
+    apiClient
+      .delete(`/api/laboratoryRouteDictionary/${id}`)
+      .then(() =>
+        queryClient.invalidateQueries({
+          queryKey: ['laboratoryRouteDictionary', selectedLaboratory],
+        }),
+      )
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((data: LaboratoryRouteDictionaryRow) => {
@@ -162,7 +168,9 @@ export const LaboratoryRouteDictionaryTable = ({
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['laboratoryRouteDictionary', selectedLaboratory] })
+    await queryClient.invalidateQueries({
+      queryKey: ['laboratoryRouteDictionary', selectedLaboratory],
+    })
   }
 
   return (

@@ -1,3 +1,4 @@
+import { handleAsync } from '../../utils/asyncAction'
 import { useState } from 'react'
 import { Button, Grid, Link, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -20,41 +21,26 @@ export const MobileMembershipApplicationListTable = () => {
   } = useAuth()
 
   const handleClickName = (id: string) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const [isVoting, setIsVoting] = useState(false)
   const isMainAdmin = useIsMainAdmin()
 
-  const handleVote = (id: number, vote: 'yes' | 'no') => () => {
+  const submitApplicationAction = async (id: number, action: string) => {
     setIsVoting(true)
-    return apiClient
-      .post(`/api/membershipApplication/${id}/vote/${vote}`)
-      .then(() => {
-        queryClient.invalidateQueries({
-          queryKey: ['membershipApplication'],
-        })
-        setIsVoting(false)
-      })
-      .catch(() => {
-        setIsVoting(false)
-      })
+    try {
+      await apiClient.post(`/api/membershipApplication/${id}/${action}`)
+      await queryClient.invalidateQueries({ queryKey: ['membershipApplication'] })
+    } finally {
+      setIsVoting(false)
+    }
   }
 
-  const handleConfirmPayment = (id: number) => () => {
-    setIsVoting(true)
-    return apiClient
-      .post(`/api/membershipApplication/${id}/confirmPayment`)
-      .then(() => {
-        queryClient.invalidateQueries({
-          queryKey: ['membershipApplication'],
-        })
-        setIsVoting(false)
-      })
-      .catch(() => {
-        setIsVoting(false)
-      })
-  }
+  const handleVote = (id: number, vote: 'yes' | 'no') => () =>
+    submitApplicationAction(id, `vote/${vote}`)
+
+  const handleConfirmPayment = (id: number) => () => submitApplicationAction(id, 'confirmPayment')
 
   const renderItem = (item: MembershipApplicationItem) => {
     const applicationDate = format(parseISO(item.created_date || ''), 'dd.MM.yyyy')
@@ -81,7 +67,7 @@ export const MobileMembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleVote(item.id, 'yes')}
+            onClick={handleAsync(handleVote(item.id, 'yes'))}
             sx={{ mr: 2 }}
             disabled={isVoting || !isVoteEnabled}
           >
@@ -90,7 +76,7 @@ export const MobileMembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleVote(item.id, 'no')}
+            onClick={handleAsync(handleVote(item.id, 'no'))}
             disabled={isVoting || !isVoteEnabled}
             sx={{ mr: 2 }}
           >
@@ -100,7 +86,7 @@ export const MobileMembershipApplicationListTable = () => {
             <Button
               size='small'
               variant='contained'
-              onClick={handleConfirmPayment(item.id)}
+              onClick={handleAsync(handleConfirmPayment(item.id))}
               disabled={isVoting || item.payment_confirmed === 1}
             >
               Оплатил

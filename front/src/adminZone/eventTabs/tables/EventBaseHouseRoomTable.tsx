@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import {
@@ -51,9 +52,10 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient.delete(`/api/eventList/${eventId}/baseHouseRoom/${id}`).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] })
-    })
+    apiClient
+      .delete(`/api/eventList/${eventId}/baseHouseRoom/${id}`)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback(
@@ -154,7 +156,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] })
+    await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'baseHouseRoom'] })
   }
 
   if (!eventId) return null

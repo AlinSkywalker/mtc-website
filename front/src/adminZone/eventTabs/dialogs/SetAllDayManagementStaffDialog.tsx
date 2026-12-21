@@ -1,3 +1,4 @@
+import { handleAsync } from '../../../utils/asyncAction'
 import React, { useState, type Dispatch, type SetStateAction } from 'react'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -95,7 +96,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
             </Select>
           </FormControl>
           <FormControl variant='standard' sx={{ ml: 1 }}>
-            <Button onClick={handleSetSt} variant='contained'>
+            <Button onClick={handleAsync(handleSetSt)} variant='contained'>
               Назначить СТ
             </Button>
           </FormControl>
@@ -118,7 +119,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
             </Select>
           </FormControl>
           <FormControl variant='standard' sx={{ ml: 1 }}>
-            <Button onClick={handleSetOb} variant='contained'>
+            <Button onClick={handleAsync(handleSetOb)} variant='contained'>
               Назначить ОБ
             </Button>
           </FormControl>
@@ -141,7 +142,7 @@ export const SetAllDayManagementStaffDialog: React.FC<SetAllDayManagementStaffDi
             </Select>
           </FormControl>
           <FormControl variant='standard' sx={{ ml: 1 }}>
-            <Button onClick={handleSetDoctor} variant='contained'>
+            <Button onClick={handleAsync(handleSetDoctor)} variant='contained'>
               Назначить врача
             </Button>
           </FormControl>

@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import React from 'react'
 import { unstable_useEnhancedEffect as useEnhancedEffect } from '@mui/utils'
 import MenuItem from '@mui/material/MenuItem'
@@ -72,9 +73,19 @@ export function MultiValueSelectEditInputCell({
     setPersonId(valueArray)
   }
   const handleWriteToRow = () => {
-    apiRef.current.setEditCellValue({ id, field: displayNameField, value: personName.join(', ') })
-    apiRef.current.setEditCellValue({ id, field: nameListField, value: personName })
-    apiRef.current.setEditCellValue({ id, field: idListField, value: personId })
+    Promise.resolve(
+      apiRef.current.setEditCellValue({
+        id,
+        field: displayNameField,
+        value: personName.join(', '),
+      }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: nameListField, value: personName }),
+    ).catch(notifyRequestError)
+    Promise.resolve(
+      apiRef.current.setEditCellValue({ id, field: idListField, value: personId }),
+    ).catch(notifyRequestError)
   }
 
   useEnhancedEffect(() => {

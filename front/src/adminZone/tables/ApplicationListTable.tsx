@@ -1,3 +1,4 @@
+import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
 import { Button, Link } from '@mui/material'
@@ -46,11 +47,11 @@ export const ApplicationListTable = () => {
   const queryClient = useQueryClient()
 
   const handleClickName = (id: number) => () => {
-    navigate(`/crm/member/${id}`)
+    void navigate(`/crm/member/${id}`)
   }
 
   const handleClickEvent = (id: number) => () => {
-    navigate(`/crm/event/${id}`)
+    void navigate(`/crm/event/${id}`)
   }
   const [rows, setRows] = useEditableRows<ApplicationRow>(data)
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
@@ -61,9 +62,9 @@ export const ApplicationListTable = () => {
   }
 
   const handleDeleteItem = (id: number) => () => {
-    deleteApplication(id).then(() => {
-      queryClient.invalidateQueries({ queryKey: ['applicationList'] })
-    })
+    deleteApplication(id)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['applicationList'] }))
+      .catch(notifyRequestError)
   }
 
   const handleSaveEditedItem = useCallback((row: ApplicationRow) => {
@@ -91,7 +92,9 @@ export const ApplicationListTable = () => {
     )
   }
   const handleAcceptApplication = (id: number, eventId: number) => () => {
-    acceptApplication(id).then(() => invalidateAcceptedApplication(queryClient, eventId))
+    acceptApplication(id)
+      .then(() => invalidateAcceptedApplication(queryClient, eventId))
+      .catch(notifyRequestError)
   }
 
   const renderAcceptButtonCell = (params: GridCellParams) => {
@@ -161,7 +164,7 @@ export const ApplicationListTable = () => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
-    queryClient.invalidateQueries({ queryKey: ['applicationList'] })
+    await queryClient.invalidateQueries({ queryKey: ['applicationList'] })
   }
 
   return (
