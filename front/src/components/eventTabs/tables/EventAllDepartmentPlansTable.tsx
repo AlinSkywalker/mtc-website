@@ -1,20 +1,25 @@
 import { isPlanEditable } from '../../../utils/isPlanEditable'
+import { isDepartmentActiveOn } from '../../../utils/isDepartmentActiveOn'
 import React, { useState } from 'react'
 import {
   useFetchEventAllDepartmentPlanList,
   useFetchEventDepartmentList,
 } from '../../../queries/eventDepartment'
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
+import { useAuth } from '../../../hooks/useAuth'
+import { useGetUserEventPermisson } from '../../../hooks/useGetUserPermisson'
 import Grid from '@mui/material/Grid'
 import { getDatesInRange } from '../../../utils/getDatesInRange'
 import './EventAllDepartmentPlansTableStyle.css'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
-import EditIcon from '@mui/icons-material/Edit'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import Tooltip from '@mui/material/Tooltip'
 import { formatISO } from 'date-fns'
 import { EventDepartmentPlanDialog } from '../dialogs/EventDepartmentPlanDialog'
+import { DeletePlanButton } from '../components/DeletePlanButton'
+import { PlanActionButton } from '../components/PlanActionButton'
 import { DepartPlanItem, DepartmentItem } from '../../../types/api'
 
 interface EventAllDepartmentPlansTableProps {
@@ -40,6 +45,10 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem | null>(null)
   const isAdmin = useIsAdmin()
+  const { isCurrentMemberST } = useGetUserEventPermisson(eventId ?? 0)
+  const {
+    userInfo: { memberId },
+  } = useAuth()
 
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
@@ -58,6 +67,8 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
     const plans = data?.filter(
       (plan) => plan.department === department.id && plan.start === date,
     )
+    const canManage =
+      isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst)
 
     const renderPlanPlace = (plan: DepartPlanItem) => {
       if (plan?.type === 'Занятие' || plan?.type === 'Отдых' || plan?.type === 'Подход/отход') {
@@ -93,17 +104,21 @@ export const EventAllDepartmentPlansTable: React.FC<EventAllDepartmentPlansTable
                   {renderPlanPlace(plan)}
                 </Grid>
               </Grid>
-              <IconButton
-                size='small'
-                disabled={!isPlanEditable(plan)}
-                onClick={handleOpenDialog(department.id, date, plan)}
-                className='editDepPlanButton'
-              >
-                <EditIcon fontSize='small' />
-              </IconButton>
+              {eventId && canManage && isPlanEditable(plan) && (
+                <div className='ml-2 flex shrink-0 items-center gap-1'>
+                  <PlanActionButton
+                    aria-label='Редактировать план'
+                    title='Редактировать план'
+                    onClick={handleOpenDialog(department.id, date, plan)}
+                  >
+                    <EditOutlinedIcon />
+                  </PlanActionButton>
+                  <DeletePlanButton eventId={eventId} departmentId={department.id} plan={plan} />
+                </div>
+              )}
             </Grid>
           ))
-        ) : isAdmin ? (
+        ) : isAdmin && isDepartmentActiveOn(department, date) ? (
           <Button
             variant='outlined'
             size='small'

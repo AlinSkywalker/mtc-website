@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import type { EventDetails } from '../../queries/event'
 import { useFetchEventAllDepartmentPlanList } from '../../queries/eventDepartment'
 import type { DepartmentItem, DepartPlanItem } from '../../types/api'
+import { isDepartmentActiveOn } from '../../utils/isDepartmentActiveOn'
 import { EventDepartmentPlanDialog } from '../eventTabs/dialogs/EventDepartmentPlanDialog'
 import { PlanResultDialog } from '../eventTabs/dialogs/PlanResultDialog'
 import { Status } from './Status'
@@ -175,6 +176,7 @@ export function Plans({
                           eventId={event.id}
                           departmentId={d.id}
                           date={iso}
+                          departmentActive={isDepartmentActiveOn(d, iso)}
                           canApprove={canApprove}
                           canManage={canApprove || (!!memberId && memberId === d.depart_inst)}
                           select={select}

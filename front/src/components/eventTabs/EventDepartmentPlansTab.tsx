@@ -84,6 +84,7 @@ export const EventDepartmentPlansTab: React.FC<{
             eventDistrict={eventDistrict}
             departmentStartDate={selectedDepartmentStartDate}
             departmentEndDate={selectedDepartmentEndDate}
+            canManage={visibleDepartments.some((item) => item.id === Number(selectedDepartment))}
           />
         </Grid>
       )}

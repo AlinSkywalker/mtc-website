@@ -280,12 +280,13 @@ export const eventApplication = mysqlTable("event_application", {
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
 	dateFinish: date("date_finish", { mode: 'string' }).notNull(),
 	departmentType: mysqlEnum("department_type", ['СО','НП','УТ','СС','СМ']).notNull(),
-	department: int().references(() => depart.id),
+	department: int(),
 	accepted: tinyint().default(0),
 },
 (table) => [
 	index("eventinst_eventalp_FK").on(table.event),
 	index("eventinst_member_FK").on(table.member),
+	foreignKey({ name: "event_application_department_id_fk", columns: [table.department], foreignColumns: [depart.id] }).onDelete("set null"),
 	primaryKey({ columns: [table.id], name: "event_application_id"}),
 ]);
 

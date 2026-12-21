@@ -1,11 +1,13 @@
 import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState, useCallback } from 'react'
 import {
+  useDeleteDepartmentPlan,
   useFetchEventDepartmentPlanList,
   useFetchEventDepartmentMemberList,
 } from '../../../queries/eventDepartment'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
+import { useSnackbar } from 'notistack'
 import { EditableTable } from '../../EditableTable'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
@@ -29,6 +31,7 @@ interface EventDepartmentPlansTableProps {
   eventDistrict?: number[]
   departmentStartDate?: string
   departmentEndDate?: string
+  canManage: boolean
 }
 
 interface ExtendedDepartPlanItem extends Omit<DepartPlanItem, 'id'> {
@@ -45,8 +48,11 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
   eventDistrict,
   departmentStartDate,
   departmentEndDate,
+  canManage,
 }) => {
   const queryClient = useQueryClient()
+  const { enqueueSnackbar } = useSnackbar()
+  const deletion = useDeleteDepartmentPlan()
 
   const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem>()
   const { isLoading, data } = useFetchEventDepartmentPlanList(eventId, departmentId)
@@ -64,13 +70,11 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
   }
 
   const handleDeleteItem = (id: GridRowId) => () => {
-    apiClient
-      .delete(`/api/eventList/${eventId}/department/${departmentId}/plan/${id}`)
-      .then(() => {
-        queryClient.invalidateQueries({
-          queryKey: ['event', eventId, 'department', departmentId, 'plan'],
-        })
-      })
+    if (!eventId || !departmentId || !canManage) return
+    deletion.mutate(
+      { eventId, departmentId, planId: id },
+      { onError: (error) => enqueueSnackbar(error.message, { variant: 'error' }) },
+    )
   }
 
   const handleSaveEditedItem = useCallback(
@@ -232,8 +236,8 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     <>
       <EditableTable<ExtendedDepartPlanItem>
         rows={rows}
-        isRowEditable={isPlanEditable}
-        isCellEditable={({ row }) => isPlanEditable(row)}
+        isRowEditable={(row) => canManage && isPlanEditable(row)}
+        isCellEditable={({ row }) => canManage && isPlanEditable(row)}
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
@@ -253,7 +257,9 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
           place: '',
         }}
         isLoading={isLoading}
-        handleDeleteItem={handleDeleteItem}
+        handleDeleteItem={canManage ? handleDeleteItem : undefined}
+        isRowDeletable={(row) => !deletion.isPending && isPlanEditable(row)}
+        hideUnavailableRowActions
         height='calc(100vh - 150px)'
         addButtonDisabled={!departmentId}
       />

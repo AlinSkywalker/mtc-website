@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eventList/{eventId}/department/{departmentId}/plan/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteDepartmentPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eventList/{eventId}/department/{departmentId}/plan/{id}/approve": {
         parameters: {
             query?: never;
@@ -152,6 +168,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eventList/{eventId}/eventApplication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description When a department ID is provided, its dates and type are used. Otherwise the applicant supplies dates and a department type. */
+        put: operations["submitEventApplication"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/applicationList": {
         parameters: {
             query?: never;
@@ -198,6 +233,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Registers the applicant for the event and assigns them to the explicitly selected department when capacity is available on every department date. */
         post: operations["acceptApplication"];
         delete?: never;
         options?: never;
@@ -490,6 +526,74 @@ export interface operations {
             };
         };
     };
+    deleteDepartmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+                departmentId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plan deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        affectedRows: number;
+                    };
+                };
+            };
+            /** @description Invalid identifier */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Plan not found for this event and department */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The plan has been accepted or approved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     approveDepartmentPlan: {
         parameters: {
             query?: never;
@@ -715,6 +819,41 @@ export interface operations {
                 content?: never;
             };
             500: components["responses"]["BoardMemberFailure"];
+        };
+    };
+    submitEventApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    member: number;
+                } & ({
+                    department: number;
+                } | (components["schemas"]["ApplicationEdit"] & {
+                    department?: null;
+                }));
+            };
+        };
+        responses: {
+            200: components["responses"]["ApplicationWrite"];
+            400: components["responses"]["ApplicationError"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["ApplicationError"];
+            404: components["responses"]["ApplicationError"];
+            500: components["responses"]["ApplicationError"];
         };
     };
     listApplications: {

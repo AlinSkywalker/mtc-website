@@ -1,5 +1,6 @@
 const requirePlanAccess = require("./requirePlanAccess");
 const { eventHeadCoachQuery } = require("./headCoach");
+const { inTransaction } = require("./eventWrite");
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
@@ -288,16 +289,33 @@ const eventDepartmentPlanRouter = (app, passport) => {
     "/eventList/:eventId/department/:departmentId/plan/:id",
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
-    (req, res) => {
-      const { id } = req.params;
-      pool.query(`DELETE FROM depart_plan WHERE id=${id}`, (error, result) => {
-        if (error) {
-          console.log(error);
-          res.status(500).json({ success: false, message: error });
-          return;
+    async (req, res) => {
+      const { eventId, departmentId, id } = req.params;
+      try {
+        const result = await inTransaction(async connection => {
+          const [[plan]] = await connection.execute(
+            `SELECT accepted, approved_st FROM depart_plan
+             WHERE id = ? AND department = ?
+               AND EXISTS (SELECT 1 FROM depart WHERE id = ? AND depart_event = ?)
+             FOR UPDATE`,
+            [id, departmentId, departmentId, eventId]
+          );
+          if (!plan) return null;
+          if (plan.accepted === 'Зачтено' || plan.approved_st !== 0) return false;
+
+          await connection.execute("DELETE FROM laba_route_ascent WHERE depart_plan = ?", [id]);
+          const [deleted] = await connection.execute("DELETE FROM depart_plan WHERE id = ?", [id]);
+          return deleted;
+        });
+        if (result === null) return res.sendStatus(404);
+        if (result === false) {
+          return res.status(409).json({ success: false, message: 'План уже зачтён или подтверждён' });
         }
         res.send(result);
-      });
+      } catch (error) {
+        console.error(error);
+        res.sendStatus(500);
+      }
     }
   );
   app.post(

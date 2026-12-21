@@ -9,6 +9,7 @@
     "dev": "node -r dotenv/config index.js",
     "prod": "node index.js",
     "build": "docker buildx build --platform linux/amd64 --load -t mtc-back:local . && mkdir -p build && docker image save --output build/mtc-back.tar mtc-back:local",
+    "build:upload": "npm run build && ssh -T root@178.57.218.183 'docker load' < build/mtc-back.tar",
     "version_up": "npm version patch"
   },
   "author": "",

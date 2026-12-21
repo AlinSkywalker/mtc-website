@@ -50,6 +50,8 @@ interface EditableTableProps<T extends EditableRow = EditableRow> {
   defaultItem: Record<string, unknown>
   isLoading?: boolean
   handleDeleteItem?: (id: GridRowId) => () => void
+  isRowDeletable?: (row: T) => boolean
+  hideUnavailableRowActions?: boolean
   toolbar?: React.ReactNode
   height?: string
   onRowSelectionModelChange?: (selectionModel: GridRowSelectionModel) => void
@@ -83,6 +85,8 @@ export const EditableTable = <T extends EditableRow>({
   defaultItem,
   isLoading,
   handleDeleteItem,
+  isRowDeletable,
+  hideUnavailableRowActions,
   toolbar,
   height,
   onRowSelectionModelChange,
@@ -232,17 +236,21 @@ export const EditableTable = <T extends EditableRow>({
         />,
       ]
     }
-    const actions = [
-      <GridActionsCellItem
-        key={1}
-        icon={<EditIcon />}
-        label='Редактировать'
-        className='tableActionCellItem'
-        onClick={handleEditClick(id)}
-        color='inherit'
-        disabled={!isRowEditable(row) || isSomeNewRow || isSomeRowEditing}
-      />,
-    ]
+    const editDisabled = !isRowEditable(row) || isSomeNewRow || isSomeRowEditing
+    const actions = []
+    if (!hideUnavailableRowActions || !editDisabled) {
+      actions.push(
+        <GridActionsCellItem
+          key={1}
+          icon={<EditIcon />}
+          label='Редактировать'
+          className='tableActionCellItem'
+          onClick={handleEditClick(id)}
+          color='inherit'
+          disabled={editDisabled}
+        />,
+      )
+    }
     if (isNew) {
       actions.push(
         <GridActionsCellItem
@@ -255,6 +263,8 @@ export const EditableTable = <T extends EditableRow>({
         />,
       )
     } else if (handleDeleteItem) {
+      const deleteDisabled = isSomeNewRow || isSomeRowEditing || isRowDeletable?.(row) === false
+      if (hideUnavailableRowActions && deleteDisabled) return actions
       actions.push(
         <GridActionsCellItem
           key={2}
@@ -263,7 +273,7 @@ export const EditableTable = <T extends EditableRow>({
           onClick={handleDeleteClick(id)}
           color='inherit'
           className='tableActionCellItem'
-          disabled={(isSomeNewRow && !isNew) || isSomeRowEditing}
+          disabled={deleteDisabled}
         />,
       )
     }

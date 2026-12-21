@@ -1,7 +1,11 @@
 import { Button, Grid, Link, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { acceptApplication, useFetchApplicationList } from '../../queries/application'
+import {
+  acceptApplication,
+  invalidateAcceptedApplication,
+  useFetchApplicationList,
+} from '../../queries/application'
 import { MobileTableItem } from '../MobileTableItem'
 import { format, parseISO } from 'date-fns'
 import type { ApplicationListItem } from '../../types/api'
@@ -19,12 +23,8 @@ export const MobileApplicationListTable = () => {
     navigate(`/crm/event/${id}`)
   }
 
-  const handleAcceptApplication = (id: number) => () => {
-    acceptApplication(id).then(() => {
-      queryClient.invalidateQueries({
-        queryKey: ['applicationList'],
-      })
-    })
+  const handleAcceptApplication = (id: number, eventId: number) => () => {
+    acceptApplication(id).then(() => invalidateAcceptedApplication(queryClient, eventId))
   }
 
   const renderItem = (item: ApplicationListItem) => {
@@ -62,7 +62,7 @@ export const MobileApplicationListTable = () => {
             <Button
               size='small'
               variant='contained'
-              onClick={handleAcceptApplication(item.id)}
+              onClick={handleAcceptApplication(item.id, item.event)}
               disabled={!!item.accepted}
             >
               Принять

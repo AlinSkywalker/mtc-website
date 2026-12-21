@@ -7,6 +7,7 @@ const { member } = require("./schemas/memberSchema");
 const { eventHeadCoach } = require("./event/headCoach");
 
 const applicationAccepted = sql`(coalesce(${applications.accepted}, 0) <> 0)`;
+const departmentLimits = new Map([["СО", 10], ["НП", 6], ["УТ", 5], ["СС", 5], ["СМ", 5]]);
 
 /** @typedef {import("../api/openapi").operations} Operations */
 /** @typedef {Operations["listApplications"]["responses"][200]["content"]["application/json"]} ApplicationList */
@@ -82,6 +83,47 @@ function applicationScope(req) {
   );
 }
 
+async function assignApplicationDepartment(tx, application, participationId, department) {
+  const { depart_tip: type, depart_dates: start, depart_datef: finish } = department;
+  const limit = departmentLimits.get(type);
+  if (!limit || !isDate(start) || !isDate(finish) || start > finish ||
+      start < application.date_start || finish > application.date_finish) return;
+
+  const [[fullDay]] = await tx.execute(sql`
+    SELECT assignment.membd_date
+    FROM member_in_depart assignment
+    JOIN eventmemb participant ON participant.id = assignment.membd_memb
+    WHERE assignment.membd_dep = ${department.id}
+      AND assignment.membd_date BETWEEN ${start} AND ${finish}
+      AND participant.eventmemb_memb <> ${application.member}
+    GROUP BY assignment.membd_date
+    HAVING COUNT(DISTINCT participant.eventmemb_memb) >= ${limit}
+    LIMIT 1
+  `);
+  if (fullDay) return;
+
+  const [assignments] = await tx.execute(sql`
+    SELECT membd_date, membd_dep FROM member_in_depart
+    WHERE membd_memb = ${participationId} AND membd_date BETWEEN ${start} AND ${finish}
+    FOR UPDATE
+  `);
+  if (assignments.some(assignment => assignment.membd_dep !== department.id)) return;
+
+  const assignedDates = new Set(assignments.map(assignment => assignment.membd_date));
+  const values = [];
+  const lastDay = new Date(finish);
+  for (const day = new Date(start); day <= lastDay; day.setUTCDate(day.getUTCDate() + 1)) {
+    const date = day.toISOString().slice(0, 10);
+    if (!assignedDates.has(date)) values.push(sql`(${participationId}, ${date}, ${department.id})`);
+  }
+  if (values.length) {
+    await tx.execute(sql`
+      INSERT INTO member_in_depart (membd_memb, membd_date, membd_dep)
+      VALUES ${sql.join(values, sql`, `)}
+    `);
+  }
+}
+
 module.exports = function applicationRouter(app, passport) {
   const auth = passport.authenticate("jwt", { session: false });
   const byEvent = "/eventList/:eventId/eventApplication";
@@ -139,7 +181,14 @@ module.exports = function applicationRouter(app, passport) {
     }
     const scope = and(eq(applications.id, id), applicationScope(req));
     const [result] = await db.update(applications)
-      .set({ ...fields, updated_date: sql`CURRENT_TIMESTAMP` })
+      .set({
+        department: sql`CASE WHEN ${applications.date_start} = ${fields.date_start}
+          AND ${applications.date_finish} = ${fields.date_finish}
+          AND ${applications.department_type} = ${fields.department_type}
+          THEN ${applications.department} ELSE NULL END`,
+        ...fields,
+        updated_date: sql`CURRENT_TIMESTAMP`,
+      })
       .where(and(scope, not(applicationAccepted)));
     if (!result.affectedRows) {
       const [row] = await db.select({ accepted: applications.accepted }).from(applications).where(scope);
@@ -159,18 +208,33 @@ module.exports = function applicationRouter(app, passport) {
       if (!row) return null;
       if (row.accepted) return { affectedRows: 0, insertId: 0 };
 
-      await tx.insert(eventmemb).values({
+      // Serialize capacity checks for the same department before locking the participant.
+      let department;
+      if (row.department !== null) {
+        [[department]] = await tx.execute(sql`
+          SELECT id, depart_tip, depart_dates, depart_datef FROM depart
+          WHERE id = ${row.department} AND depart_event = ${row.event}
+          FOR UPDATE
+        `);
+      }
+
+      const [participation] = await tx.insert(eventmemb).values({
         eventmemb_memb: row.member,
         eventmemb_even: row.event,
         eventmemb_dates: row.date_start,
         eventmemb_datef: row.date_finish,
-      }).onDuplicateKeyUpdate({ set: { updated_date: sql`CURRENT_TIMESTAMP` } });
+      }).onDuplicateKeyUpdate({ set: {
+        id: sql`LAST_INSERT_ID(${eventmemb.id})`,
+        updated_date: sql`CURRENT_TIMESTAMP`,
+      } });
+
+      if (department) await assignApplicationDepartment(tx, row, participation.insertId, department);
 
       const [updated] = await tx.update(applications)
         .set({ accepted: 1, updated_date: sql`CURRENT_TIMESTAMP` })
         .where(eq(applications.id, id));
       return updated;
-    });
+    }, { isolationLevel: "read committed" });
     if (!result) return res.status(404).json(failure("Application not found"));
     sendWrite(res, result);
   }));

@@ -6,7 +6,14 @@ import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { DEPARTMENT_TYPE_ARRAY } from '../../constants'
-import { acceptApplication, createApplication, deleteApplication, updateApplication, useFetchApplicationList } from '../../queries/application'
+import {
+  acceptApplication,
+  createApplication,
+  deleteApplication,
+  invalidateAcceptedApplication,
+  updateApplication,
+  useFetchApplicationList,
+} from '../../queries/application'
 import type { ApplicationListItem } from '../../types/api'
 import type { GridRowModesModel, GridCellParams, GridColDef } from '@mui/x-data-grid'
 
@@ -82,12 +89,8 @@ export const ApplicationListTable = () => {
       </Link>
     )
   }
-  const handleAcceptApplication = (id: number) => () => {
-    acceptApplication(id).then(() => {
-      queryClient.invalidateQueries({
-        queryKey: ['applicationList'],
-      })
-    })
+  const handleAcceptApplication = (id: number, eventId: number) => () => {
+    acceptApplication(id).then(() => invalidateAcceptedApplication(queryClient, eventId))
   }
 
   const renderAcceptButtonCell = (params: GridCellParams) => {
@@ -98,7 +101,7 @@ export const ApplicationListTable = () => {
         <Button
           size='small'
           variant='contained'
-          onClick={handleAcceptApplication(params.row.id as number)}
+          onClick={handleAcceptApplication(params.row.id as number, params.row.event as number)}
           ref={buttonElement}
         >
           Принять

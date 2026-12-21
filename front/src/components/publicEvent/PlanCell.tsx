@@ -1,6 +1,9 @@
 import Tooltip from '@mui/material/Tooltip'
-import { Check, Pencil } from 'lucide-react'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import { Check } from 'lucide-react'
 import type { DepartPlanItem } from '../../types/api'
+import { DeletePlanButton } from '../eventTabs/components/DeletePlanButton'
+import { PlanActionButton } from '../eventTabs/components/PlanActionButton'
 import { planResultState } from '../eventTabs/dialogs/PlanResultDialog'
 import { isPlanEditable } from '../../utils/isPlanEditable'
 import { ApprovePlan } from './ApprovePlan'
@@ -15,6 +18,7 @@ export function PlanCell({
   eventId,
   departmentId,
   date,
+  departmentActive,
   canApprove,
   canManage,
   select,
@@ -23,10 +27,12 @@ export function PlanCell({
   eventId: number
   departmentId: number
   date: string
+  departmentActive: boolean
   canApprove: boolean
   canManage: boolean
   select: (value: Selection) => void
 }) {
+  const canAdd = canManage && departmentActive
   return (
     <div className='grid min-w-0 gap-1.5'>
       {plans.map((plan) => {
@@ -61,17 +67,17 @@ export function PlanCell({
               >
                 {plan.type}
               </span>
-              {canManage && (
-                <button
-                  type='button'
-                  disabled={!isPlanEditable(plan)}
-                  title='Редактировать'
-                  aria-label={`Редактировать: ${plan.type}`}
-                  className='rounded bg-[#edf2f5] px-1.5 py-1 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40'
-                  onClick={() => select({ kind: 'edit', departmentId, date, plan })}
-                >
-                  <Pencil size={16} />
-                </button>
+              {canManage && isPlanEditable(plan) && (
+                <div className='flex shrink-0 items-center gap-1'>
+                  <PlanActionButton
+                    title='Редактировать'
+                    aria-label={`Редактировать: ${plan.type}`}
+                    onClick={() => select({ kind: 'edit', departmentId, date, plan })}
+                  >
+                    <EditOutlinedIcon />
+                  </PlanActionButton>
+                  <DeletePlanButton eventId={eventId} departmentId={departmentId} plan={plan} />
+                </div>
               )}
             </div>
             {details && <p className='text-[13px] leading-[18px]'>{details}</p>}
@@ -110,7 +116,7 @@ export function PlanCell({
           </div>
         )
       })}
-      {canManage && (
+      {canAdd && (
         <button
           type='button'
           className='min-h-[30px] rounded-[5px] border bg-white px-1.5 py-[5px] text-xs font-semibold text-[#a33e16] hover:bg-[#fff0e6]'
@@ -119,7 +125,7 @@ export function PlanCell({
           + Добавить план
         </button>
       )}
-      {!plans.length && !canManage && <span className='text-muted-foreground'>—</span>}
+      {!plans.length && !canAdd && <span className='text-muted-foreground'>—</span>}
     </div>
   )
 }

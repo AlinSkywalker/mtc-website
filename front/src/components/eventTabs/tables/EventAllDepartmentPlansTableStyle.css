@@ -12,16 +12,10 @@
   flex-shrink: 0;
 }
 
-.MuiIconButton-root.editDepPlanButton {
-  margin-left: 8px;
-}
-
-.editDepPlanButton,
 .addDepPlanButton {
   opacity: 0
 }
 
-.depPlanCell:hover .editDepPlanButton,
 .depPlanCell:hover .addDepPlanButton {
   opacity: 1
 }

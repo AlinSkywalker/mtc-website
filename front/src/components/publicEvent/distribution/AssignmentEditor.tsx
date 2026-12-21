@@ -5,7 +5,8 @@ import type { DepartmentItem, DepartPlanItem } from '../../../types/api'
 import { EventEditor } from '../EventEditor'
 import { dateLabel } from '../shared'
 import { DayPlan } from './DayPlan'
-import { departmentName, worksOn, type Participant } from './useDistribution'
+import { isDepartmentActiveOn } from '../../../utils/isDepartmentActiveOn'
+import { departmentName, type Participant } from './useDistribution'
 
 export type AssignmentSelection =
   | { kind: 'day'; date: string }
@@ -35,13 +36,15 @@ export function AssignmentEditor({
   const requested = selection.kind === 'day' ? [selection.date] : selection.dates
   const days = requested ? person.days.filter((day) => requested.includes(day.date)) : person.days
   const available = departments.filter((department) =>
-    days.some((day) => worksOn(department, day.date)),
+    days.some((day) => isDepartmentActiveOn(department, day.date)),
   )
   const [id, setId] = useState(singleDay?.department ? String(singleDay.department.id) : '')
   const [scope, setScope] = useState<'all' | 'free' | 'manual'>('all')
   const [checked, setChecked] = useState<string[]>([])
   const department = available.find((item) => String(item.id) === id)
-  const eligible = department ? days.filter((day) => worksOn(department, day.date)) : []
+  const eligible = department
+    ? days.filter((day) => isDepartmentActiveOn(department, day.date))
+    : []
   const free = eligible.filter((day) => !day.department)
   const targets = clearing
     ? days.filter((day) => day.department)

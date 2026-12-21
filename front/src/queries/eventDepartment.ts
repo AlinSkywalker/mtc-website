@@ -1,5 +1,6 @@
 import apiClient from '../api/api'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import type {
   DepartmentItem,
   DepartmentMemberItem,
@@ -154,6 +155,39 @@ export function useFetchEventAllDepartmentPlanList(eventId: number | undefined |
       const { data } = await apiClient.get(fetchUrl)
       return data
     },
+  })
+}
+
+export function useDeleteDepartmentPlan() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      eventId,
+      departmentId,
+      planId,
+    }: {
+      eventId: number
+      departmentId: number
+      planId: number | string
+    }) => {
+      try {
+        await apiClient.delete(
+          `/api/eventList/${eventId}/department/${departmentId}/plan/${planId}`,
+        )
+      } catch (error) {
+        const status = isAxiosError(error) ? error.response?.status : undefined
+        const message =
+          status === 409
+            ? 'Зачтённый или подтверждённый план нельзя удалить.'
+            : 'Не удалось удалить план. Попробуйте ещё раз.'
+        throw new Error(message, { cause: error })
+      }
+    },
+    onSettled: (_data, _error, { eventId }) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['event', eventId, 'department'] }),
+        client.invalidateQueries({ queryKey: ['event', eventId, 'departmentsWithPlan'] }),
+      ]),
   })
 }
 

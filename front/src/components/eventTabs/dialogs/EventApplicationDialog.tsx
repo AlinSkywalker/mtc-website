@@ -53,6 +53,7 @@ export function EventApplicationDialog({ event, onClose }: Props) {
     if (!valid || isSubmitting) return
     try {
       await apiClient.put(`/api/eventList/${event.id}/eventApplication`, {
+        department: selected?.id ?? null,
         date_start: dateLabel(selected?.depart_dates ?? values.start ?? undefined, 'yyyy-MM-dd'),
         date_finish: dateLabel(selected?.depart_datef ?? values.finish ?? undefined, 'yyyy-MM-dd'),
         department_type: selected?.depart_tip ?? values.departmentType,
@@ -161,7 +162,8 @@ export function EventApplicationDialog({ event, onClose }: Props) {
               </option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.depart_tip} · {dateLabel(d.depart_dates)}–{dateLabel(d.depart_datef)}
+                  {[d.depart_tip, d.depart_name].filter(Boolean).join(' ')} ·{' '}
+                  {dateLabel(d.depart_dates)}–{dateLabel(d.depart_datef)}
                   {d.inst_fio ? ' · Инструктор: ' + d.inst_fio : ''}
                 </option>
               ))}

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
-import { acceptApplication, invalidateApplicationLists } from '../../queries/application'
+import { acceptApplication, invalidateAcceptedApplication } from '../../queries/application'
 import type { ApplicationListItem } from '../../types/api'
 import { Button } from '../ui/button'
 import type { ApplicationSelection } from './ApplicationEditor'
@@ -22,11 +22,7 @@ export function ApplicationCard({
   const applicant = item.fio || `Участник №${item.member}`
   const accept = useMutation({
     mutationFn: () => acceptApplication(item.id),
-    onSuccess: () =>
-      Promise.all([
-        invalidateApplicationLists(client, item.event),
-        client.invalidateQueries({ queryKey: ['event', item.event, 'member'] }),
-      ]),
+    onSuccess: () => invalidateAcceptedApplication(client, item.event),
   })
   return (
     <li className='flex min-w-0 flex-col gap-2.5 rounded-lg border border-[#d1d9df] bg-white p-[14px] wrap-anywhere md:p-[18px]'>

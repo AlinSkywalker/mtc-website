@@ -1,15 +1,20 @@
 import { isPlanEditable } from '../../../utils/isPlanEditable'
+import { isDepartmentActiveOn } from '../../../utils/isDepartmentActiveOn'
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   useFetchEventAllDepartmentPlanList,
   useFetchEventDepartmentList,
 } from '../../../queries/eventDepartment'
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
+import { useAuth } from '../../../hooks/useAuth'
+import { useGetUserEventPermisson } from '../../../hooks/useGetUserPermisson'
 import { formatISO, format } from 'date-fns'
 import { EventDepartmentPlanDialog } from '../dialogs/EventDepartmentPlanDialog'
+import { DeletePlanButton } from '../components/DeletePlanButton'
+import { PlanActionButton } from '../components/PlanActionButton'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
-import EditIcon from '@mui/icons-material/Edit'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import Tooltip from '@mui/material/Tooltip'
@@ -40,6 +45,10 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<DepartPlanItem | null>(null)
   const isAdmin = useIsAdmin()
+  const { isCurrentMemberST } = useGetUserEventPermisson(eventId ?? 0)
+  const {
+    userInfo: { memberId },
+  } = useAuth()
 
   const handleShowPast = () => {
     setIsShowPast((prev) => !prev)
@@ -165,6 +174,8 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                 <>
                   {departmentData.map((department: DepartmentItem) => {
                     const plans = plansForDate[department.id] || []
+                    const canManage =
+                      isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst)
 
                     return (
                       <div key={department.id} className='mobile-department-card'>
@@ -179,18 +190,26 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                                 <span className='mobile-dept-plan-text'>
                                   {renderPlanText(plan)}
                                 </span>
-                                <IconButton
-                                  size='small'
-                                  disabled={!isPlanEditable(plan)}
-                                  onClick={handleOpenDialog(department.id, dateStr, plan)}
-                                  className='mobile-edit-btn'
-                                >
-                                  <EditIcon fontSize='small' />
-                                </IconButton>
+                                {eventId && canManage && isPlanEditable(plan) && (
+                                  <div className='flex shrink-0 items-center gap-1'>
+                                    <PlanActionButton
+                                      aria-label='Редактировать план'
+                                      title='Редактировать план'
+                                      onClick={handleOpenDialog(department.id, dateStr, plan)}
+                                    >
+                                      <EditOutlinedIcon />
+                                    </PlanActionButton>
+                                    <DeletePlanButton
+                                      eventId={eventId}
+                                      departmentId={department.id}
+                                      plan={plan}
+                                    />
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>
-                        ) : isAdmin ? (
+                        ) : isAdmin && isDepartmentActiveOn(department, dateStr) ? (
                           <Button
                             variant='outlined'
                             size='small'

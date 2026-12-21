@@ -15,6 +15,13 @@
       "when": 1797599973587,
       "tag": "0001_approve_department_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797852661271,
+      "tag": "0002_event_application_department",
+      "breakpoints": true
     }
   ]
 }

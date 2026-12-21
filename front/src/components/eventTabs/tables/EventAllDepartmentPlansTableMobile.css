@@ -73,12 +73,6 @@
   flex: 1;
 }
 
-.mobile-edit-btn {
-  flex-shrink: 0;
-  color: #3f51b5;
-  padding: 4px;
-}
-
 .mobile-add-btn {
   color: #3f51b5;
   border-color: #c5cae9;

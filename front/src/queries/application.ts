@@ -46,3 +46,10 @@ export function invalidateApplicationLists(client: QueryClient, eventId: number)
     client.invalidateQueries({ queryKey: ['event', eventId, 'eventApplication'] }),
   ])
 }
+
+export function invalidateAcceptedApplication(client: QueryClient, eventId: number) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ['applicationList'] }),
+    client.invalidateQueries({ queryKey: ['event', eventId] }),
+  ])
+}

@@ -17,12 +17,6 @@ export function departmentName(department: DepartmentItem) {
   )
 }
 
-export function worksOn(department: DepartmentItem, date: string) {
-  const start = department.depart_dates?.slice(0, 10)
-  const end = department.depart_datef?.slice(0, 10)
-  return !!start && !!end && start <= date && date <= end
-}
-
 export function useDistribution(eventId: number) {
   const members = useFetchEventMemberList(eventId)
   const assignments = useFetchEventAllDepartmentMembersList(eventId)

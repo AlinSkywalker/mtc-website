@@ -77,6 +77,30 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DepartmentPlan'
+  /eventList/{eventId}/department/{departmentId}/plan/{id}:
+    delete:
+      operationId: deleteDepartmentPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: departmentId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Plan deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [affectedRows]
+                properties:
+                  affectedRows: { type: integer }
+        '400': { description: Invalid identifier }
+        '401': { description: Authentication required }
+        '403': { description: Only an administrator, the event head coach, or the department instructor can delete the plan }
+        '404': { description: Plan not found for this event and department }
+        '409': { description: The plan has been accepted or approved }
+        '500': { description: Database error }
   /eventList/{eventId}/department/{departmentId}/plan/{id}/approve:
     post:
       operationId: approveDepartmentPlan
@@ -201,6 +225,46 @@ paths:
           description: Forbidden
         '500':
           $ref: '#/components/responses/BoardMemberFailure'
+  /eventList/{eventId}/eventApplication:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    put:
+      operationId: submitEventApplication
+      security:
+        - bearerAuth: []
+      description: When a department ID is provided, its dates and type are used. Otherwise the applicant supplies dates and a department type.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [member]
+              properties:
+                member: { type: integer, minimum: 1 }
+              oneOf:
+                - type: object
+                  required: [department]
+                  properties:
+                    department: { type: integer, minimum: 1 }
+                - allOf:
+                    - $ref: '#/components/schemas/ApplicationEdit'
+                    - type: object
+                      properties:
+                        department: { type: 'null' }
+      responses:
+        '200':
+          $ref: '#/components/responses/ApplicationWrite'
+        '400':
+          $ref: '#/components/responses/ApplicationError'
+        '401':
+          description: Unauthorized
+        '403':
+          $ref: '#/components/responses/ApplicationError'
+        '404':
+          $ref: '#/components/responses/ApplicationError'
+        '500':
+          $ref: '#/components/responses/ApplicationError'
   /applicationList:
     get:
       operationId: listApplications
@@ -288,6 +352,7 @@ paths:
       - $ref: '#/components/parameters/ApplicationId'
     post:
       operationId: acceptApplication
+      description: Registers the applicant for the event and assigns them to the explicitly selected department when capacity is available on every department date.
       security:
         - bearerAuth: []
       responses:
