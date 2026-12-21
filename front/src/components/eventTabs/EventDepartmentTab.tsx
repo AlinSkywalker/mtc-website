@@ -7,7 +7,7 @@ import { EventDepartmentPlansTab } from './EventDepartmentPlansTab'
 import { EventAllDepartmentMembersTable } from './tables/EventAllDepartmentMembersTable'
 import { EventAllDepartmentMembersTableMobile } from './tables/EventAllDepartmentMembersTableMobile'
 import { EventMemberDepartment } from './components/EventMemberDepartment'
-import { useLocation, Route, Routes, Link } from 'react-router-dom'
+import { useLocation, Route, Routes, Link, Navigate } from 'react-router-dom'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { EventMemberDepartmentMobile } from './components/EventMemberDepartmentMobile'
@@ -22,7 +22,8 @@ interface TabItem {
 
 export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) => {
   const location = useLocation()
-  const readOnly = !useIsAdmin()
+  const isAdmin = useIsAdmin()
+  const closed = event.status === 'closed'
   const isMobile = useIsMobile()
   if (!event) return null
   const basePath = `/crm/event/${event.id}/department`
@@ -37,7 +38,7 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
           eventId={event.id}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
-          readOnly={readOnly}
+          readOnly={!isAdmin || closed}
         />
       ),
     },
@@ -79,11 +80,12 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
           eventDistrict={event.raion_id_list}
           eventStart={event.event_start}
           eventFinish={event.event_finish}
+          closed={closed}
         />
       ),
     },
   ]
-  if (readOnly) tabs.splice(1, 1)
+  if (!isAdmin || closed) tabs.splice(1, 1)
   const currentTab = tabs.findIndex((tab) => `${basePath}${tab.path}` === location.pathname)
   return (
     <>
@@ -99,6 +101,9 @@ export const EventDepartmentTab: React.FC<{ event: EventItem }> = ({ event }) =>
         </Tabs>
       </Box>
       <Routes>
+        {closed && (
+          <Route path='/depMembers' element={<Navigate replace to={`${basePath}/depMembersView`} />} />
+        )}
         {tabs.map((tab, index) => (
           <Route key={index} path={tab.path} element={tab.component} />
         ))}

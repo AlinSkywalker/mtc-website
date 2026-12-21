@@ -1,4 +1,5 @@
 const requirePlanAccess = require("./requirePlanAccess");
+const { inOpenEvent } = require("./eventWrite");
 // Load the MySQL pool connection
 const pool = require("../mysql")
 
@@ -20,62 +21,34 @@ const eventDepartPlanLabaAscentRouter = (app, passport) => {
     "/eventList/:eventId/department/:departmentId/plan/:planId/labaAscents",
     passport.authenticate("jwt", { session: false }),
     requirePlanAccess,
-    (req, res) => {
-      const { planId } = req.params;
+    async (req, res) => {
+      const { eventId, departmentId, planId } = req.params;
       const { withAccept } = req.query;
-
-      const {
-        data,
-        ascent_date,
-      } = req.body;
-      let insertStatement = data.map((item) => {
-        const { ascent_member, ascent_belay, ascent_type, laba_route } = item
-        return `(${planId}, ${ascent_member}, '${ascent_date}', '${ascent_belay}', '${ascent_type}', ${laba_route} )`
-      }).join(", ");
-
-      pool.query(
-        `DELETE FROM laba_route_ascent 
-          WHERE depart_plan=${planId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          pool.query(
-            `INSERT INTO laba_route_ascent 
-            ( depart_plan, ascent_member, ascent_date, ascent_belay,ascent_type,laba_route) 
-            VALUES ${insertStatement}`,
-            (error, result) => {
-              if (error) {
-                console.log(error);
-                res.status(500).json({ success: false, message: error });
-                return;
-              }
-              if (withAccept) {
-                pool.query(
-                  `UPDATE depart_plan dp SET accepted='Зачтено', updated_date=CURRENT_TIMESTAMP WHERE id='${planId}'`,
-                  (error, result) => {
-                    if (error) {
-                      console.log(error);
-                      res.status(500).json({ success: false, message: error });
-                      return;
-                    }
-                    res.json({ success: true });
-                  })
-              }
-              else {
-                res.json({ success: true });
-              }
-
-            }
+      const { data, ascent_date } = req.body;
+      if (!Array.isArray(data) || !data.length) return res.sendStatus(400);
+      const saved = await inOpenEvent(eventId, async connection => {
+        const [[plan]] = await connection.execute(
+          "SELECT id FROM depart_plan WHERE id = ? AND department = ? FOR UPDATE", [planId, departmentId]
+        );
+        if (!plan) return false;
+        await connection.execute("DELETE FROM laba_route_ascent WHERE depart_plan = ?", [planId]);
+        await connection.query(
+          `INSERT INTO laba_route_ascent (depart_plan, ascent_member, ascent_date, ascent_belay, ascent_type, laba_route)
+           VALUES ?`,
+          [data.map(({ ascent_member, ascent_belay, ascent_type, laba_route }) =>
+            [planId, ascent_member, ascent_date, ascent_belay, ascent_type, laba_route])]
+        );
+        if (withAccept) {
+          await connection.execute(
+            "UPDATE depart_plan SET accepted = 'Зачтено', updated_date = CURRENT_TIMESTAMP WHERE id = ?", [planId]
           );
         }
-      );
+        return true;
+      });
+      if (!saved) return res.sendStatus(404);
+      res.json({ success: true });
     }
   );
+};
 
-}
-
-// Export the router
 module.exports = eventDepartPlanLabaAscentRouter;

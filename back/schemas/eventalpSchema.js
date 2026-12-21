@@ -5,6 +5,7 @@ const { member } = require("./memberSchema");
 const eventalp = mysqlTable("eventalp", {
   id: int().autoincrement().primaryKey(),
   event_name: varchar({ length: 100 }).notNull(),
+  status: mysqlEnum(['open', 'closed']).default('open').notNull(),
   event_start: date({ mode: 'string' }).notNull(),
   event_finish: date({ mode: 'string' }).notNull(),
   event_st: int().notNull().references(() => member.id),

@@ -32,4 +32,30 @@ async function inTransaction(work) {
   }
 }
 
-module.exports = { requireEventManager, inTransaction };
+class EventWriteError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function assertOpenEvent(event) {
+  if (!event) throw new EventWriteError(404, "Мероприятие не найдено");
+  if (event.status === "closed") throw new EventWriteError(409, "Мероприятие закрыто");
+}
+
+function inOpenEvent(eventId, work) {
+  return inTransaction(async connection => {
+    // Keep the event open until the write commits. Closing waits for active writers.
+    const [[event]] = await connection.execute("SELECT status FROM eventalp WHERE id = ? FOR SHARE", [eventId]);
+    assertOpenEvent(event);
+    return work(connection);
+  });
+}
+
+function handleEventWriteError(error, req, res, next) {
+  if (!(error instanceof EventWriteError)) return next(error);
+  res.status(error.status).json({ success: false, message: error.message });
+}
+
+module.exports = { requireEventManager, inTransaction, inOpenEvent, assertOpenEvent, EventWriteError, handleEventWriteError };

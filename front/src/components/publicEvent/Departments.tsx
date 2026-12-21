@@ -12,7 +12,7 @@ import { Roster } from './DepartmentRoster'
 
 export function Departments({ event, view }: { event: EventDetails; view: string }) {
   const { data, isLoading, isError, refetch } = useFetchEventDepartmentList(event.id)
-  const canManage = useCanManageEvent(event) && view === ''
+  const canManage = useCanManageEvent(event) && event.status !== 'closed' && view === ''
   const [editing, setEditing] = useState<DepartmentItem | null>()
   return (
     <>

@@ -27,6 +27,7 @@ interface EventAllDepartmentPlansTableMobileProps {
   eventStart: string
   eventFinish: string
   eventDistrict?: number
+  closed: boolean
 }
 
 export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlansTableMobileProps> = ({
@@ -34,6 +35,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
   eventStart,
   eventFinish,
   eventDistrict,
+  closed,
 }) => {
   const { data } = useFetchEventAllDepartmentPlanList(eventId)
   const { data: departmentData } = useFetchEventDepartmentList(eventId ?? 0)
@@ -175,7 +177,8 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                   {departmentData.map((department: DepartmentItem) => {
                     const plans = plansForDate[department.id] || []
                     const canManage =
-                      isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst)
+                      !closed &&
+                      (isAdmin || isCurrentMemberST || (memberId > 0 && memberId === department.depart_inst))
 
                     return (
                       <div key={department.id} className='mobile-department-card'>
@@ -209,7 +212,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
                               </div>
                             ))}
                           </div>
-                        ) : isAdmin && isDepartmentActiveOn(department, dateStr) ? (
+                        ) : !closed && isAdmin && isDepartmentActiveOn(department, dateStr) ? (
                           <Button
                             variant='outlined'
                             size='small'
@@ -234,7 +237,7 @@ export const EventAllDepartmentPlansTableMobile: React.FC<EventAllDepartmentPlan
         date={selectedDate ?? ''}
         plan={selectedPlan}
         fixedDistrict={eventDistrict ? [eventDistrict] : undefined}
-        open={dialogOpen}
+        open={!closed && dialogOpen}
         setOpen={setDialogOpen}
       />
     </div>

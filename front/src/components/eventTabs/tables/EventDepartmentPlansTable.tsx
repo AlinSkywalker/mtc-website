@@ -199,7 +199,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       renderCell: (params: { row: unknown;[key: string]: unknown }) => {
         const plan = params.row as DepartPlanItem
         const state = planResultState(plan)
-        if (state === 'hidden') return null
+        if (!canManage || state === 'hidden') return null
         return (
           <Button
             size='small'
@@ -238,6 +238,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
         rows={rows}
         isRowEditable={(row) => canManage && isPlanEditable(row)}
         isCellEditable={({ row }) => canManage && isPlanEditable(row)}
+        readOnly={!canManage}
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
@@ -263,7 +264,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
         height='calc(100vh - 150px)'
         addButtonDisabled={!departmentId}
       />
-      {selectedPlan && (
+      {canManage && selectedPlan && (
         <PlanResultDialog
           eventId={eventId}
           departmentId={departmentId}

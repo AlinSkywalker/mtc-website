@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, MapPin, Pencil } from 'lucide-react'
+import { ArrowLeft, CalendarDays, LockKeyhole, LockKeyholeOpen, MapPin, Pencil } from 'lucide-react'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import mountains from '../../assets/mountains-hero.png'
 import { EventApplicationDialog } from '../eventTabs/dialogs/EventApplicationDialog'
+import { EventStatusControl } from '../eventTabs/components/EventStatusControl'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { Button } from '../ui/button'
 import type { CardData } from './shared'
@@ -66,6 +67,29 @@ export function EventHeader({
                 Кат. {types.join(' · ')}
               </span>
             )}
+            <EventStatusControl
+              key={event.id}
+              event={event}
+              guest={guest}
+              publicDialog
+              renderStatusButton={({ closed, disabled, label, onClick }) => (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='border-white/35 bg-secondary/30 text-white/90 shadow-none hover:border-white/60 hover:bg-white/10 hover:text-white'
+                  disabled={disabled}
+                  onClick={onClick}
+                >
+                  {closed ? (
+                    <LockKeyholeOpen aria-hidden className='size-3.5' />
+                  ) : (
+                    <LockKeyhole aria-hidden className='size-3.5' />
+                  )}
+                  {label}
+                </Button>
+              )}
+            />
           </div>
           <h1 className='mt-3 font-display text-[clamp(1.65rem,5vw,3.75rem)] leading-tight font-extrabold tracking-tight wrap-anywhere text-balance uppercase'>
             {event.event_name}

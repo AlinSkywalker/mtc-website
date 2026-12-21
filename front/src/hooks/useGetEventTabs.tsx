@@ -39,9 +39,9 @@ export const useGetEventTabs = (eventData?: EventItem) => {
       path: `/members`,
       label: 'Участники',
       component: isMobile ? (
-        <MobileEventMembersTab eventId={eventData.id} />
+        <MobileEventMembersTab eventId={eventData.id} closed={eventData.status === 'closed'} />
       ) : (
-        <EventMembersTab eventId={eventData.id} />
+        <EventMembersTab eventId={eventData.id} closed={eventData.status === 'closed'} />
       ),
     },
     {

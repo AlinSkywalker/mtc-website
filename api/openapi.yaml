@@ -62,6 +62,46 @@ paths:
               schema: { type: string }
         '401': { description: Authentication required }
         '500': { description: Database error }
+  /eventList/{eventId}/close:
+    post:
+      operationId: closeEvent
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: The event is closed. Changes to its participants, department assignments, and plans are blocked.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: closed }
+        '400': { description: Invalid event ID }
+        '401': { description: Authentication required }
+        '403': { description: Administrator access required }
+        '404': { description: Event not found }
+  /eventList/{eventId}/open:
+    post:
+      operationId: openEvent
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: The event is open again. The normal permissions for changing participants, department assignments, and plans apply.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: open }
+        '400': { description: Invalid event ID }
+        '401': { description: Authentication required }
+        '403': { description: Administrator access required }
+        '404': { description: Event not found }
   /eventList/{eventId}/departments/allDepartmentPlan/:
     get:
       operationId: listEventPlans
@@ -99,7 +139,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Only an administrator, the event head coach, or the department instructor can delete the plan }
         '404': { description: Plan not found for this event and department }
-        '409': { description: The plan has been accepted or approved }
+        '409': { description: The event is closed or the plan has been accepted or approved }
         '500': { description: Database error }
   /eventList/{eventId}/department/{departmentId}/plan/{id}/approve:
     post:
@@ -122,6 +162,8 @@ paths:
         '400': { description: Invalid identifier }
         '401': { description: Authentication required }
         '403': { description: Plan unavailable for approval by this member }
+        '404': { description: Event not found }
+        '409': { description: The event is closed }
         '500': { description: Database error }
   /regionalOffices/:
     get:
@@ -364,6 +406,9 @@ paths:
           description: Unauthorized
         '404':
           $ref: '#/components/responses/ApplicationError'
+        '409':
+          $ref: '#/components/responses/ApplicationError'
+          description: The event is closed
         '500':
           $ref: '#/components/responses/ApplicationError'
 components:
@@ -423,13 +468,18 @@ components:
   schemas:
     EventWithHeadCoachStatus:
       type: object
-      required: [id, isHeadCoach]
+      required: [id, isHeadCoach, status]
       properties:
         id: { type: integer }
+        status:
+          $ref: '#/components/schemas/EventStatus'
         isHeadCoach:
           type: boolean
           description: The current member is assigned as the head coach on the event record or on at least one date in the event management staff schedule.
       additionalProperties: true
+    EventStatus:
+      type: string
+      enum: [open, closed]
     DepartmentPlan:
       type: object
       required: [id, department, start, type, approved_st]
@@ -472,11 +522,15 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventApplication'
         - type: object
-          required: [event_name, event_start, event_finish, fio]
+          required: [event_name, event_start, event_finish, event_status, fio]
           properties:
             event_name: { type: [string, 'null'] }
             event_start: { type: [string, 'null'], format: date }
             event_finish: { type: [string, 'null'], format: date }
+            event_status:
+              oneOf:
+                - $ref: '#/components/schemas/EventStatus'
+                - type: 'null'
             fio: { type: [string, 'null'] }
     BoardMembersError:
       type: object

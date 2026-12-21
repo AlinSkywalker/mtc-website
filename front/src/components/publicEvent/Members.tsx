@@ -10,7 +10,7 @@ import { MemberList } from './MemberList'
 
 export function Members({ event }: { event: EventDetails }) {
   const { data, isLoading, isError, refetch } = useFetchEventMemberList(event.id)
-  const canManage = useCanManageEvent(event)
+  const canManage = useCanManageEvent(event) && event.status !== 'closed'
   const [editing, setEditing] = useState<EventMemberItem | null>()
   return (
     <>

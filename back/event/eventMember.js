@@ -3,7 +3,7 @@ const pool = require("../mysql");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { requireEventManager, inTransaction } = require("./eventWrite");
+const { requireEventManager, inOpenEvent } = require("./eventWrite");
 
 const uploadDirectory = (eventId) => `uploads_mtc/event/${eventId}/members`;
 
@@ -149,21 +149,24 @@ const eventMemberRouter = (app, passport) => {
       const uploads = {};
       let result;
       try {
-        await storeMemberUploads(req, data.fio, uploads);
-        [result] = await pool.promise().query(
-          `INSERT INTO eventmemb
-           (eventmemb_nstrah, eventmemb_nmed, eventmemb_memb, eventmemb_dates,
-            eventmemb_datef, eventmemb_even, eventmemb_gen, eventmemb_pred,
-            eventmemb_opl, eventmemb_role, strah_file_path, strah_file_name, med_file_path, med_file_name)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            data.eventmemb_nstrah, data.eventmemb_nmed, data.eventmemb_memb, data.eventmemb_dates,
-            data.eventmemb_datef, eventId, data.eventmemb_gen, data.eventmemb_pred,
-            data.eventmemb_opl || 0, data.eventmemb_role,
-            uploads.strah_file?.path ?? "", uploads.strah_file?.name ?? "",
-            uploads.med_file?.path ?? "", uploads.med_file?.name ?? "",
-          ]
-        );
+        result = await inOpenEvent(eventId, async connection => {
+          await storeMemberUploads(req, data.fio, uploads);
+          const [created] = await connection.query(
+            `INSERT INTO eventmemb
+             (eventmemb_nstrah, eventmemb_nmed, eventmemb_memb, eventmemb_dates,
+              eventmemb_datef, eventmemb_even, eventmemb_gen, eventmemb_pred,
+              eventmemb_opl, eventmemb_role, strah_file_path, strah_file_name, med_file_path, med_file_name)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              data.eventmemb_nstrah, data.eventmemb_nmed, data.eventmemb_memb, data.eventmemb_dates,
+              data.eventmemb_datef, eventId, data.eventmemb_gen, data.eventmemb_pred,
+              data.eventmemb_opl || 0, data.eventmemb_role,
+              uploads.strah_file?.path ?? "", uploads.strah_file?.name ?? "",
+              uploads.med_file?.path ?? "", uploads.med_file?.name ?? "",
+            ]
+          );
+          return created;
+        });
       } catch (error) {
         await Promise.all(Object.values(uploads).map(({ path }) => removeMemberFile(eventId, path)));
         if (error.code === "ER_DUP_ENTRY") return res.sendStatus(409);
@@ -186,7 +189,7 @@ const eventMemberRouter = (app, passport) => {
       const replacedFiles = [];
       let result;
       try {
-        result = await inTransaction(async (connection) => {
+        result = await inOpenEvent(eventId, async (connection) => {
           const [[previous]] = await connection.query(
             "SELECT * FROM eventmemb WHERE id = ? AND eventmemb_even = ? FOR UPDATE",
             [memberId, eventId]
@@ -236,19 +239,15 @@ const eventMemberRouter = (app, passport) => {
   app.delete(
     "/eventList/:eventId/member/:memberId",
     passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const memberId = req.params.memberId;
-      pool.query(
-        `DELETE FROM eventmemb WHERE id=${memberId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          res.send(result);
-        }
-      );
+    requireEventManager,
+    async (req, res) => {
+      const { eventId, memberId } = req.params;
+      if (!/^[1-9]\d*$/.test(memberId)) return res.sendStatus(400);
+      const [result] = await inOpenEvent(eventId, connection => connection.execute(
+        "DELETE FROM eventmemb WHERE id = ? AND eventmemb_even = ?", [memberId, eventId]
+      ));
+      if (!result.affectedRows) return res.sendStatus(404);
+      res.send(result);
     }
   );
 

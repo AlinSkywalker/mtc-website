@@ -154,6 +154,7 @@ export const EditableTable = <T extends EditableRow>({
   }
 
   const handleProcessRowUpdate = async (newRow: T, oldRow: T) => {
+    if (readOnly) return oldRow
     let resultRow = newRow
     try {
       await processRowUpdate(newRow, oldRow)
@@ -324,7 +325,7 @@ export const EditableTable = <T extends EditableRow>({
 
   return (
     <Grid spacing={2} container flexDirection={'column'}>
-      {renderConfirmDialog()}
+      {!readOnly && renderConfirmDialog()}
       <Grid size={12} sx={{ height: tableHeight }}>
         <DataGrid
           className={`editableTable ${className}  ${showPagination ? '' : 'withoutPagination'}`}
@@ -369,7 +370,7 @@ export const EditableTable = <T extends EditableRow>({
           }}
           columnHeaderHeight={36}
           rowHeight={42}
-          isCellEditable={isCellEditable}
+          isCellEditable={readOnly ? () => false : isCellEditable}
           disableColumnMenu
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}

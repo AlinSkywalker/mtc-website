@@ -26,7 +26,8 @@ export function Plans({
   const {
     userInfo: { memberId },
   } = useAuth()
-  const canApprove = useCanManageEvent(event)
+  const open = event.status !== 'closed'
+  const canApprove = useCanManageEvent(event) && open
   const today = startOfToday()
   const [all, setAll] = useState(() => new Date(event.event_finish) < today)
   const [departmentId, setDepartmentId] = useState('')
@@ -178,7 +179,9 @@ export function Plans({
                           date={iso}
                           departmentActive={isDepartmentActiveOn(d, iso)}
                           canApprove={canApprove}
-                          canManage={canApprove || (!!memberId && memberId === d.depart_inst)}
+                          canManage={
+                            open && (canApprove || (memberId > 0 && memberId === d.depart_inst))
+                          }
                           select={select}
                         />
                       </td>
@@ -190,7 +193,7 @@ export function Plans({
           </table>
         </div>
       )}
-      {selection?.kind === 'edit' && (
+      {open && selection?.kind === 'edit' && (
         <EventDepartmentPlanDialog
           publicDepartment={departments.find((d) => d.id === selection.departmentId)}
           eventId={event.id}
@@ -202,7 +205,7 @@ export function Plans({
           setOpen={() => select(undefined)}
         />
       )}
-      {selection?.kind === 'result' && (
+      {open && selection?.kind === 'result' && (
         <PlanResultDialog
           publicView
           eventId={event.id}

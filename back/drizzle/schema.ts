@@ -381,6 +381,7 @@ export const eventWarnings = mysqlTable("event_warnings", {
 export const eventalp = mysqlTable("eventalp", {
 	id: int().autoincrement().notNull(),
 	eventName: varchar("event_name", { length: 100 }).notNull(),
+	status: mysqlEnum("status", ['open','closed']).default('open').notNull(),
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
 	eventStart: date("event_start", { mode: 'string' }).notNull(),
 	// you can use { mode: 'date' }, if you want to have Date as type for this column

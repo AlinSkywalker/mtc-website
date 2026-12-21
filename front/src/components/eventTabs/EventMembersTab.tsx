@@ -46,8 +46,9 @@ const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
 })
 
-export const EventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
-  const readOnly = !useIsAdmin()
+export const EventMembersTab: React.FC<{ eventId: number | string | undefined; closed: boolean }> = ({ eventId, closed }) => {
+  const isAdmin = useIsAdmin()
+  const readOnly = !isAdmin || closed
   const numericEventId = eventId ? Number(eventId) : undefined
   const queryClient = useQueryClient()
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
@@ -118,7 +119,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
   }
   const renderLink = (params: { value: string; row: { eventmemb_memb?: number } }) => {
     const link = params.value ?? ''
-    if (readOnly) return link
+    if (!isAdmin) return link
     return (
       <Link onClick={handleClickName(params.row.eventmemb_memb ?? 0)} sx={{ cursor: 'pointer' }}>
         {link}
@@ -297,7 +298,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     },
   ]
   const fieldToFocus = 'fio'
-  const columnVisibilityModel: any = readOnly
+  const columnVisibilityModel: any = !isAdmin
     ? {
       eventmemb_memb: false,
       med_file: false,

@@ -1,7 +1,7 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
 const getDatesInRange = require("../getDatesInRange");
-const { requireEventManager, inTransaction } = require("./eventWrite");
+const { requireEventManager, inOpenEvent } = require("./eventWrite");
 
 const getDeptPlanDescription = (deptPlan) => {
   const {
@@ -72,11 +72,11 @@ const eventDepartmentRouter = (app, passport) => {
     async (req, res) => {
       const { eventId } = req.params;
       const { depart_tip, depart_datef, depart_dates, depart_name, depart_inst } = req.body;
-      const [result] = await pool.promise().query(
+      const [result] = await inOpenEvent(eventId, connection => connection.query(
         `INSERT INTO depart (depart_event, depart_tip, depart_datef, depart_dates, depart_name, depart_inst)
          VALUES (?, ?, ?, ?, ?, ?)`,
         [eventId, depart_tip, depart_datef, depart_dates, depart_name, depart_inst || null]
-      );
+      ));
       res.send(result);
     }
   );
@@ -88,7 +88,7 @@ const eventDepartmentRouter = (app, passport) => {
       const { eventId, departmentId } = req.params;
       if (!/^[1-9]\d*$/.test(departmentId)) return res.sendStatus(400);
       const { depart_tip, depart_datef, depart_dates, depart_name, depart_inst } = req.body;
-      const result = await inTransaction(async (connection) => {
+      const result = await inOpenEvent(eventId, async (connection) => {
         const [[previous]] = await connection.query(
           "SELECT depart_dates, depart_datef FROM depart WHERE id = ? AND depart_event = ? FOR UPDATE",
           [departmentId, eventId]
@@ -115,19 +115,15 @@ const eventDepartmentRouter = (app, passport) => {
   app.delete(
     "/eventList/:eventId/department/:departmentId",
     passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-      const departmentId = req.params.departmentId;
-      pool.query(
-        `DELETE FROM depart WHERE id=${departmentId}`,
-        (error, result) => {
-          if (error) {
-            console.log(error);
-            res.status(500).json({ success: false, message: error });
-            return;
-          }
-          res.send(result);
-        }
-      );
+    requireEventManager,
+    async (req, res) => {
+      const { eventId, departmentId } = req.params;
+      if (!/^[1-9]\d*$/.test(departmentId)) return res.sendStatus(400);
+      const [result] = await inOpenEvent(eventId, connection => connection.execute(
+        "DELETE FROM depart WHERE id = ? AND depart_event = ?", [departmentId, eventId]
+      ));
+      if (!result.affectedRows) return res.sendStatus(404);
+      res.send(result);
     }
   );
 
@@ -339,7 +335,7 @@ const eventDepartmentRouter = (app, passport) => {
       const selectedDates = [...new Set(dates)].sort();
       const first = selectedDates[0];
       const last = selectedDates.at(-1);
-      const status = await inTransaction(async (connection) => {
+      const status = await inOpenEvent(eventId, async (connection) => {
         // Lock the department before the participant, matching department date edits.
         if (departmentId !== null) {
           const [[department]] = await connection.query(
@@ -378,131 +374,61 @@ const eventDepartmentRouter = (app, passport) => {
     }
   );
   app.post(
-    "/eventList/:eventId/member/:memberId/departmentForDate",
+    [
+      "/eventList/:eventId/member/:memberId/departmentForDate",
+      "/eventList/:eventId/member/:memberId/departmentForAllDates",
+    ],
     passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-
-      const { memberId } = req.params;
-      const { membd_date, membd_dep, existedDept } = req.body;
-      if (existedDept && membd_dep) {
-        pool.query(
-          `UPDATE member_in_depart 
-            SET membd_dep=${membd_dep}
-            WHERE membd_memb=${memberId} AND membd_date='${membd_date}'`,
-          (error, result) => {
-            if (error) {
-              console.log(error);
-              res.status(500).json({ success: false, message: error });
-              return;
-            }
-            res.send(result);
-          }
-        );
-      }
-      else if (existedDept && !membd_dep) {
-        pool.query(
-          `DELETE FROM member_in_depart 
-            WHERE membd_memb=${memberId} AND membd_date='${membd_date}'`,
-          (error, result) => {
-            if (error) {
-              console.log(error);
-              res.status(500).json({ success: false, message: error });
-              return;
-            }
-            res.send(result);
-          }
-        );
-      }
-      else {
-        pool.query(
-          `INSERT INTO member_in_depart (membd_memb, membd_date, membd_dep) VALUES (${memberId},'${membd_date}',${membd_dep})`,
-          (error, result) => {
-            if (error) {
-              console.log(error);
-              res.status(500).json({ success: false, message: error });
-              return;
-            }
-            res.send(result);
-          }
-        );
+    requireEventManager,
+    async (req, res) => {
+      const { eventId, memberId } = req.params;
+      const allDates = /\/departmentForAllDates\/?$/i.test(req.path);
+      const departmentId = (allDates ? req.body.departmentId : req.body.membd_dep) || null;
+      const date = allDates ? null : req.body.membd_date;
+      if (!/^[1-9]\d*$/.test(memberId) ||
+          (departmentId !== null && !/^[1-9]\d*$/.test(departmentId)) ||
+          (!allDates && (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)))) {
+        return res.sendStatus(400);
       }
 
-    }
-  );
-  app.post(
-    "/eventList/:eventId/member/:memberId/departmentForAllDates",
-    passport.authenticate("jwt", { session: false }),
-    (req, res) => {
-
-      const { memberId } = req.params;
-      const { departmentId } = req.body;
-      if (!departmentId) {
-        pool.query(
-          `DELETE FROM member_in_depart 
-            WHERE membd_memb=${memberId}`,
-          (error, result) => {
-            if (error) {
-              console.log(error);
-              res.status(500).json({ success: false, message: error });
-              return;
-            }
-            res.send(result);
-          }
+      const status = await inOpenEvent(eventId, async connection => {
+        let department;
+        if (departmentId !== null) {
+          [[department]] = await connection.execute(
+            "SELECT depart_dates, depart_datef FROM depart WHERE id = ? AND depart_event = ? FOR UPDATE",
+            [departmentId, eventId]
+          );
+          if (!department) return 404;
+        }
+        const [[member]] = await connection.execute(
+          "SELECT eventmemb_dates, eventmemb_datef FROM eventmemb WHERE id = ? AND eventmemb_even = ? FOR UPDATE",
+          [memberId, eventId]
         );
-      }
-      else {
-        pool.query(
-          `SELECT * FROM depart WHERE id=${departmentId}`,
-          (error, result) => {
-            if (error) {
-              console.log(error);
-              res.status(500).json({ success: false, message: error });
-              return;
-            }
-            const { depart_datef, depart_dates } = result[0];
-            pool.query(
-              `SELECT * FROM eventmemb WHERE id=${memberId}`,
-              (error, result) => {
-                if (error) {
-                  console.log(error);
-                  res.status(500).json({ success: false, message: error });
-                  return;
-                }
-                const { eventmemb_dates, eventmemb_datef } = result[0];
-                const departDateStart = new Date(depart_dates);
-                const departDateFinish = new Date(depart_datef);
-                const memberDateStart = new Date(eventmemb_dates);
-                const memberDateFinish = new Date(eventmemb_datef);
-                const rangeDateStart =
-                  departDateStart > memberDateStart
-                    ? departDateStart
-                    : memberDateStart;
-                const rangeDateFinish =
-                  departDateFinish < memberDateFinish
-                    ? departDateFinish
-                    : memberDateFinish;
-                const dates = getDatesInRange(rangeDateStart, rangeDateFinish);
-                const insertValueString = dates
-                  .map((item) => `(${departmentId},${memberId}, '${item}')`)
-                  .join(", ");
-                //INSERT INTO ... ON DUPLICATE KEY UPDATE
-                pool.query(
-                  `INSERT INTO member_in_depart ( membd_dep, membd_memb, membd_date) 
-              VALUES ${insertValueString} ON DUPLICATE KEY UPDATE membd_dep=${departmentId}`,
-                  (error, result) => {
-                    if (error) {
-                      console.log(error);
-                      res.status(500).json({ success: false, message: error });
-                      return;
-                    }
-                    res.send(result);
-                  }
-                );
-              }
+        if (!member) return 404;
+
+        if (!department) {
+          if (allDates) {
+            await connection.execute("DELETE FROM member_in_depart WHERE membd_memb = ?", [memberId]);
+          } else {
+            await connection.execute(
+              "DELETE FROM member_in_depart WHERE membd_memb = ? AND membd_date = ?", [memberId, date]
             );
           }
+          return 204;
+        }
+
+        const start = department.depart_dates > member.eventmemb_dates ? department.depart_dates : member.eventmemb_dates;
+        const finish = department.depart_datef < member.eventmemb_datef ? department.depart_datef : member.eventmemb_datef;
+        if (start > finish || (!allDates && (date < start || date > finish))) return 422;
+        const dates = allDates ? getDatesInRange(new Date(start), new Date(finish)) : [date];
+        await connection.query(
+          `INSERT INTO member_in_depart (membd_memb, membd_date, membd_dep)
+           VALUES ? ON DUPLICATE KEY UPDATE membd_dep = ?`,
+          [dates.map(day => [memberId, day, departmentId]), departmentId]
         );
-      }
+        return 204;
+      });
+      res.sendStatus(status);
     }
   );
 

@@ -237,6 +237,7 @@ export interface MemberLabaAscentItem {
 
 export interface EventItem {
   id: number
+  status: import('../../../api/openapi').components['schemas']['EventStatus']
   event_name: string
   event_start: string
   event_finish: string

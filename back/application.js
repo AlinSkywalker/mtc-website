@@ -5,6 +5,7 @@ const { eventalp } = require("./schemas/eventalpSchema");
 const { eventmemb } = require("./schemas/eventmembSchema");
 const { member } = require("./schemas/memberSchema");
 const { eventHeadCoach } = require("./event/headCoach");
+const { assertOpenEvent, EventWriteError } = require("./event/eventWrite");
 
 const applicationAccepted = sql`(coalesce(${applications.accepted}, 0) <> 0)`;
 const departmentLimits = new Map([["СО", 10], ["НП", 6], ["УТ", 5], ["СС", 5], ["СМ", 5]]);
@@ -55,6 +56,7 @@ function handle(handler) {
     try {
       await handler(req, res);
     } catch (error) {
+      if (error instanceof EventWriteError) return res.status(error.status).json(failure(error.message));
       console.error(error);
       res.status(500).json(failure("Database query failed"));
     }
@@ -137,6 +139,7 @@ module.exports = function applicationRouter(app, passport) {
       event_name: eventalp.event_name,
       event_start: eventalp.event_start,
       event_finish: eventalp.event_finish,
+      event_status: eventalp.status,
       fio: member.fio,
     }).from(applications)
       .leftJoin(eventalp, eq(eventalp.id, applications.event))
@@ -202,10 +205,11 @@ module.exports = function applicationRouter(app, passport) {
     const id = parseId(req.params.id);
     if (!id) return res.status(400).json(failure("Invalid application ID"));
     const result = await db.transaction(async tx => {
-      const [row] = await tx.select(getTableColumns(applications)).from(applications)
+      const [row] = await tx.select({ ...getTableColumns(applications), status: eventalp.status }).from(applications)
         .innerJoin(eventalp, eq(eventalp.id, applications.event))
         .where(and(eq(applications.id, id), coachScope(req.user))).for("update");
       if (!row) return null;
+      assertOpenEvent(row);
       if (row.accepted) return { affectedRows: 0, insertId: 0 };
 
       // Serialize capacity checks for the same department before locking the participant.

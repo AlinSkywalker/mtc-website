@@ -36,10 +36,11 @@ import { useSnackbar } from 'notistack'
 import { EventMemberDialog } from './dialogs/EventMemberDialog'
 import type { EventMemberItem } from '../../types/api'
 
-export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefined }> = ({ eventId }) => {
+export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefined; closed: boolean }> = ({ eventId, closed }) => {
   const numericEventId = eventId ? Number(eventId) : undefined
   const { isLoading, data } = useFetchEventMemberList(numericEventId ?? 0)
   const isAdmin = useIsAdmin()
+  const canManage = isAdmin && !closed
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { enqueueSnackbar } = useSnackbar()
@@ -133,7 +134,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
         onClick={() => setExpandedItemId(isExpanded ? '' : memberItem.id as unknown as '')}
         key={memberItem.id}
       >
-        {isAdmin && (
+        {canManage && (
           <IconButton
             size='small'
             onClick={(e) => handleOpenMenu(e, memberItem)}
@@ -198,7 +199,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
           backgroundColor: '#fff',
         }}
       >
-        {isAdmin && (
+        {canManage && (
           <Button variant='contained' startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
             Добавить
           </Button>
@@ -208,7 +209,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
         <Grid size={12}>{(data as EventMemberItem[] | undefined)?.map(renderMemberItem)}</Grid>
       </Grid>
 
-      <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
+      <Menu anchorEl={menuAnchorEl} open={canManage && Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
         {menuItem && (
           <>
             <MenuItem onClick={handleEdit(menuItem)}>
@@ -229,7 +230,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
 
       <EventMemberDialog
         eventId={numericEventId}
-        open={dialogOpen}
+        open={canManage && dialogOpen}
         onClose={() => {
           setDialogOpen(false)
           setEditingItem(null)
@@ -237,7 +238,7 @@ export const MobileEventMembersTab: React.FC<{ eventId: number | string | undefi
         editingItem={editingItem}
       />
 
-      <Dialog open={deleteConfirmOpen} onClose={handleDeleteCancel}>
+      <Dialog open={canManage && deleteConfirmOpen} onClose={handleDeleteCancel}>
         <DialogTitle>Вы уверены?</DialogTitle>
         <DialogContent>
           <Typography>Вы уверены, что хотите удалить запись?</Typography>

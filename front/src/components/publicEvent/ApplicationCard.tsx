@@ -19,6 +19,7 @@ export function ApplicationCard({
   const admin = useIsAdmin()
   const client = useQueryClient()
   const accepted = !!item.accepted
+  const closed = item.event_status === 'closed'
   const applicant = item.fio || `Участник №${item.member}`
   const accept = useMutation({
     mutationFn: () => acceptApplication(item.id),
@@ -37,6 +38,8 @@ export function ApplicationCard({
           <span className='rounded-md bg-[#e6f4eb] px-2 py-0.5 text-xs font-semibold text-[#166447]'>
             Принята
           </span>
+        ) : closed ? (
+          <Badge tone='soft'>Мероприятие закрыто</Badge>
         ) : (
           <Badge tone='soft'>Новая</Badge>
         )}
@@ -70,7 +73,7 @@ export function ApplicationCard({
         </div>
       </dl>
       <div className='flex flex-wrap items-center gap-2 border-t pt-2.5'>
-        {!accepted && (
+        {!accepted && !closed && (
           <Button
             type='button'
             className='h-11 flex-1'

@@ -52,7 +52,8 @@ export const MobileApplicationListTable = () => {
         <Typography>
           <b>Тип отделения:</b> {item.department_type}
         </Typography>
-        {!item.accepted && (
+        {!item.accepted && item.event_status === 'closed' && <Typography>Мероприятие закрыто</Typography>}
+        {!item.accepted && item.event_status !== 'closed' && (
           <Grid
             container
             alignItems={'center'}

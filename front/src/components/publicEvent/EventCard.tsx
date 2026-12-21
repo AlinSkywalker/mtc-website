@@ -75,7 +75,11 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
         return <Members key={event.id} event={event} />
       case 'department':
         return distribution ? (
-          <Distribution eventId={event.id} />
+          event.status === 'closed' ? (
+            <Departments key={event.id} event={event} view='depMembersView' />
+          ) : (
+            <Distribution eventId={event.id} />
+          )
         ) : (
           <Departments key={event.id} event={event} view={subtab} />
         )
@@ -118,7 +122,9 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
                 to={`${base}/department/${key}`}
               >
                 {name}
-                {key === 'distribution' && <DistributionCount eventId={event.id} />}
+                {key === 'distribution' && event.status !== 'closed' && (
+                  <DistributionCount eventId={event.id} />
+                )}
               </Link>
             ))}
           </nav>

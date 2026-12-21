@@ -96,6 +96,7 @@ export const ApplicationListTable = () => {
   const renderAcceptButtonCell = (params: GridCellParams) => {
     const buttonElement = React.useRef<HTMLButtonElement>(null)
 
+    if (!params.row.accepted && params.row.event_status === 'closed') return 'Мероприятие закрыто'
     if (!params.row.accepted) {
       return (
         <Button

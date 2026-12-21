@@ -18,6 +18,7 @@ export function EventEditor({
   title,
   editing,
   submitLabel,
+  submitPendingLabel = 'Сохраняем…',
   submitDisabled,
   mobileSheet,
   onClose,
@@ -27,6 +28,7 @@ export function EventEditor({
   title: string
   editing: boolean
   submitLabel?: string
+  submitPendingLabel?: string
   submitDisabled?: boolean
   mobileSheet?: boolean
   onClose: () => void
@@ -49,12 +51,15 @@ export function EventEditor({
     } catch (error) {
       if (isAxiosError(error)) {
         const status = error.response?.status
+        const closed = status === 409 && error.response?.data?.message === 'Мероприятие закрыто'
         setError(
-          status === 403
-            ? 'У вас нет прав на изменение этого мероприятия.'
-            : status === 409
-              ? 'Участник с такими датами уже добавлен.'
-              : 'Не удалось сохранить изменения. Попробуйте ещё раз.',
+          closed
+            ? 'Мероприятие закрыто.'
+            : status === 403
+              ? 'У вас нет прав на изменение этого мероприятия.'
+              : status === 409
+                ? 'Участник с такими датами уже добавлен.'
+                : 'Не удалось сохранить изменения. Попробуйте ещё раз.',
         )
       } else {
         setError(error instanceof Error ? error.message : 'Не удалось сохранить изменения.')
@@ -94,7 +99,7 @@ export function EventEditor({
             Отмена
           </button>
           <button type='submit' disabled={saving || submitDisabled}>
-            {saving ? 'Сохраняем…' : (submitLabel ?? (editing ? 'Сохранить' : 'Добавить'))}
+            {saving ? submitPendingLabel : (submitLabel ?? (editing ? 'Сохранить' : 'Добавить'))}
           </button>
         </footer>
       </form>

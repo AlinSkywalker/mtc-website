@@ -153,7 +153,7 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
         <Grid size={12}>{data?.map(renderItem)}</Grid>
       </Grid>
 
-      <Menu anchorEl={menuAnchorEl} open={Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
+      <Menu anchorEl={menuAnchorEl} open={!readOnly && Boolean(menuAnchorEl)} onClose={handleCloseMenu}>
         <MenuItem onClick={handleEdit(menuItem)}>
           <ListItemIcon>
             <EditIcon fontSize='small' />
@@ -170,7 +170,7 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
 
       <EventDepartmentDialog
         eventId={eventId}
-        open={dialogOpen}
+        open={!readOnly && dialogOpen}
         onClose={() => {
           setDialogOpen(false)
           setEditingItem(null)
@@ -178,7 +178,7 @@ export const MobileEventDepartmentTab: React.FC<MobileEventDepartmentTabProps> =
         editingItem={editingItem}
       />
 
-      <Dialog open={deleteConfirmOpen} onClose={handleDeleteCancel}>
+      <Dialog open={!readOnly && deleteConfirmOpen} onClose={handleDeleteCancel}>
         <DialogTitle>Вы уверены?</DialogTitle>
         <DialogContent>
           <Typography>Вы уверены, что хотите удалить запись?</Typography>

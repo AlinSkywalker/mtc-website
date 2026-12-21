@@ -52,6 +52,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eventList/{eventId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["closeEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/eventList/{eventId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["openEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eventList/{eventId}/departments/allDepartmentPlan/": {
         parameters: {
             query?: never;
@@ -247,11 +279,14 @@ export interface components {
     schemas: {
         EventWithHeadCoachStatus: {
             id: number;
+            status: components["schemas"]["EventStatus"];
             /** @description The current member is assigned as the head coach on the event record or on at least one date in the event management staff schedule. */
             isHeadCoach: boolean;
         } & {
             [key: string]: unknown;
         };
+        /** @enum {string} */
+        EventStatus: "open" | "closed";
         DepartmentPlan: {
             id: number;
             department: number;
@@ -290,6 +325,7 @@ export interface components {
             event_start: string | null;
             /** Format: date */
             event_finish: string | null;
+            event_status: components["schemas"]["EventStatus"] | null;
             fio: string | null;
         };
         BoardMembersError: {
@@ -504,6 +540,112 @@ export interface operations {
             };
         };
     };
+    closeEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The event is closed. Changes to its participants, department assignments, and plans are blocked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "closed";
+                    };
+                };
+            };
+            /** @description Invalid event ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Administrator access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    openEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The event is open again. The normal permissions for changing participants, department assignments, and plans apply. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "open";
+                    };
+                };
+            };
+            /** @description Invalid event ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Administrator access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEventPlans: {
         parameters: {
             query?: never;
@@ -578,7 +720,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The plan has been accepted or approved */
+            /** @description The event is closed or the plan has been accepted or approved */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -635,6 +777,20 @@ export interface operations {
             };
             /** @description Plan unavailable for approval by this member */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is closed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -985,6 +1141,8 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["ApplicationError"];
+            /** @description The event is closed */
+            409: components["responses"]["ApplicationError"];
             500: components["responses"]["ApplicationError"];
         };
     };

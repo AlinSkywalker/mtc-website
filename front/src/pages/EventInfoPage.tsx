@@ -14,6 +14,7 @@ import { useIsAdmin } from '../hooks/useIsAdmin'
 import { useGetEventTabs } from '../hooks/useGetEventTabs'
 import { useAuth } from '../hooks/useAuth'
 import { NotFoundPage } from './NotFoundPage'
+import { EventStatusControl } from '../components/eventTabs/components/EventStatusControl'
 
 export const EventInfoPage = () => {
   const params = useParams<{ id: string }>()
@@ -44,10 +45,7 @@ export const EventInfoPage = () => {
   if (isLoading || userInfo.id === -1) {
     return (
       <MainLayout>
-        <Container
-          maxWidth={false}
-          sx={{ height: '100vh', backgroundColor: 'background.default' }}
-        >
+        <Container maxWidth={false} sx={{ height: '100vh', backgroundColor: 'background.default' }}>
           <CircularProgress />
         </Container>
       </MainLayout>
@@ -89,14 +87,17 @@ export const EventInfoPage = () => {
                   : ''}
               </Typography>
             </Box>
-            <Button
-              component={Link}
-              to={`/event/${eventData.id}`}
-              variant='outlined'
-              startIcon={<VisibilityOutlined />}
-            >
-              Посмотреть мероприятие
-            </Button>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+              <EventStatusControl key={eventData.id} event={eventData} />
+              <Button
+                component={Link}
+                to={`/event/${eventData.id}`}
+                variant='outlined'
+                startIcon={<VisibilityOutlined />}
+              >
+                Посмотреть мероприятие
+              </Button>
+            </Box>
           </Box>
         </Card>
 

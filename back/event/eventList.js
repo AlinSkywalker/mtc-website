@@ -6,6 +6,27 @@ const { eventHeadCoachQuery } = require("./headCoach");
 
 // Route the app
 const eventListRouter = (app, passport) => {
+  for (const [action, status] of [["close", "closed"], ["open", "open"]]) {
+    app.post(
+      `/eventList/:eventId/${action}`,
+      passport.authenticate("jwt", { session: false }),
+      checkAdminAccess(),
+      async (req, res) => {
+        const { eventId } = req.params;
+        if (!/^[1-9]\d*$/.test(eventId)) return res.sendStatus(400);
+        const [result] = await pool.promise().execute(
+          `UPDATE eventalp SET
+             updated_date = CASE WHEN status <> ? THEN CURRENT_TIMESTAMP ELSE updated_date END,
+             status = ?
+           WHERE id = ?`,
+          [status, status, eventId]
+        );
+        if (!result.affectedRows) return res.sendStatus(404);
+        res.json({ status });
+      }
+    );
+  }
+
   app.get(
     "/eventList/",
     passport.authenticate("jwt", { session: false }),

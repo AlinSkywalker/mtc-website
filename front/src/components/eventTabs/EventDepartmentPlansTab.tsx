@@ -18,7 +18,8 @@ export const EventDepartmentPlansTab: React.FC<{
   eventDistrict?: number[]
   eventStart: string
   eventFinish: string
-}> = ({ eventId, eventDistrict, eventStart, eventFinish }) => {
+  closed: boolean
+}> = ({ eventId, eventDistrict, eventStart, eventFinish, closed }) => {
   const numericEventId = eventId ? Number(eventId) : undefined
   const isAdmin = useIsAdmin()
   const isMobile = useIsMobile()
@@ -84,7 +85,7 @@ export const EventDepartmentPlansTab: React.FC<{
             eventDistrict={eventDistrict}
             departmentStartDate={selectedDepartmentStartDate}
             departmentEndDate={selectedDepartmentEndDate}
-            canManage={visibleDepartments.some((item) => item.id === Number(selectedDepartment))}
+            canManage={!closed && visibleDepartments.some((item) => item.id === Number(selectedDepartment))}
           />
         </Grid>
       )}
@@ -96,6 +97,7 @@ export const EventDepartmentPlansTab: React.FC<{
               eventStart={eventStart}
               eventFinish={eventFinish}
               eventDistrict={eventDistrict?.[0] ?? undefined}
+              closed={closed}
             />
           ) : (
             <EventAllDepartmentPlansTable
@@ -103,6 +105,7 @@ export const EventDepartmentPlansTab: React.FC<{
               eventStart={eventStart}
               eventFinish={eventFinish}
               eventDistrict={eventDistrict?.[0] ?? undefined}
+              closed={closed}
             />
           )}
         </Grid>

@@ -193,6 +193,8 @@ companyDataRouter(app, passport);
 minutesOfMeetingsRouter(app, passport);
 membershipApplicationRouter(app, passport);
 
+app.use(require("./event/eventWrite").handleEventWriteError);
+
 
 
 app.get(/(.*)/, (req, res) => {
