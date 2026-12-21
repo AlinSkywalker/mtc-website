@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
-import { AuthPage } from '../components/AuthPage'
-import { SetNewPasswordForm } from '../components/forms/SetNewPasswordForm'
-import { RequestLinkForm } from '../components/forms/RequestLinkForm'
+import { AuthPage } from '../../components/AuthPage'
+import { SetNewPasswordForm } from '../../components/forms/SetNewPasswordForm'
+import { RequestLinkForm } from '../../components/forms/RequestLinkForm'
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams()

@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { useFetchApplicationList } from '../queries/application'
-import { ApplicationCard } from '../publicZone/events/ApplicationCard'
-import {
-  ApplicationEditor,
-  type ApplicationSelection,
-} from '../publicZone/events/ApplicationEditor'
-import { Badge } from '../publicZone/events/Badge'
-import { Status } from '../components/publicEvent/Status'
-import { Button } from '../components/ui/button'
-import { pluralizeWord } from '../utils/pluralizeWord'
+import { useFetchApplicationList } from '../../queries/application'
+import { ApplicationCard } from '../events/ApplicationCard'
+import { ApplicationEditor, type ApplicationSelection } from '../events/ApplicationEditor'
+import { Badge } from '../events/Badge'
+import { Status } from '../../components/publicEvent/Status'
+import { Button } from '../../components/ui/button'
+import { pluralizeWord } from '../../utils/pluralizeWord'
 
 export function PublicEventApplications() {
   const query = useFetchApplicationList()

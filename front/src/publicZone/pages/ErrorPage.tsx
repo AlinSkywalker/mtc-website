@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import lock from '../assets/lock.svg'
+import lock from '../../assets/lock.svg'
 
 export const ErrorPage = ({ code }: { code: 403 | 404 }) => (
   <main className='club flex min-h-[calc(100svh-57px)] flex-col items-center justify-center bg-background px-6 pb-16 text-center md:min-h-[calc(100svh-65px)] md:px-10 md:pb-[84px]'>

@@ -1,8 +1,8 @@
 import { useParams } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
+import { useAuth } from '../../hooks/useAuth'
 import { NotFoundPage } from './NotFoundPage'
-import { SignedInEvent } from '../publicZone/events/SignedInEvent'
-import { GuestEvent } from '../publicZone/events/GuestEvent'
+import { SignedInEvent } from '../events/SignedInEvent'
+import { GuestEvent } from '../events/GuestEvent'
 
 export function PublicEventPage() {
   const { isAuthenticated } = useAuth()

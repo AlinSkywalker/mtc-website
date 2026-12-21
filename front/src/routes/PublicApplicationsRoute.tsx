@@ -1,8 +1,8 @@
 import { Navigate } from 'react-router-dom'
 import { MainLayout } from '../components/MainLayout'
-import { PublicEventApplications } from '../pages/PublicEventApplications'
+import { PublicEventApplications } from '../publicZone/pages/PublicEventApplications'
 import { Status } from '../components/publicEvent/Status'
-import { ForbiddenPage } from '../pages/ForbiddenPage'
+import { ForbiddenPage } from '../publicZone/pages/ForbiddenPage'
 import { useAuth } from '../hooks/useAuth'
 
 export function PublicApplicationsRoute() {

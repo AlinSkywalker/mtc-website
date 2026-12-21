@@ -1,8 +1,8 @@
-import { useFetchBoardMembers } from '../queries/boardMembers'
-import DefaultImage from '../assets/default_profile.jpg'
-import { ClubPage } from '../publicZone/club/ClubPage'
-import { Contacts } from '../publicZone/club/ClubContacts'
-import { panel } from '../components/publicEvent/shared'
+import { useFetchBoardMembers } from '../../queries/boardMembers'
+import DefaultImage from '../../assets/default_profile.jpg'
+import { ClubPage } from '../club/ClubPage'
+import { Contacts } from '../club/ClubContacts'
+import { panel } from '../../components/publicEvent/shared'
 
 export function BoardMembersPage() {
   const query = useFetchBoardMembers()

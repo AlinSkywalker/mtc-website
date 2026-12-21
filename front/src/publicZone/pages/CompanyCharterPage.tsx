@@ -1,6 +1,6 @@
 import parse from 'html-react-parser'
-import { useFetchCompanyData } from '../queries/companyData'
-import { Status } from '../components/publicEvent/Status'
+import { useFetchCompanyData } from '../../queries/companyData'
+import { Status } from '../../components/publicEvent/Status'
 import './CompanyCharterPage.css'
 
 export function CompanyCharterPage() {

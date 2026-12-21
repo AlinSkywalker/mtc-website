@@ -1,8 +1,8 @@
-import { useAuth } from '../hooks/useAuth'
-import MembershipQr from '../assets/membership_qr.jpg'
-import { panel } from '../components/publicEvent/shared'
-import { ApplicationStep } from '../components/membership/ApplicationStep'
-import { Step, card } from '../components/membership/MembershipStep'
+import { useAuth } from '../../hooks/useAuth'
+import MembershipQr from '../../assets/membership_qr.jpg'
+import { panel } from '../../components/publicEvent/shared'
+import { ApplicationStep } from '../../components/membership/ApplicationStep'
+import { Step, card } from '../../components/membership/MembershipStep'
 
 const details = [
   ['Наименование', 'МФСОО "ЦЕНТР АЛЬПИНИСТСКОЙ ПОДГОТОВКИ"'],

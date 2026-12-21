@@ -2,7 +2,7 @@ import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { MainLayout } from '../components/MainLayout'
 import { useIsBoardMember } from '../hooks/useIsAdmin'
-import { ForbiddenPage } from '../pages/ForbiddenPage'
+import { ForbiddenPage } from '../publicZone/pages/ForbiddenPage'
 import { useAuth } from '../hooks/useAuth'
 
 export const BoardMemberRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {

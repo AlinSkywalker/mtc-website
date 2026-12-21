@@ -1,7 +1,7 @@
-import { useFetchRegionalOffices } from '../queries/regionalOffices'
-import { ClubPage } from '../publicZone/club/ClubPage'
-import { Contacts } from '../publicZone/club/ClubContacts'
-import { panel } from '../components/publicEvent/shared'
+import { useFetchRegionalOffices } from '../../queries/regionalOffices'
+import { ClubPage } from '../club/ClubPage'
+import { Contacts } from '../club/ClubContacts'
+import { panel } from '../../components/publicEvent/shared'
 
 export function RegionalOfficesPage() {
   const query = useFetchRegionalOffices()

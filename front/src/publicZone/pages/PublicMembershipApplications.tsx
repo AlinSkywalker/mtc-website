@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Status } from '../components/publicEvent/Status'
-import { useFetchMembershipApplicationList } from '../queries/membershipApplication'
-import { pluralizeWord } from '../utils/pluralizeWord'
-import { badge, orange, action } from '../publicZone/membership/membershipApplicationStyles'
-import { ApplicationCard } from '../publicZone/membership/MembershipApplicationCard'
+import { Status } from '../../components/publicEvent/Status'
+import { useFetchMembershipApplicationList } from '../../queries/membershipApplication'
+import { pluralizeWord } from '../../utils/pluralizeWord'
+import { badge, orange, action } from '../membership/membershipApplicationStyles'
+import { ApplicationCard } from '../membership/MembershipApplicationCard'
 
 export function PublicMembershipApplications() {
   const { data = [], isLoading, isError } = useFetchMembershipApplicationList()
