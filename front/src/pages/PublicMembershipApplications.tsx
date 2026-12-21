@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Status } from '../components/publicEvent/Status'
 import { useFetchMembershipApplicationList } from '../queries/membershipApplication'
 import { pluralizeWord } from '../utils/pluralizeWord'
-import { badge, orange, action } from '../components/membership/membershipApplicationStyles'
-import { ApplicationCard } from '../components/membership/MembershipApplicationCard'
+import { badge, orange, action } from '../publicZone/membership/membershipApplicationStyles'
+import { ApplicationCard } from '../publicZone/membership/MembershipApplicationCard'
 
 export function PublicMembershipApplications() {
   const { data = [], isLoading, isError } = useFetchMembershipApplicationList()

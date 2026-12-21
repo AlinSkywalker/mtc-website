@@ -1,7 +1,7 @@
-import { PublicPlanResult } from '../../publicEvent/PublicPlanResult'
+import { PublicPlanResult } from '../../../publicZone/events/PublicPlanResult'
 import type { DepartPlanItem } from '../../../types/api'
-import { PlanAscentAcceptDayDialog } from './PlanAscentAcceptDayDialog'
-import { LabaResult } from './LabaPlanResult'
+import { PlanAscentAcceptDayDialog } from '../../../adminZone/eventTabs/dialogs/PlanAscentAcceptDayDialog'
+import { LabaResult } from '../../../adminZone/eventTabs/dialogs/LabaPlanResult'
 
 export function planResultState(plan: DepartPlanItem) {
   if (!plan.start) return 'hidden'

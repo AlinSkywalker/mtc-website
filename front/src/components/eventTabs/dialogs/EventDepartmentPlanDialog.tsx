@@ -23,7 +23,7 @@ import { useFetchEventDepartmentMemberList } from '../../../queries/eventDepartm
 import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
 import { useFetchDictionaryByName } from '../../../queries/dictionary'
 import { useIsMobile } from '../../../hooks/useIsMobile'
-import { PublicPlanForm } from '../../publicEvent/PublicPlanForm'
+import { PublicPlanForm } from '../../../publicZone/events/PublicPlanForm'
 import type { DepartmentItem, DepartPlanItem, RouteItem, SummitItem } from '../../../types/api'
 
 interface EventDepartmentPlanDialogProps {

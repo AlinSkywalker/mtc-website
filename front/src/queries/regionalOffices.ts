@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { paths } from '../../../api/openapi'
 
 const route = '/regionalOffices/' satisfies keyof paths
-type RegionalOfficesResponse = paths[typeof route]['get']['responses'][200]['content']['application/json']
+type RegionalOfficesResponse =
+  paths[typeof route]['get']['responses'][200]['content']['application/json']
 
 export function useFetchRegionalOffices() {
   return useQuery({

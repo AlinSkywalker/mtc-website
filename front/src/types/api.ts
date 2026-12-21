@@ -153,12 +153,12 @@ export interface TrainingProgramItem {
 // MEMBER TYPES
 // ============================================
 
-export interface MemberItem {
+export interface MemberItem<BirthDate = string, PaymentDate = string> {
   member_photo?: string | null
   id: number
   user_id?: number
   fio: string
-  date_birth?: string
+  date_birth?: BirthDate
   gender?: string
   tel_1?: string
   tel_2?: string
@@ -170,7 +170,7 @@ export interface MemberItem {
   emergency_contact?: string
   about_me?: string
   photo_preview?: string
-  last_payment_date?: string
+  last_payment_date?: PaymentDate
   created_date?: string
   updated_date?: string
   [key: string]: unknown
@@ -235,12 +235,12 @@ export interface MemberLabaAscentItem {
 // EVENT TYPES
 // ============================================
 
-export interface EventItem {
+export interface EventItem<EventDate = string> {
   id: number
   status: import('../../../api/openapi').components['schemas']['EventStatus']
   event_name: string
-  event_start: string
-  event_finish: string
+  event_start: EventDate
+  event_finish: EventDate
   event_st?: number
   isHeadCoach?: boolean
   event_ob?: number

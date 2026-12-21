@@ -6,7 +6,9 @@ export function useFetchMembershipApplicationList() {
   return useQuery({
     queryKey: ['membershipApplication'],
     queryFn: async (): Promise<MembershipApplicationItem[]> => {
-      const { data } = await apiClient.get(`/api/membershipApplication`)
+      const { data } = await apiClient.get<MembershipApplicationItem[]>(
+        `/api/membershipApplication`,
+      )
       return data
     },
   })

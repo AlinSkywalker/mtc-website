@@ -1,6 +1,6 @@
 import { useFetchRegionalOffices } from '../queries/regionalOffices'
-import { ClubPage } from '../components/ClubPage'
-import { Contacts } from '../components/ClubContacts'
+import { ClubPage } from '../publicZone/club/ClubPage'
+import { Contacts } from '../publicZone/club/ClubContacts'
 import { panel } from '../components/publicEvent/shared'
 
 export function RegionalOfficesPage() {

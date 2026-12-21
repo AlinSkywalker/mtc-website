@@ -1,6 +1,6 @@
-import { MobileApplicationListTable } from '../components/tables/MobileApplicationListTable'
+import { MobileApplicationListTable } from '../adminZone/tables/MobileApplicationListTable'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { ApplicationListTable } from '../components/tables/ApplicationListTable'
+import { ApplicationListTable } from '../adminZone/tables/ApplicationListTable'
 
 export const ApplicationListPage = () => {
   const isMobile = useIsMobile()

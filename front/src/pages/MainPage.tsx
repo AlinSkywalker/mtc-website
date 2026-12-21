@@ -1,4 +1,4 @@
-import { MainPageEventListTable } from '../components/eventTabs/tables/MainPageEventListTable'
+import { MainPageEventListTable } from '../publicZone/events/calendar/MainPageEventListTable'
 
 export const MainPage = () => (
   <div className='club bg-background'>

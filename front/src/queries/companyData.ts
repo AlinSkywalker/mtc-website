@@ -6,7 +6,7 @@ export function useFetchCompanyData() {
   return useQuery({
     queryKey: ['companyData'],
     queryFn: async (): Promise<CompanyDataItem> => {
-      const { data } = await apiClient.get(`/api/companyData/`)
+      const { data } = await apiClient.get<CompanyDataItem>('/api/companyData/')
       return data
     },
   })

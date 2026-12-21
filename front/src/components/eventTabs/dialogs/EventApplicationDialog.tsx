@@ -22,7 +22,7 @@ type Fields = {
   start: Date | null
   finish: Date | null
 }
-type Props = { event: EventItem; onClose: () => void }
+type Props = { event: EventItem<string | Date>; onClose: () => void }
 
 export function EventApplicationDialog({ event, onClose }: Props) {
   const { userInfo } = useAuth()

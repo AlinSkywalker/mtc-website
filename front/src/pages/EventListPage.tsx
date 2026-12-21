@@ -1,5 +1,5 @@
-import { EventListTable } from '../components/eventTabs/tables/EventListTable'
-import { MobileEventListTable } from '../components/eventTabs/mobileTables/MobileEventListTable'
+import { EventListTable } from '../adminZone/eventTabs/tables/EventListTable'
+import { MobileEventListTable } from '../adminZone/eventTabs/mobileTables/MobileEventListTable'
 import { useIsMobile } from '../hooks/useIsMobile'
 
 export const EventListPage = () => {

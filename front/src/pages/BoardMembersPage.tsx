@@ -1,7 +1,7 @@
 import { useFetchBoardMembers } from '../queries/boardMembers'
 import DefaultImage from '../assets/default_profile.jpg'
-import { ClubPage } from '../components/ClubPage'
-import { Contacts } from '../components/ClubContacts'
+import { ClubPage } from '../publicZone/club/ClubPage'
+import { Contacts } from '../publicZone/club/ClubContacts'
 import { panel } from '../components/publicEvent/shared'
 
 export function BoardMembersPage() {

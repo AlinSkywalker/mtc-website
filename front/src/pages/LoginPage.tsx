@@ -15,6 +15,13 @@ interface LoginFormData {
   password: string
 }
 
+interface LoginResponse {
+  token: string
+  user_id: number
+  user_role: string
+  user_member_id: number | null
+}
+
 const validationSchema = Yup.object({
   username: Yup.string().trim().required('Поле обязательно для заполнения'),
   password: Yup.string().required('Поле обязательно для заполнения'),
@@ -36,12 +43,12 @@ export const LoginPage = () => {
   const { setIsAuthenticated, setUserInfo } = useAuth()
   const handleLogin = async (values: LoginFormData) => {
     try {
-      const { data } = await apiClient.post('/api/login', values)
+      const { data } = await apiClient.post<LoginResponse>('/api/login', values)
       localStorage.setItem('token', data.token)
       setUserInfo({
         id: data.user_id,
         role: data.user_role,
-        memberId: data.user_member_id,
+        memberId: data.user_member_id ?? -1,
         isClubMember: false,
         isBoardMember: false,
         isHeadCoach: false,
@@ -51,11 +58,13 @@ export const LoginPage = () => {
       setError('root.server', { message: 'Неправильный логин или пароль' })
     }
   }
+  const submit = handleSubmit(handleLogin)
+
   return (
-    <AuthPage variant="login">
+    <AuthPage variant='login'>
       <form
         noValidate
-        onSubmit={handleSubmit(handleLogin)}
+        onSubmit={(event) => void submit(event)}
         className='reg-card flex flex-col gap-[18px] rounded-lg bg-white px-4 py-5 md:gap-5 md:px-8 md:py-7'
       >
         <div className='reg-section'>

@@ -6,7 +6,7 @@ export const useFetchMinutesOfMeetings = () => {
   return useQuery({
     queryKey: ['minutesOfMeetings'],
     queryFn: async (): Promise<MinutesOfMeetingsItem[]> => {
-      const { data } = await apiClient.get(`/api/minutesOfMeetings/`)
+      const { data } = await apiClient.get<MinutesOfMeetingsItem[]>('/api/minutesOfMeetings/')
       return data
     },
   })

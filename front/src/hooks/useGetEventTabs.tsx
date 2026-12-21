@@ -1,19 +1,19 @@
 import { useIsMobile } from './useIsMobile'
 import React from 'react'
-import { EventMembersTab } from '../components/eventTabs/EventMembersTab'
-import { EventDepartmentTab } from '../components/eventTabs/EventDepartmentTab'
-import { EventContractorTab } from '../components/eventTabs/EventContractorTab'
-import { EventBaseTab } from '../components/eventTabs/EventBaseTab'
-import { EventFilesTab } from '../components/eventTabs/EventFilesTab'
-import { EventStatisticsTab } from '../components/eventTabs/EventStatisticsTab'
+import { EventMembersTab } from '../adminZone/eventTabs/EventMembersTab'
+import { EventDepartmentTab } from '../adminZone/eventTabs/EventDepartmentTab'
+import { EventContractorTab } from '../adminZone/eventTabs/EventContractorTab'
+import { EventBaseTab } from '../adminZone/eventTabs/EventBaseTab'
+import { EventFilesTab } from '../adminZone/eventTabs/EventFilesTab'
+import { EventStatisticsTab } from '../adminZone/eventTabs/EventStatisticsTab'
 import { EventProtocolTab } from '../components/eventTabs/EventProtocolTab'
-import { EventManagementStuffTab } from '../components/eventTabs/EventManagementStuffTab'
-import { EventInstructionLogTab } from '../components/eventTabs/EventInstructionLogTab'
-import { MobileEventMembersTab } from '../components/eventTabs/MobileEventMembersTab'
-import { EventDescriptionTab } from '../components/eventTabs/EventDescriptionTab'
-import { EventEquipmentTab } from '../components/eventTabs/EventEquipmentTab'
-import { EventChartsTab } from '../components/eventTabs/EventChartsTab'
-import { EventItem } from '../types/api'
+import { EventManagementStuffTab } from '../adminZone/eventTabs/EventManagementStuffTab'
+import { EventInstructionLogTab } from '../adminZone/eventTabs/EventInstructionLogTab'
+import { MobileEventMembersTab } from '../adminZone/eventTabs/MobileEventMembersTab'
+import { EventDescriptionTab } from '../adminZone/eventTabs/EventDescriptionTab'
+import { EventEquipmentTab } from '../adminZone/eventTabs/EventEquipmentTab'
+import { EventChartsTab } from '../adminZone/eventTabs/EventChartsTab'
+import type { EventItem } from '../types/api'
 
 interface EventTab {
   name: string
@@ -22,7 +22,7 @@ interface EventTab {
   component: React.ReactNode
 }
 
-export const useGetEventTabs = (eventData?: EventItem) => {
+export const useGetEventTabs = (eventData?: EventItem<Date>) => {
   const isMobile = useIsMobile()
 
   if (!eventData) return []

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useFetchApplicationList } from '../queries/application'
-import { ApplicationCard } from '../components/publicEvent/ApplicationCard'
+import { ApplicationCard } from '../publicZone/events/ApplicationCard'
 import {
   ApplicationEditor,
   type ApplicationSelection,
-} from '../components/publicEvent/ApplicationEditor'
-import { Badge } from '../components/publicEvent/Badge'
+} from '../publicZone/events/ApplicationEditor'
+import { Badge } from '../publicZone/events/Badge'
 import { Status } from '../components/publicEvent/Status'
 import { Button } from '../components/ui/button'
 import { pluralizeWord } from '../utils/pluralizeWord'

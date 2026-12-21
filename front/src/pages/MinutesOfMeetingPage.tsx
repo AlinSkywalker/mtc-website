@@ -1,5 +1,5 @@
 import { useAuth } from '../hooks/useAuth'
-import { MinutesList } from '../components/MinutesList'
+import { MinutesList } from '../publicZone/club/MinutesList'
 
 export function MinutesOfMeetingPage() {
   const { userInfo } = useAuth()

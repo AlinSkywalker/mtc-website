@@ -22,7 +22,7 @@ export function useFetchEventList(show = 'all') {
   return useQuery({
     queryKey: ['eventList', show, userInfo.id],
     queryFn: async (): Promise<EventItem[]> => {
-      const { data } = await apiClient.get(`/api/eventList?show=${show}`)
+      const { data } = await apiClient.get<EventItem[]>(`/api/eventList?show=${show}`)
       return data
     },
   })
@@ -53,7 +53,7 @@ export function useFetchMainPageEventList(past = false) {
   })
 }
 
-export interface EventDetails extends EventItem {
+export interface EventDetails<EventDate = Date> extends EventItem<EventDate> {
   event_full_desc: string
   st: { id: number; fio: string }
   ob: { id: number; fio: string }
@@ -66,8 +66,8 @@ export function useFetchEvent(id: number) {
   return useQuery({
     queryKey: ['event', id, 'details', userInfo.id],
     queryFn: async (): Promise<EventDetails> => {
-      const { data } = await apiClient.get(`/api/eventList/${id}`)
-      if (!data?.id) throw new Error('Мероприятие не найдено')
+      const { data } = await apiClient.get<EventDetails<string> | string>(`/api/eventList/${id}`)
+      if (typeof data === 'string' || !data?.id) throw new Error('Мероприятие не найдено')
       return {
         ...data,
         event_start: parseISO(data.event_start),
@@ -94,7 +94,7 @@ export function useFetchEventSmenaList(eventId: number) {
   return useQuery({
     queryKey: ['event', eventId, 'smena'],
     queryFn: async (): Promise<EventSmenaItem[]> => {
-      const { data } = await apiClient.get(`/api/eventList/${eventId}/smena`)
+      const { data } = await apiClient.get<EventSmenaItem[]>(`/api/eventList/${eventId}/smena`)
       return data
     },
   })
@@ -104,7 +104,7 @@ export function useFetchEventMemberList(eventId: number) {
   return useQuery({
     queryKey: ['event', eventId, 'member'],
     queryFn: async (): Promise<EventMemberItem[]> => {
-      const { data } = await apiClient.get(`/api/eventList/${eventId}/member`)
+      const { data } = await apiClient.get<EventMemberItem[]>(`/api/eventList/${eventId}/member`)
       return data
     },
   })
@@ -146,139 +146,141 @@ export function useFetchEventInstructorsList(eventId: number) {
   return useQuery({
     queryKey: ['event', eventId, 'instructors'],
     queryFn: async (): Promise<EventMemberItem[]> => {
-      const { data } = await apiClient.get(`/api/eventList/${eventId}/instructors`)
+      const { data } = await apiClient.get<EventMemberItem[]>(
+        `/api/eventList/${eventId}/instructors`,
+      )
       return data
     },
   })
 }
 
 export function useFetchEventFileList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/files`
+  const fetchUrl = `/api/eventList/${eventId}/files`
   return useQuery({
     queryKey: ['event', eventId, 'files'],
     queryFn: async (): Promise<EventFileItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventFileItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventContractorList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/contractor`
+  const fetchUrl = `/api/eventList/${eventId}/contractor`
   return useQuery({
     queryKey: ['event', eventId, 'contractor'],
     queryFn: async (): Promise<EventContractorServiceItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventContractorServiceItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchContractorForEvent({ eventId }: { eventId: number | undefined | null }) {
-  let fetchUrl = `/api/eventList/${eventId}/contractorForEvent`
+  const fetchUrl = `/api/eventList/${eventId}/contractorForEvent`
   return useQuery({
     queryKey: ['event', eventId, 'contractorForEvent'],
     queryFn: async (): Promise<EventContractorServiceItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventContractorServiceItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventStatistics(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/statistics`
+  const fetchUrl = `/api/eventList/${eventId}/statistics`
   return useQuery({
     queryKey: ['event', eventId, 'statistics'],
     queryFn: async (): Promise<EventStatisticsItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventStatisticsItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventProtocol(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/protocol`
+  const fetchUrl = `/api/eventList/${eventId}/protocol`
   return useQuery({
     queryKey: ['event', eventId, 'protocol'],
     queryFn: async (): Promise<unknown[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<unknown[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventManagementStaff(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/eventManagementStuff`
+  const fetchUrl = `/api/eventList/${eventId}/eventManagementStuff`
   return useQuery({
     queryKey: ['event', eventId, 'eventManagementStuff'],
     queryFn: async (): Promise<EventManagementStaffItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventManagementStaffItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventInstructionLog(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/eventInstructionLog`
+  const fetchUrl = `/api/eventList/${eventId}/eventInstructionLog`
   return useQuery({
     queryKey: ['event', eventId, 'eventInstructionLog'],
     queryFn: async (): Promise<EventInstructionLogItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventInstructionLogItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventApplicationList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/eventApplication`
+  const fetchUrl = `/api/eventList/${eventId}/eventApplication`
   return useQuery({
     queryKey: ['event', eventId, 'eventApplication'],
     queryFn: async (): Promise<EventApplicationItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventApplicationItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventEquipmentList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/equipment`
+  const fetchUrl = `/api/eventList/${eventId}/equipment`
   return useQuery({
     queryKey: ['event', eventId, 'equipment'],
     queryFn: async (): Promise<EventEquipmentItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventEquipmentItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventAscentChartData(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/ascentChart`
+  const fetchUrl = `/api/eventList/${eventId}/ascentChart`
   return useQuery({
     queryKey: ['event', eventId, 'ascentChart'],
     queryFn: async (): Promise<EventAscentChartDataPoint[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventAscentChartDataPoint[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventMemberChartData(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/memberChart`
+  const fetchUrl = `/api/eventList/${eventId}/memberChart`
   return useQuery({
     queryKey: ['event', eventId, 'memberChart'],
     queryFn: async (): Promise<ChartDataPoint[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<ChartDataPoint[]>(fetchUrl)
       return data
     },
   })

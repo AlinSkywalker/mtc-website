@@ -1,25 +1,25 @@
 import Container from '@mui/material/Container'
-import React, { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import TabList from '@mui/lab/TabList'
 import TabPanel from '@mui/lab/TabPanel'
 import Box from '@mui/material/Box'
-import { RegionDictionaryTab } from '../components/dictionaryTabs/RegionDictionaryTab'
-import { CityDictionaryTab } from '../components/dictionaryTabs/CityDictionaryTab'
-import { DistrictDictionaryTab } from '../components/dictionaryTabs/DistrictDictionaryTab'
-import { LaboratoryDictionaryTab } from '../components/dictionaryTabs/LaboratoryDictionaryTab'
-import { ContractorDictionaryTab } from '../components/dictionaryTabs/ContractorDictionaryTab'
-import { BaseDictionaryTab } from '../components/dictionaryTabs/BaseDictionaryTab'
-import { SummitDictionaryTab } from '../components/dictionaryTabs/SummitDictionaryTab'
-import { RouteDictionaryTab } from '../components/dictionaryTabs/RouteDictionaryTab'
-import { useNavigate, useLocation } from 'react-router-dom'
-import { EquipmentTemplateTab } from '../components/dictionaryTabs/EquipmentTemplateTab'
+import { RegionDictionaryTab } from '../adminZone/dictionaryTabs/RegionDictionaryTab'
+import { CityDictionaryTab } from '../adminZone/dictionaryTabs/CityDictionaryTab'
+import { DistrictDictionaryTab } from '../adminZone/dictionaryTabs/DistrictDictionaryTab'
+import { LaboratoryDictionaryTab } from '../adminZone/dictionaryTabs/LaboratoryDictionaryTab'
+import { ContractorDictionaryTab } from '../adminZone/dictionaryTabs/ContractorDictionaryTab'
+import { BaseDictionaryTab } from '../adminZone/dictionaryTabs/BaseDictionaryTab'
+import { SummitDictionaryTab } from '../adminZone/dictionaryTabs/SummitDictionaryTab'
+import { RouteDictionaryTab } from '../adminZone/dictionaryTabs/RouteDictionaryTab'
+import { Link, useParams } from 'react-router-dom'
+import { EquipmentTemplateTab } from '../adminZone/dictionaryTabs/EquipmentTemplateTab'
 
 interface DictionaryTab {
   name: string
   label: string
-  component: React.ReactNode
+  component: ReactNode
 }
 
 const dictionaryTabs: DictionaryTab[] = [
@@ -71,43 +71,31 @@ const dictionaryTabs: DictionaryTab[] = [
 ]
 
 export const DictionaryPage = () => {
-  const navigate = useNavigate()
-
-  const location = useLocation()
-  const locationSplitted = location.pathname.split('/')
-  const currentDictionary = locationSplitted[locationSplitted.length - 1]
-
-  const [value, setValue] = React.useState<number>(
-    currentDictionary !== 'dictionary'
-      ? dictionaryTabs.findIndex((item) => item.name === currentDictionary)
-      : 0,
-  )
-
-  useEffect(() => {
-    if (currentDictionary === 'dictionary') setValue(0)
-  }, [currentDictionary])
-
-  const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue)
-    navigate(`/crm/dictionary/${dictionaryTabs[newValue].name}`)
-  }
+  const { dictionaryType } = useParams()
+  const currentTab = dictionaryTabs.find((tab) => tab.name === dictionaryType) ?? dictionaryTabs[0]
 
   return (
     <Container
       maxWidth={false}
       sx={{ height: 'calc(100vh - 70px)', backgroundColor: 'background.default' }}
     >
-      <TabContext value={value}>
+      <TabContext value={currentTab.name}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <TabList onChange={handleChange}>
-            {dictionaryTabs.map((tab, index) => (
-              <Tab key={index} label={tab.label} value={index} />
+          <TabList>
+            {dictionaryTabs.map((tab) => (
+              <Tab
+                key={tab.name}
+                label={tab.label}
+                value={tab.name}
+                component={Link}
+                to={`/crm/dictionary/${tab.name}`}
+              />
             ))}
           </TabList>
         </Box>
-        {dictionaryTabs.map((tab, index) => (
-          <TabPanel key={index} value={index} sx={{ p: '10px 0' }}>
-            {value === index && tab.component}
+        {dictionaryTabs.map((tab) => (
+          <TabPanel key={tab.name} value={tab.name} sx={{ p: '10px 0' }}>
+            {tab.component}
           </TabPanel>
         ))}
       </TabContext>

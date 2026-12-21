@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 export function PersonalDataConsentPage() {
   const navigate = useNavigate()
   function goBack() {
-    if (window.history.length > 1) navigate(-1)
-    else navigate('/crm/register', { replace: true })
+    if (window.history.length > 1) void navigate(-1)
+    else void navigate('/crm/register', { replace: true })
   }
   return (
     <main className='club min-h-[calc(100svh-57px)] bg-background px-4 pt-6 pb-10 md:min-h-[calc(100svh-65px)] md:pt-12 md:pb-14'>

@@ -17,6 +17,16 @@ export interface FetchMemberListParams {
   eventId?: number
 }
 
+interface MemberDetails<CalendarDate> extends MemberItem<CalendarDate, CalendarDate> {
+  date_razr?: CalendarDate
+  date_zeton?: CalendarDate
+  date_instr?: CalendarDate
+}
+
+interface ExternalMember extends Pick<MemberItem, 'fio' | 'member_photo' | 'photo_preview'> {
+  about_me?: string | null
+}
+
 export function useFetchMemberList(params?: FetchMemberListParams) {
   let queryUrl = `/api/memberList`
   if (params?.possibleRole) queryUrl = `/api/memberList?possibleRole=${params?.possibleRole}`
@@ -24,7 +34,7 @@ export function useFetchMemberList(params?: FetchMemberListParams) {
   return useQuery({
     queryKey: ['memberList', params?.possibleRole],
     queryFn: async (): Promise<MemberItem[]> => {
-      const { data } = await apiClient.get(queryUrl)
+      const { data } = await apiClient.get<MemberItem[]>(queryUrl)
       return data
     },
   })
@@ -33,9 +43,9 @@ export function useFetchMemberList(params?: FetchMemberListParams) {
 export function useFetchMember(id: number | undefined | null) {
   return useQuery({
     queryKey: ['member', id],
-    queryFn: async (): Promise<MemberItem> => {
-      if (!id) return {} as MemberItem
-      const { data } = await apiClient.get(`/api/memberList/${id}`)
+    queryFn: async (): Promise<MemberDetails<Date | null>> => {
+      if (!id) return {} as MemberDetails<Date | null>
+      const { data } = await apiClient.get<MemberDetails<string | null>>(`/api/memberList/${id}`)
       return {
         ...data,
         date_birth: data.date_birth ? parseISO(data.date_birth) : null,
@@ -53,7 +63,7 @@ export function useFetchMemberExamList(id: number | undefined | null) {
     queryKey: ['member', id, 'exam'],
     queryFn: async (): Promise<MemberExamItem[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/exam`)
+      const { data } = await apiClient.get<MemberExamItem[]>(`/api/memberList/${id}/exam`)
       return data
     },
   })
@@ -64,7 +74,7 @@ export function useFetchMemberAscentList(id: number | undefined | null) {
     queryKey: ['member', id, 'ascent'],
     queryFn: async (): Promise<MemberAscentItem[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/ascent`)
+      const { data } = await apiClient.get<MemberAscentItem[]>(`/api/memberList/${id}/ascent`)
       return data
     },
   })
@@ -73,10 +83,10 @@ export function useFetchMemberAscentList(id: number | undefined | null) {
 export function useFetchMemberEvent(id: number | undefined | null) {
   return useQuery({
     queryKey: ['member', id, 'events'],
-    queryFn: async (): Promise<EventItem[]> => {
+    queryFn: async (): Promise<EventItem<Date>[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/events`)
-      return data.map((item: EventItem) => ({
+      const { data } = await apiClient.get<EventItem[]>(`/api/memberList/${id}/events`)
+      return data.map((item) => ({
         ...item,
         event_start: parseISO(item.event_start),
         event_finish: parseISO(item.event_finish),
@@ -90,7 +100,9 @@ export function useFetchMemberSportCategoryList(id: number | undefined | null) {
     queryKey: ['member', id, 'sportCategory'],
     queryFn: async (): Promise<MemberSportCategoryItem[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/sportCategory`)
+      const { data } = await apiClient.get<MemberSportCategoryItem[]>(
+        `/api/memberList/${id}/sportCategory`,
+      )
       return data
     },
   })
@@ -101,7 +113,9 @@ export function useFetchMemberLabaAscentList(id: number | undefined | null) {
     queryKey: ['member', id, 'labaAscent'],
     queryFn: async (): Promise<MemberLabaAscentItem[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/labaAscent`)
+      const { data } = await apiClient.get<MemberLabaAscentItem[]>(
+        `/api/memberList/${id}/labaAscent`,
+      )
       return data
     },
   })
@@ -112,7 +126,7 @@ export function useFetchMemberEquipmentList(id: number | undefined | null) {
     queryKey: ['member', id, 'equipment'],
     queryFn: async (): Promise<EquipmentItem[]> => {
       if (!id) return []
-      const { data } = await apiClient.get(`/api/memberList/${id}/equipment`)
+      const { data } = await apiClient.get<EquipmentItem[]>(`/api/memberList/${id}/equipment`)
       return data
     },
   })
@@ -121,8 +135,8 @@ export function useFetchMemberEquipmentList(id: number | undefined | null) {
 export function useExternalFetchMember(id: number) {
   return useQuery({
     queryKey: ['external', 'member', id],
-    queryFn: async (): Promise<MemberItem> => {
-      const { data } = await apiClient.get(`/api/external/memberList/${id}`)
+    queryFn: async (): Promise<ExternalMember> => {
+      const { data } = await apiClient.get<ExternalMember>(`/api/external/memberList/${id}`)
       return data
     },
     staleTime: 5 * 60 * 1000,
@@ -145,7 +159,7 @@ export function useFetchMemberAscentChartList(id: number, params?: AscentChartPa
   return useQuery({
     queryKey: ['member', id, 'ascentChart', params],
     queryFn: async (): Promise<MemberAscentChartDataPoint[]> => {
-      const { data } = await apiClient.get(queryUrl)
+      const { data } = await apiClient.get<MemberAscentChartDataPoint[]>(queryUrl)
       return data
     },
     staleTime: 5 * 60 * 1000,

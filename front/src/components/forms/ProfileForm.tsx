@@ -41,7 +41,7 @@ export type ProfileFormData = Omit<Values, 'city' | 'date_birth'> & {
   date_birth: string
 }
 type Props = {
-  data: MemberItem
+  data: MemberItem<Date | null>
   onCancel: () => void
   handleSaveProfileData: (values: ProfileFormData) => Promise<void>
 }

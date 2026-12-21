@@ -1,4 +1,4 @@
-import { MemberListTable } from '../components/memberTabs/tables/MemberListTable'
+import { MemberListTable } from '../adminZone/memberTabs/tables/MemberListTable'
 
 export const MemberListPage = () => {
   return <MemberListTable />

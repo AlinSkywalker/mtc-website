@@ -13,7 +13,7 @@ export function useFetchEventDepartmentList(eventId: number) {
   return useQuery({
     queryKey: ['event', eventId, 'department'],
     queryFn: async (): Promise<DepartmentItem[]> => {
-      const { data } = await apiClient.get(`/api/eventList/${eventId}/department`)
+      const { data } = await apiClient.get<DepartmentItem[]>(`/api/eventList/${eventId}/department`)
       return data
     },
   })
@@ -23,7 +23,7 @@ export function useFetchEventDepartmentWithPlanAtDateList(eventId: number, date:
   return useQuery({
     queryKey: ['event', eventId, 'departmentsWithPlan', date],
     queryFn: async (): Promise<unknown[]> => {
-      const { data } = await apiClient.get(
+      const { data } = await apiClient.get<unknown[]>(
         `/api/eventList/${eventId}/departments/departmentWithPlan/${date}`,
       )
       return data
@@ -37,10 +37,12 @@ export function useFetchEventDepartmentById(
 ) {
   return useQuery({
     queryKey: ['event', eventId, 'department', departmentId],
-    queryFn: async (): Promise<DepartmentItem[]> => {
-      if (!eventId || !departmentId) return []
-      const { data } = await apiClient.get(`/api/eventList/${eventId}/department/${departmentId}`)
-      return data
+    queryFn: async (): Promise<DepartmentItem | null> => {
+      if (!eventId || !departmentId) return null
+      const { data } = await apiClient.get<DepartmentItem | ''>(
+        `/api/eventList/${eventId}/department/${departmentId}`,
+      )
+      return data || null
     },
   })
 }
@@ -62,7 +64,7 @@ export function useFetchEventDepartmentMemberList({
     queryKey: ['event', eventId, 'department', departmentId, 'member', selectedDate],
     queryFn: async (): Promise<DepartmentMemberItem[]> => {
       if (!eventId || !departmentId || !selectedDate) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartmentMemberItem[]>(fetchUrl)
       return data
     },
   })
@@ -75,7 +77,7 @@ export function useFetchEventMemberDepartmentList({
   eventId: number | undefined | null
   memberId: number | undefined | null
 }) {
-  let fetchUrl = `/api/eventList/${eventId}/member/${memberId}/departmentByDate`
+  const fetchUrl = `/api/eventList/${eventId}/member/${memberId}/departmentByDate`
   return useQuery({
     queryKey: ['event', eventId, 'member', memberId, 'departmentByDate'],
     queryFn: async (): Promise<EventMemberDepartmentByDate[]> => {
@@ -103,7 +105,7 @@ export function useFetchEventMemberListForDepartment({
     queryKey: ['event', eventId, 'memberForDepartment', departmentId],
     queryFn: async (): Promise<DepartmentMemberItem[]> => {
       if (!eventId || !departmentId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartmentMemberItem[]>(fetchUrl)
       return data
     },
   })
@@ -126,7 +128,7 @@ export function useFetchEventDepartmentListForMember({
     queryKey: ['event', eventId, 'departmentForMember', memberId],
     queryFn: async (): Promise<DepartmentItem[]> => {
       if (!eventId || !memberId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartmentItem[]>(fetchUrl)
       return data
     },
   })
@@ -136,24 +138,24 @@ export function useFetchEventDepartmentPlanList(
   eventId: number | undefined | null,
   departmentId: number | undefined | null,
 ) {
-  let fetchUrl = `/api/eventList/${eventId}/department/${departmentId}/plan`
+  const fetchUrl = `/api/eventList/${eventId}/department/${departmentId}/plan`
   return useQuery({
     queryKey: ['event', eventId, 'department', departmentId, 'plan'],
     queryFn: async (): Promise<DepartPlanItem[]> => {
       if (!eventId || !departmentId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartPlanItem[]>(fetchUrl)
       return data
     },
   })
 }
 
 export function useFetchEventAllDepartmentPlanList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentPlan`
+  const fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentPlan`
   return useQuery({
     queryKey: ['event', eventId, 'department', 'allDepartmentPlan'],
     queryFn: async (): Promise<DepartPlanItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartPlanItem[]>(fetchUrl)
       return data
     },
   })
@@ -193,12 +195,12 @@ export function useDeleteDepartmentPlan() {
 }
 
 export function useFetchEventAllDepartmentMembersList(eventId: number | undefined | null) {
-  let fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentMembers`
+  const fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentMembers`
   return useQuery({
     queryKey: ['event', eventId, 'department', 'allDepartmentMembers'],
     queryFn: async (): Promise<DepartmentMemberItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartmentMemberItem[]>(fetchUrl)
       return data
     },
   })
@@ -208,12 +210,12 @@ export function useFetchEventAllDepartmentPlanJournalList(
   eventId: number | undefined | null,
   date: string | undefined | null,
 ) {
-  let fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentPlanJournal/${date}`
+  const fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentPlanJournal/${date}`
   return useQuery({
     queryKey: ['event', eventId, 'department', 'allDepartmentPlanJournal', date],
     queryFn: async (): Promise<DepartPlanJournalItem[]> => {
       if (!eventId || !date) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<DepartPlanJournalItem[]>(fetchUrl)
       return data
     },
   })

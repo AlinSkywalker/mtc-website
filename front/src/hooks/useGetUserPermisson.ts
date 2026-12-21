@@ -2,10 +2,6 @@ import { useFetchEvent } from '../queries/event'
 import { useFetchEventDepartmentById } from '../queries/eventDepartment'
 import { useAuth } from './useAuth'
 
-interface EventDepartmentData {
-  depart_inst?: number
-}
-
 export const useGetUserEventPermisson = (eventId: number) => {
   const { data: event } = useFetchEvent(eventId)
   const {
@@ -22,9 +18,6 @@ export const useGetUserDepartmentPermisson = (eventId: number, deptId: number) =
   const {
     userInfo: { memberId: currentUserId },
   } = useAuth()
-  const dept =
-    (data as EventDepartmentData | undefined) ?? (data as unknown as EventDepartmentData[])
-  const departmentData = Array.isArray(dept) ? dept[0] : dept
-  const isCurrentMemberInstructor = departmentData?.depart_inst === currentUserId
+  const isCurrentMemberInstructor = data?.depart_inst === currentUserId
   return { isCurrentMemberInstructor }
 }

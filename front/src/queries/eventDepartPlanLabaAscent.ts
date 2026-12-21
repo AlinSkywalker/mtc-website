@@ -7,12 +7,12 @@ export function useFetchEventDepartPlanLabaAscent(
   departmentId: number | undefined | null,
   planId: number | undefined | null,
 ) {
-  let fetchUrl = `/api/eventList/${eventId}/department/${departmentId}/plan/${planId}/labaAscents`
+  const fetchUrl = `/api/eventList/${eventId}/department/${departmentId}/plan/${planId}/labaAscents`
   return useQuery({
     queryKey: ['event', eventId, 'department', departmentId, 'plan', planId, 'labaAscents'],
     queryFn: async (): Promise<EventDepartPlanLabaAscentItem[]> => {
       if (!eventId) return []
-      const { data } = await apiClient.get(fetchUrl)
+      const { data } = await apiClient.get<EventDepartPlanLabaAscentItem[]>(fetchUrl)
       return data
     },
   })

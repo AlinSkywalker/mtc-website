@@ -35,9 +35,8 @@ export const ProfilePage = () => {
     try {
       await apiClient.post('/api/profile', values)
       setEditing(false)
-      queryClient.invalidateQueries({ queryKey: ['profile', userInfo.id] })
-    } catch (error) {
-      console.error(error)
+      await queryClient.invalidateQueries({ queryKey: ['profile', userInfo.id] })
+    } catch {
       enqueueSnackbar(SERVER_REQUEST_ERROR, {
         variant: 'error',
         autoHideDuration: 5000,
@@ -58,9 +57,10 @@ export const ProfilePage = () => {
   const until = payment && payment.getFullYear() + Number(payment.getMonth() === 11)
   const active = userInfo.isClubMember && until && until >= new Date().getFullYear()
   const city = (data.city as { name_city?: string } | null)?.name_city
+  const login = typeof data.login === 'string' ? data.login : ''
   const phone = (v?: string) => v && (parsePhoneNumber(v)?.formatNational() || v)
   const fields = [
-    ['Электронная почта', data.memb_email || String(data.login || '')],
+    ['Электронная почта', data.memb_email || login],
     ['Основной телефон', phone(data.tel_1)],
     ['Дата рождения', data.date_birth && format(new Date(data.date_birth), 'dd.MM.yyyy')],
     ['Пол', data.gender],
