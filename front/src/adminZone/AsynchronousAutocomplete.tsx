@@ -1,13 +1,6 @@
 import { handleAsync } from '../utils/asyncAction'
 import React from 'react'
-import {
-  Autocomplete,
-  CircularProgress,
-  TextField,
-  MenuItem,
-  ListItemText,
-  type AutocompleteRenderOptionState,
-} from '@mui/material'
+import { Autocomplete, CircularProgress, TextField, MenuItem, ListItemText } from '@mui/material'
 
 export interface AsyncAutocompleteOption {
   id: number | string
@@ -68,7 +61,6 @@ export function AsynchronousAutocomplete({
   const renderAutocompleteOption = (
     props: React.HTMLAttributes<HTMLLIElement>,
     option: AsyncAutocompleteOption,
-    { selected }: AutocompleteRenderOptionState,
   ) => {
     const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & {
       key: React.Key

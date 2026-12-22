@@ -160,7 +160,7 @@ export const ApplicationListTable = () => {
   const fieldToFocus = 'date_start'
   const columnVisibilityModel = {}
 
-  const processRowUpdate = async (newRow: ApplicationRow, oldRow: ApplicationRow) => {
+  const processRowUpdate = async (newRow: ApplicationRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)

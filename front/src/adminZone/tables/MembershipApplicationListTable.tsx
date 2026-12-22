@@ -184,10 +184,7 @@ export const MembershipApplicationListTable = () => {
     memb_city: false,
   }
 
-  const processRowUpdate = async (
-    _newRow: MembershipApplicationRow,
-    _oldRow: MembershipApplicationRow,
-  ) => {}
+  const processRowUpdate = async () => {}
 
   return (
     <EditableTable<MembershipApplicationRow>

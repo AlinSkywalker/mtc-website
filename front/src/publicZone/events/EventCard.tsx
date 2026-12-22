@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { Card } from '@mui/material'
 import { Link, useParams } from 'react-router-dom'
 import { EventProtocolTab } from '../../components/eventTabs/EventProtocolTab'
 import { Files } from './Files'
@@ -62,7 +61,6 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
     (tab === 'department' ? !visibleDepartmentTabs.some(([key]) => key === subtab) : subtab !== '')
   )
     return <NotFoundPage />
-  const legacy = !guest && tab === 'protocol'
   const distribution = tab === 'department' && subtab === 'distribution'
   function content() {
     if (tab === 'equipment') return <Equipment id={event.id} guest={guest} />
@@ -89,7 +87,7 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
       case 'files':
         return <Files id={event.id} />
       case 'protocol':
-        return <EventProtocolTab eventName={event.event_name} />
+        return <EventProtocolTab eventName={event.event_name} publicView />
     }
   }
   return (
@@ -114,7 +112,7 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
           ))}
         </div>
       </nav>
-      <div className={legacy ? 'px-4 pt-6 md:px-6' : 'mx-auto max-w-6xl px-4 pt-6 md:px-6'}>
+      <div className='mx-auto max-w-6xl px-4 pt-6 md:px-6'>
         {tab === 'department' && (
           <nav aria-label='Отделения' className={`club ${segmented} flex-wrap`}>
             {visibleDepartmentTabs.map(([key, name]) => (
@@ -132,15 +130,9 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
             ))}
           </nav>
         )}
-        {legacy ? (
-          <Card key={path} sx={{ p: 2, overflowX: 'auto' }}>
-            {content()}
-          </Card>
-        ) : (
-          <div key={path} className='club wrap-anywhere'>
-            {content()}
-          </div>
-        )}
+        <div key={path} className='club wrap-anywhere'>
+          {content()}
+        </div>
       </div>
     </main>
   )

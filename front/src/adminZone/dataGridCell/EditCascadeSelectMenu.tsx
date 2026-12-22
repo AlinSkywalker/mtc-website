@@ -257,11 +257,7 @@ export function EditCascadeSelectMenu({
   const displayValue = row[displayField]
   let submitDisabled = !districtAutocompleteValue?.id
 
-  const renderOption = (
-    props: React.HTMLAttributes<HTMLLIElement>,
-    option: MappedDictItem,
-    { selected }: { selected: boolean },
-  ) => {
+  const renderOption = (props: React.HTMLAttributes<HTMLLIElement>, option: MappedDictItem) => {
     const { key, ...optionProps } = props as React.HTMLAttributes<HTMLLIElement> & {
       key: React.Key
     }

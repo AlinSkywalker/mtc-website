@@ -42,12 +42,10 @@ const validationSchema = Yup.object({
 })
 
 interface BaseHouseRoomDictionaryTableProps {
-  selectedBase: unknown
   selectedBaseHouse: unknown
 }
 
 export const BaseHouseRoomDictionaryTable = ({
-  selectedBase,
   selectedBaseHouse,
 }: BaseHouseRoomDictionaryTableProps) => {
   const queryClient = useQueryClient()

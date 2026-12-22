@@ -42,7 +42,6 @@ interface MultiValueSelectEditInputCellProps {
 export function MultiValueSelectEditInputCell({
   id,
   value,
-  field,
   hasFocus,
   dictionaryName,
   nameListField,

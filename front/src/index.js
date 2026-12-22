@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react'
+import { Suspense } from 'react'
 import App from './App'
 import { createRoot } from 'react-dom/client'
 

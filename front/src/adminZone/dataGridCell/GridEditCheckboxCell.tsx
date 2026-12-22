@@ -27,7 +27,7 @@ function GridEditCheckboxCell({
 }) {
   const apiRef = useGridApiContext()
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>, newValue: boolean) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     Promise.resolve(
       apiRef.current.setEditCellValue({ id, field, value: event.target.checked }),
     ).catch(notifyRequestError)

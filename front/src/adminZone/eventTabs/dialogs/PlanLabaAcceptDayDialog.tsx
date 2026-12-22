@@ -166,7 +166,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
         `/api/eventList/${eventId}/department/${departmentId}/plan/${selectedPlan?.id}/labaAscents?withAccept=${withAccept}`,
         postData,
       )
-      .then(async (res) => {
+      .then(async () => {
         await queryClient.invalidateQueries({
           queryKey: ['event', eventId, 'department', departmentId, 'plan'],
         })

@@ -224,10 +224,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
 
   const columnVisibilityModel = plansTableColumnVisibilityModel
 
-  const processRowUpdate = async (
-    newRow: ExtendedDepartPlanItem,
-    oldRow: ExtendedDepartPlanItem,
-  ) => {
+  const processRowUpdate = async (newRow: ExtendedDepartPlanItem) => {
     eventDepartmentPlanValidationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)

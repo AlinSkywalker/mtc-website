@@ -36,10 +36,7 @@ export const BaseDictionaryTab = () => {
         />
       </Grid>
       <Grid size={8}>
-        <BaseHouseRoomDictionaryTable
-          selectedBase={selectedBase}
-          selectedBaseHouse={selectedBaseHouse}
-        />
+        <BaseHouseRoomDictionaryTable selectedBaseHouse={selectedBaseHouse} />
       </Grid>
     </Grid>
   )

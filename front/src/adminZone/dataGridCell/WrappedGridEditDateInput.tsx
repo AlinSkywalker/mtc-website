@@ -8,6 +8,6 @@ interface Props {
   [key: string]: unknown
 }
 
-export function WrappedGridEditDateInput({ ref, InputProps, focused: _focused, ...other }: Props) {
+export function WrappedGridEditDateInput({ ref, InputProps, focused, ...other }: Props) {
   return <GridEditDateInput fullWidth {...InputProps} {...other} ref={ref} />
 }

@@ -95,14 +95,11 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
     base_m: false,
   }
 
-  const processRowUpdate = async (newRow: EventBaseRow, oldRow: EventBaseRow) => {
+  const processRowUpdate = async (newRow: EventBaseRow) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)
     await queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] })
-  }
-  const isRowEditable = (_row: EventBaseRow) => {
-    return true
   }
   if (!eventId) return null
   return (
@@ -120,7 +117,6 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
       handleDeleteItem={handleDeleteItem}
       height={String(221)}
       className='eventBaseTable'
-      isRowEditable={isRowEditable}
       readOnly={readOnly}
     />
   )

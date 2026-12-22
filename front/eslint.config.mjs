@@ -19,7 +19,7 @@ export default defineConfig([
     },
     rules: {
       'no-console': 'warn',
-      'no-unused-vars': 'warn',
+      'no-unused-vars': ['warn', { ignoreRestSiblings: true }],
     },
   },
   { files: ['*.config.*', '**/*.cjs'], languageOptions: { globals: globals.node } },
@@ -43,7 +43,7 @@ export default defineConfig([
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
-    rules: { '@typescript-eslint/no-unused-vars': 'warn' },
+    rules: { '@typescript-eslint/no-unused-vars': ['warn', { ignoreRestSiblings: true }] },
   },
   {
     // Keep the official React Hooks implementation for overlapping rules.

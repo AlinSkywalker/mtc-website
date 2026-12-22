@@ -105,10 +105,7 @@ export const EventBaseHouseRoomMemberTable: React.FC<EventBaseHouseRoomMemberTab
     event_per: false,
   }
 
-  const processRowUpdate = async (
-    newRow: ExtendedMemberInRoomItem,
-    oldRow: ExtendedMemberInRoomItem,
-  ) => {
+  const processRowUpdate = async (newRow: ExtendedMemberInRoomItem) => {
     validationSchema.validateSync(newRow, { abortEarly: false })
     const handleSave = newRow.isNew ? handleSaveNewItem : handleSaveEditedItem
     await handleSave(newRow)

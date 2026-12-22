@@ -100,7 +100,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
   })
 
   const handleSaveEditedItem = useCallback(
-    (newRow: DepartmentDateRow, oldRow: DepartmentDateRow) => {
+    (newRow: DepartmentDateRow) => {
       const { id, isNew, ...postedData } = newRow
       return apiClient.post(
         `/api/eventList/${eventId}/member/${selectedMember}/departmentForDate`,
@@ -206,8 +206,8 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
     },
   ]
 
-  const processRowUpdate = async (newRow: DepartmentDateRow, oldRow: DepartmentDateRow) => {
-    await handleSaveEditedItem(newRow, oldRow)
+  const processRowUpdate = async (newRow: DepartmentDateRow) => {
+    await handleSaveEditedItem(newRow)
     await queryClient.invalidateQueries({
       queryKey: ['event', eventId, 'member', selectedMember, 'departmentByDate'],
     })
