@@ -1,3 +1,4 @@
+import type { GridRowModesModel, GridRowId, GridCellParams, GridColDef } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
@@ -11,7 +12,6 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { MobileMemberExamTab } from './mobileTabs/MobileMemberExamTab'
 import type { MemberExamItem } from '../../types/api'
-import type { GridRowId, GridCellParams, GridColDef } from '@mui/x-data-grid'
 
 interface ExamRow extends MemberExamItem {
   isNew?: boolean
@@ -43,7 +43,7 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
   const { isLoading, data } = useFetchMemberExamList(memberId ?? 0)
 
   const [rows, setRows] = useEditableRows<ExamRow>(data as ExamRow[] | undefined)
-  const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleSaveNewItem = (data: ExamRow) => {
     const { id, isNew, ...postedData } = data
@@ -65,7 +65,7 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
     [memberId],
   )
 
-  const columns: GridColDef<ExamRow>[] = [
+  const columns: GridColDef<ExamRow, unknown>[] = [
     {
       field: 'zach_name',
       headerName: 'Зачет',
@@ -135,8 +135,8 @@ export const MemberExamTab: React.FC<MemberExamTabProps> = ({ memberId }) => {
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params: GridCellParams) =>
-        params.field !== 'fio' || (params.row.isNew && params.field == 'fio')
+      isCellEditable={(params: GridCellParams<ExamRow, unknown>) =>
+        params.field !== 'fio' || Boolean(params.row.isNew)
       }
       readOnly={readOnly}
     />

@@ -69,10 +69,12 @@ export function PhotoDialog({
   const dragRef = useRef<{ id: number; x: number; y: number } | null>(null)
   const { data: fullPhoto } = useQuery({
     queryKey: ['profilePhoto', currentMemberId],
-    queryFn: async () =>
-      (await apiClient.get('/api/memberList/' + currentMemberId + '/photo')).data.member_photo as
-        | string
-        | null,
+    queryFn: async () => {
+      const { data } = await apiClient.get<{ member_photo: string | null }>(
+        `/api/memberList/${currentMemberId}/photo`,
+      )
+      return data.member_photo
+    },
   })
 
   useEffect(() => {

@@ -4,7 +4,7 @@ import React, { useCallback, useState } from 'react'
 import { useFetchEventFileList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../EditableTable'
+import { EditableTable, type EditableColumn } from '../EditableTable'
 import * as Yup from 'yup'
 import { fileColumnType } from '../dataGridCell/GridEditFileCell'
 import { useParams } from 'react-router-dom'
@@ -64,7 +64,7 @@ export const EventFilesTab: React.FC = () => {
     [numericEventId],
   )
 
-  const columns: any = [
+  const columns: EditableColumn<FileRow>[] = [
     {
       ...fileColumnType,
       field: 'file_name',
@@ -119,9 +119,7 @@ export const EventFilesTab: React.FC = () => {
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
       isRowEditable={isRowEditable}
-      isCellEditable={(params) =>
-        params.field !== 'file_name' || (params.row.isNew && params.field == 'file_name')
-      }
+      isCellEditable={(params) => params.field !== 'file_name' || Boolean(params.row.isNew)}
       readOnly={readOnly}
     />
   )

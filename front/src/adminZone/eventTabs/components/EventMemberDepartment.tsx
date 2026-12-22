@@ -1,4 +1,4 @@
-import { handleAsync } from '../../../utils/asyncAction'
+import { handleAsync, notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useMemo, useState } from 'react'
 import {
@@ -9,14 +9,18 @@ import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { EditableTable } from '../../EditableTable'
 import { useFetchEventMemberList } from '../../../queries/event'
-import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
+import {
+  SelectEditInputCell,
+  type DictionarySelectionCallback,
+} from '../../dataGridCell/SelectEditInputCell'
 import Grid from '@mui/material/Grid'
 import {
   DataGrid,
   GridEditInputCell,
   Toolbar,
   type GridRowModesModel,
-  type GridCellParams,
+  type GridColDef,
+  type GridRenderEditCellParams,
   type GridRowSelectionModel,
 } from '@mui/x-data-grid'
 import { Button, Select, MenuItem } from '@mui/material'
@@ -26,15 +30,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { red } from '@mui/material/colors'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
-import type { EventMemberItem, DepartmentItem } from '../../../types/api'
-
-interface DepartmentForMemberItem extends DepartmentItem {
-  depart_tip?: string
-  depart_name?: string
-  depart_dates?: string
-  depart_datef?: string
-  depart_plans?: Record<string, string>
-}
+import type { EventMemberItem } from '../../../types/api'
 
 interface MemberRow extends EventMemberItem {
   allDaysWithDept?: boolean
@@ -114,27 +110,23 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
     [eventId, selectedMember],
   )
 
-  const selectCallback = useCallback(
-    (
-      id: number | string,
-      row: Record<string, unknown>,
-      apiRef: any,
-      newValue: { item: DepartmentForMemberItem } | null,
-    ) => {
-      if (newValue) {
-        const selectedDeptAndDayPlan =
-          newValue.item.depart_plans?.[String((row as { membd_date?: string }).membd_date)]
-        apiRef.setEditCellValue({
-          id,
-          field: 'depart_plan',
-          value: selectedDeptAndDayPlan || '',
-        })
-      }
-    },
-    [],
-  )
+  const selectCallback: DictionarySelectionCallback = (id, row, api, option) => {
+    const plans = option?.item.depart_plans
+    const date = row.membd_date
+    if (typeof plans !== 'object' || plans === null || typeof date !== 'string') return
+    const plan = (plans as Record<string, unknown>)[date]
+    Promise.resolve(
+      api.setEditCellValue({
+        id,
+        field: 'depart_plan',
+        value: typeof plan === 'string' ? plan : '',
+      }),
+    ).catch(notifyRequestError)
+  }
 
-  const renderDepartmentSelectEditCell = (params: GridCellParams) => {
+  const renderDepartmentSelectEditCell = (
+    params: GridRenderEditCellParams<DepartmentDateRow, unknown>,
+  ) => {
     const hookParams = {
       eventId,
       memberId: selectedMember,
@@ -148,16 +140,16 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
         hasFocus={false}
         dictionaryName='department'
         nameField='membd_dep'
-        hook={useFetchEventDepartmentListForMember as any}
+        hook={useFetchEventDepartmentListForMember}
         hookParams={hookParams}
         secondarySource='date'
-        selectCallback={selectCallback as any}
+        selectCallback={selectCallback}
         row={params.row}
       />
     )
   }
 
-  const columns = [
+  const columns: GridColDef<DepartmentDateRow, unknown>[] = [
     {
       ...dateColumnType,
       headerName: 'Дата',
@@ -176,24 +168,7 @@ export const EventMemberDepartment = ({ eventId }: { eventId: number | undefined
       headerName: 'Планы отделения',
       width: 250,
       editable: true,
-      renderEditCell: (props: GridCellParams) => {
-        return (
-          <GridEditInputCell
-            id={props.id}
-            field={props.field}
-            value={props.value}
-            row={props.row}
-            hasFocus={props.hasFocus}
-            cellMode={props.cellMode}
-            api={props.api}
-            tabIndex={props.tabIndex}
-            rowNode={props.rowNode as any}
-            colDef={props.colDef}
-            formattedValue={props.formattedValue}
-            isEditable={props.isEditable}
-          />
-        )
-      },
+      renderEditCell: (props) => <GridEditInputCell {...props} />,
     },
     { field: 'membd_dep', headerName: 'membd_dep', width: 0, editable: true },
     { field: 'existedDept', headerName: 'existedDept', width: 0, editable: true },

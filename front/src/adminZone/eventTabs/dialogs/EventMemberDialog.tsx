@@ -13,7 +13,7 @@ import {
 } from '@mui/material'
 import React, { type ChangeEvent } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
-import { useForm, Controller, type FieldValues } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
 import { useFetchMemberList } from '../../../queries/member'
@@ -28,7 +28,7 @@ interface EventMemberDialogProps {
   editingItem?: EventMemberItem | null
 }
 
-interface EventMemberFormData extends FieldValues {
+interface EventMemberFormData {
   fio: string
   eventmemb_memb: string | number
   eventmemb_dates: string
@@ -42,23 +42,27 @@ interface EventMemberFormData extends FieldValues {
   med_file: FileList | null
 }
 
-const validationSchema = Yup.object<EventMemberFormData>({
+const validationSchema = Yup.object({
   fio: Yup.string().required('Поле обязательно для заполнения'),
+  eventmemb_memb: Yup.mixed<string | number>().defined(),
   eventmemb_dates: Yup.string().required('Поле обязательно для заполнения'),
-  eventmemb_datef: Yup.string()
-    .required('Поле обязательно для заполнения')
-    .test({
-      name: 'datef-after-dates',
-      exclusive: false,
-      params: {},
+  eventmemb_datef: Yup.string().required('Поле обязательно для заполнения'),
+  eventmemb_nstrah: Yup.boolean().defined(),
+  eventmemb_nmed: Yup.boolean().defined(),
+  eventmemb_role: Yup.string().defined(),
+  eventmemb_pred: Yup.number().defined(),
+  eventmemb_gen: Yup.boolean().defined(),
+  strah_file: Yup.mixed<FileList>().nullable().defined(),
+  med_file: Yup.mixed<FileList>().nullable().defined(),
+}).test('datef-after-dates', (values, context) => {
+  if (!values.eventmemb_dates || !values.eventmemb_datef) return true
+  return (
+    new Date(values.eventmemb_datef) >= new Date(values.eventmemb_dates) ||
+    context.createError({
+      path: 'eventmemb_datef',
       message: 'Дата выезда не может быть раньше даты заезда',
-      test: (value, context) => {
-        if (value && context.parent.eventmemb_dates) {
-          return new Date(value) >= new Date(context.parent.eventmemb_dates)
-        }
-        return true
-      },
-    }),
+    })
+  )
 })
 
 const defaultValues: Omit<EventMemberFormData, 'strah_file' | 'med_file'> = {
@@ -89,9 +93,9 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
     setValue,
     formState: { errors, isSubmitting },
     reset,
-  } = useForm({
-    defaultValues: { ...defaultValues, strah_file: null, med_file: null } as any,
-    resolver: yupResolver(validationSchema) as any,
+  } = useForm<EventMemberFormData>({
+    defaultValues: { ...defaultValues, strah_file: null, med_file: null },
+    resolver: yupResolver(validationSchema),
   })
 
   const { data: members } = useFetchMemberList() as {
@@ -113,7 +117,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
           eventmemb_gen: !!editingItem.eventmemb_gen,
           strah_file: null,
           med_file: null,
-        } as any)
+        })
       } else {
         reset({ ...defaultValues, strah_file: null, med_file: null })
       }
@@ -183,7 +187,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleAsync(handleSubmit(onSubmit as any))}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit))}>
         <DialogContent>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -198,7 +202,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                   fullWidth
                   {...field}
                   error={!!errors.fio}
-                  helperText={errors.fio?.message as any}
+                  helperText={errors.fio?.message}
                   onChange={(e) => {
                     const selectedMember = members?.find((m) => m.fio === e.target.value)
                     setValue('eventmemb_memb', selectedMember?.id || '')
@@ -242,7 +246,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                   InputLabelProps={{ shrink: true }}
                   {...field}
                   error={!!errors.eventmemb_dates}
-                  helperText={errors.eventmemb_dates?.message as any}
+                  helperText={errors.eventmemb_dates?.message}
                   onChange={field.onChange}
                 />
               )}
@@ -263,7 +267,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                   InputLabelProps={{ shrink: true }}
                   {...field}
                   error={!!errors.eventmemb_datef}
-                  helperText={errors.eventmemb_datef?.message as any}
+                  helperText={errors.eventmemb_datef?.message}
                   onChange={field.onChange}
                 />
               )}
@@ -283,7 +287,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                   fullWidth
                   {...field}
                   error={!!errors.eventmemb_role}
-                  helperText={errors.eventmemb_role?.message as any}
+                  helperText={errors.eventmemb_role?.message}
                   onChange={field.onChange}
                 >
                   {['Участник', 'Инструктор', 'Стажёр', 'Турист', 'Спортсмен'].map((role) => (
@@ -322,7 +326,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <input
                     type='checkbox'
-                    checked={field.value as boolean}
+                    checked={field.value}
                     onChange={field.onChange}
                     style={{ width: 20, height: 20, cursor: 'pointer' }}
                   />
@@ -340,7 +344,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <input
                     type='checkbox'
-                    checked={field.value as boolean}
+                    checked={field.value}
                     onChange={field.onChange}
                     style={{ width: 20, height: 20, cursor: 'pointer' }}
                   />
@@ -358,7 +362,7 @@ export const EventMemberDialog: React.FC<EventMemberDialogProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <input
                     type='checkbox'
-                    checked={field.value as boolean}
+                    checked={field.value}
                     onChange={field.onChange}
                     style={{ width: 20, height: 20, cursor: 'pointer' }}
                   />

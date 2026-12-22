@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -12,7 +13,7 @@ import { checkboxColumnType } from '../dataGridCell/GridEditCheckboxCell'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 import { ROUTE_COMP_ARRAY } from '../../constants'
 
-interface RouteDictionaryRow {
+interface RouteDictionaryRow extends Record<string, unknown> {
   rout_mount: string
   rout_desc: string
   rout_per: string
@@ -22,7 +23,7 @@ interface RouteDictionaryRow {
   rout_name: string
   mount_name: string
   rout_winter: number
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -71,7 +72,7 @@ export const RouteDictionaryTab = () => {
     return apiClient.post(`/api/routeDictionary/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (params: GridRenderEditCellParams<RouteDictionaryRow, unknown>) => {
     return (
       <EditCascadeSelectMenu
         {...params}
@@ -82,7 +83,7 @@ export const RouteDictionaryTab = () => {
     )
   }
 
-  const columns = [
+  const columns: GridColDef<RouteDictionaryRow, unknown>[] = [
     {
       field: 'mount_name',
       headerName: 'Вершина',
@@ -97,7 +98,7 @@ export const RouteDictionaryTab = () => {
       width: 80,
       editable: true,
       type: 'singleSelect',
-      valueOptions: ROUTE_COMP_ARRAY,
+      valueOptions: [...ROUTE_COMP_ARRAY],
     },
     {
       field: 'rout_tip',
@@ -148,12 +149,12 @@ export const RouteDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

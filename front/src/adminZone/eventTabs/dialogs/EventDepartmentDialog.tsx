@@ -13,7 +13,7 @@ import {
 } from '@mui/material'
 import React from 'react'
 import CloseIcon from '@mui/icons-material/Close'
-import { useForm, Controller, type FieldValues, useWatch } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as Yup from 'yup'
 import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
@@ -29,7 +29,7 @@ interface EventDepartmentDialogProps {
   editingItem?: DepartmentItem | null
 }
 
-interface DepartmentFormData extends FieldValues {
+interface DepartmentFormData {
   depart_tip: string
   depart_name: string
   depart_dates: string
@@ -38,36 +38,23 @@ interface DepartmentFormData extends FieldValues {
   depart_inst: string
 }
 
-const validationSchema = Yup.object<DepartmentFormData>({
+const validationSchema = Yup.object({
   depart_tip: Yup.string().required('Поле обязательно для заполнения'),
   depart_name: Yup.string().required('Поле обязательно для заполнения'),
   depart_dates: Yup.string().required('Поле обязательно для заполнения'),
   depart_datef: Yup.string().required('Поле обязательно для заполнения'),
+  inst_fio: Yup.string().defined(),
+  depart_inst: Yup.string().defined(),
+}).test('dates-order', (values, context) => {
+  if (!values.depart_dates || !values.depart_datef) return true
+  return (
+    new Date(values.depart_dates) <= new Date(values.depart_datef) ||
+    context.createError({
+      path: 'depart_datef',
+      message: 'Дата окончания не может быть меньше даты начала',
+    })
+  )
 })
-  .test({
-    name: 'dates-order',
-    exclusive: false,
-    params: {},
-    message: 'Дата начала не может быть больше даты окончания',
-    test: (value, context) => {
-      if (context.parent.depart_dates && context.parent.depart_datef) {
-        return new Date(context.parent.depart_dates) <= new Date(context.parent.depart_datef)
-      }
-      return true
-    },
-  })
-  .test({
-    name: 'dates-order-2',
-    exclusive: false,
-    params: {},
-    message: 'Дата окончания не может быть меньше даты начала',
-    test: (value, context) => {
-      if (context.parent.depart_dates && context.parent.depart_datef) {
-        return new Date(context.parent.depart_datef) >= new Date(context.parent.depart_dates)
-      }
-      return true
-    },
-  })
 
 const defaultValues: DepartmentFormData = {
   depart_tip: '',
@@ -93,9 +80,9 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
     setValue,
     formState: { errors, isSubmitting },
     reset,
-  } = useForm({
+  } = useForm<DepartmentFormData>({
     defaultValues,
-    resolver: yupResolver(validationSchema) as any,
+    resolver: yupResolver(validationSchema),
   })
 
   const departTip = useWatch({ control, name: 'depart_tip' })
@@ -172,7 +159,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <form onSubmit={handleAsync(handleSubmit(onSubmit as any))}>
+      <form onSubmit={handleAsync(handleSubmit(onSubmit))}>
         <DialogContent>
           <Box sx={{ mb: 2 }}>
             <Typography variant='subtitle2' sx={{ fontWeight: '600', mb: 0.5 }}>
@@ -187,7 +174,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
                   fullWidth
                   {...field}
                   error={!!errors.depart_tip}
-                  helperText={errors.depart_tip?.message as any}
+                  helperText={errors.depart_tip?.message}
                   onChange={field.onChange}
                 >
                   <MenuItem value='' disabled>
@@ -215,7 +202,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
                   fullWidth
                   {...field}
                   error={!!errors.depart_name}
-                  helperText={errors.depart_name?.message as any}
+                  helperText={errors.depart_name?.message}
                   onChange={field.onChange}
                 />
               )}
@@ -236,7 +223,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
                   InputLabelProps={{ shrink: true }}
                   {...field}
                   error={!!errors.depart_dates}
-                  helperText={errors.depart_dates?.message as any}
+                  helperText={errors.depart_dates?.message}
                   onChange={field.onChange}
                 />
               )}
@@ -257,7 +244,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
                   InputLabelProps={{ shrink: true }}
                   {...field}
                   error={!!errors.depart_datef}
-                  helperText={errors.depart_datef?.message as any}
+                  helperText={errors.depart_datef?.message}
                   onChange={field.onChange}
                 />
               )}
@@ -277,7 +264,7 @@ export const EventDepartmentDialog: React.FC<EventDepartmentDialogProps> = ({
                   fullWidth
                   {...field}
                   error={!!errors.inst_fio}
-                  helperText={errors.inst_fio?.message as any}
+                  helperText={errors.inst_fio?.message}
                   onChange={(e) => {
                     const selectedMember = members?.find((m) => m.fio === e.target.value)
                     setValue('depart_inst', String(selectedMember?.id || ''))

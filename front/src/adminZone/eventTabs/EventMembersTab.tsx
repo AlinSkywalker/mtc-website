@@ -1,10 +1,11 @@
+import type { GridRenderEditCellParams, GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { useFetchEventMemberList } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../EditableTable'
+import { EditableTable, type EditableColumn } from '../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { useFetchMemberList } from '../../queries/member'
@@ -20,7 +21,6 @@ import { red } from '@mui/material/colors'
 import { fileColumnType } from '../dataGridCell/GridEditFileCell'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import type { EventMemberItem } from '../../types/api'
-import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 
 interface EventMemberRow extends EventMemberItem {
   alerts?: string[]
@@ -101,7 +101,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     [numericEventId],
   )
 
-  const renderSelectEditCell = (params: GridCellParams) => {
+  const renderSelectEditCell = (params: GridCellParams<EventMemberRow, unknown>) => {
     const pickMap = {
       gender: 'gender',
       tel_1: 'tel_1',
@@ -115,7 +115,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
         {...params}
         dictionaryName='members'
         nameField='eventmemb_memb'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         pickMap={pickMap}
         secondarySource='alprazr'
         secondarySourceArray={['alprazr', 'skali', 'ledu']}
@@ -125,8 +125,8 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
   const handleClickName = (id: number) => () => {
     void navigate(`/crm/member/${id}`)
   }
-  const renderLink = (params: { value: string; row: { eventmemb_memb?: number } }) => {
-    const link = params.value ?? ''
+  const renderLink = (params: GridCellParams<EventMemberRow, unknown>) => {
+    const link = typeof params.value === 'string' ? params.value : ''
     if (!isAdmin) return link
     return (
       <Link onClick={handleClickName(params.row.eventmemb_memb ?? 0)} sx={{ cursor: 'pointer' }}>
@@ -134,8 +134,10 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       </Link>
     )
   }
-  const renderAlerts = (params: { value: string[] }) => {
-    const alerts = params.value ?? []
+  const renderAlerts = (params: GridCellParams<EventMemberRow, unknown>) => {
+    const alerts = Array.isArray(params.value)
+      ? params.value.filter((value): value is string => typeof value === 'string')
+      : []
     if (alerts.length !== 0) {
       const tooltipText = alerts.join(';\r\n')
       return (
@@ -146,11 +148,11 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
         </Tooltip>
       )
     } else {
-      return params.value
+      return null
     }
   }
 
-  const columns: any = [
+  const columns: EditableColumn<EventMemberRow>[] = [
     {
       field: 'alerts',
       renderCell: renderAlerts,
@@ -244,7 +246,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Пол',
       width: 80,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<EventMemberRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -253,7 +255,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Телефон',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<EventMemberRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -262,7 +264,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'email',
       width: 150,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<EventMemberRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -271,7 +273,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       headerName: 'Разряд',
       width: 80,
       editable: false,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<EventMemberRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -301,7 +303,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
     },
   ]
   const fieldToFocus = 'fio'
-  const columnVisibilityModel: any = !isAdmin
+  const columnVisibilityModel: Record<string, boolean> = !isAdmin
     ? {
         eventmemb_memb: false,
         med_file: false,
@@ -357,9 +359,7 @@ export const EventMembersTab: React.FC<{ eventId: number | string | undefined }>
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params) =>
-        params.field !== 'fio' || (params.row.isNew && params.field == 'fio')
-      }
+      isCellEditable={(params) => params.field !== 'fio' || Boolean(params.row.isNew)}
       readOnly={readOnly}
     />
   )

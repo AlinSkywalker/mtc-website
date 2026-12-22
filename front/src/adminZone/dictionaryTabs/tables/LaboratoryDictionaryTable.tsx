@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -10,14 +11,14 @@ import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 
-interface LaboratoryDictionaryRow {
+interface LaboratoryDictionaryRow extends Record<string, unknown> {
   laba_rai: string
   laba_desk: string
   laba_name: string
   rai_name: string
   region_name?: string
   rai_reg?: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -65,13 +66,13 @@ export const LaboratoryDictionaryTable = ({
     return apiClient.post(`/api/laboratoryDictionary/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params: any) => {
-    return (
-      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='laba_rai' />
-    )
+  const renderSelectEditCell = (
+    params: GridRenderEditCellParams<LaboratoryDictionaryRow, unknown>,
+  ) => {
+    return <DistrictSelectMenu {...params} nameField='laba_rai' />
   }
 
-  const columns = [
+  const columns: GridColDef<LaboratoryDictionaryRow, unknown>[] = [
     { field: 'laba_name', headerName: 'Название', width: 250, editable: true },
     {
       field: 'laba_desk',
@@ -108,12 +109,12 @@ export const LaboratoryDictionaryTable = ({
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

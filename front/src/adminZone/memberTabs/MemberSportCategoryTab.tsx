@@ -1,3 +1,4 @@
+import type { GridRowModesModel, GridColDef, GridRowId } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
@@ -11,7 +12,6 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { MobileMemberSportCategoryTab } from './mobileTabs/MobileMemberSportCategoryTab'
 import type { MemberSportCategoryItem } from '../../types/api'
-import type { GridColDef, GridRowId } from '@mui/x-data-grid'
 
 interface SportCategoryRow extends MemberSportCategoryItem {
   isNew?: boolean
@@ -43,7 +43,7 @@ export const MemberSportCategoryTab: React.FC<MemberSportCategoryTabProps> = ({ 
   const { isLoading, data } = useFetchMemberSportCategoryList(memberId ?? 0)
 
   const [rows, setRows] = useEditableRows<SportCategoryRow>(data as SportCategoryRow[] | undefined)
-  const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleSaveNewItem = (data: SportCategoryRow) => {
     const { id, isNew, ...postedData } = data
@@ -67,7 +67,7 @@ export const MemberSportCategoryTab: React.FC<MemberSportCategoryTabProps> = ({ 
     [memberId],
   )
 
-  const columns: GridColDef<SportCategoryRow>[] = [
+  const columns: GridColDef<SportCategoryRow, unknown>[] = [
     {
       field: 'type',
       headerName: 'Тип',

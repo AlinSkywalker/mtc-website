@@ -4,7 +4,7 @@ import React, { useCallback, useState } from 'react'
 import { useFetchEventContractorList, useFetchContractorForEvent } from '../../queries/event'
 import apiClient from '../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../EditableTable'
+import { EditableTable, type EditableColumn } from '../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
@@ -58,7 +58,7 @@ export const EventContractorTab: React.FC = () => {
     [numericEventId],
   )
 
-  const renderSelectEditCell = (params: GridCellParams) => {
+  const renderSelectEditCell = (params: GridCellParams<ContractorRow, unknown>) => {
     const hookParams = {
       eventId: numericEventId,
     }
@@ -67,14 +67,14 @@ export const EventContractorTab: React.FC = () => {
         {...params}
         dictionaryName='contractorDictionary'
         nameField='contractor'
-        hook={useFetchContractorForEvent as any}
+        hook={useFetchContractorForEvent}
         secondarySource='cont_desc'
         hookParams={hookParams}
       />
     )
   }
 
-  const columns: any = [
+  const columns: EditableColumn<ContractorRow>[] = [
     {
       field: 'cont_fio',
       headerName: 'ФИО контрагента',
@@ -158,9 +158,7 @@ export const EventContractorTab: React.FC = () => {
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params) =>
-        params.field !== 'cont_fio' || (params.row.isNew && params.field == 'cont_fio')
-      }
+      isCellEditable={(params) => params.field !== 'cont_fio' || Boolean(params.row.isNew)}
     />
   )
 }

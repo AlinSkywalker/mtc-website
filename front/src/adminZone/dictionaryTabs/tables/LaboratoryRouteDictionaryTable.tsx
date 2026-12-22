@@ -1,3 +1,4 @@
+import type { GridColDef } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -9,14 +10,14 @@ import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 
-interface LaboratoryRouteDictionaryRow {
+interface LaboratoryRouteDictionaryRow extends Record<string, unknown> {
   labatr_name: string
   labatr_typ: string
   labatr_sl: string
   labatr_dl: number
   labatr_kolb: number
   labatr_desk: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -58,7 +59,7 @@ export const LaboratoryRouteDictionaryTable = ({
     const { id, isNew, ...postedData } = data
     return apiClient.put('/api/laboratoryRouteDictionary', {
       ...postedData,
-      labatr_lab: selectedLaboratory as any,
+      labatr_lab: selectedLaboratory,
     })
   }
 
@@ -78,7 +79,7 @@ export const LaboratoryRouteDictionaryTable = ({
     return apiClient.post(`/api/laboratoryRouteDictionary/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: GridColDef<LaboratoryRouteDictionaryRow, unknown>[] = [
     { field: 'labatr_name', headerName: 'Наименование', width: 250, editable: true },
     {
       field: 'labatr_typ',
@@ -94,7 +95,7 @@ export const LaboratoryRouteDictionaryTable = ({
       width: 100,
       editable: true,
       type: 'singleSelect',
-      valueOptions: ({ row }: { row: LaboratoryRouteDictionaryRow }) => {
+      valueOptions: ({ row }) => {
         if (!row) {
           return []
         }
@@ -176,12 +177,12 @@ export const LaboratoryRouteDictionaryTable = ({
   return (
     <>
       <EditableTable
-        rows={rows as any}
-        setRows={setRows as any}
+        rows={rows}
+        setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
-        columns={columns as any}
-        processRowUpdate={processRowUpdate as any}
+        columns={columns}
+        processRowUpdate={processRowUpdate}
         fieldToFocus={fieldToFocus}
         columnVisibilityModel={columnVisibilityModel}
         defaultItem={defaultItem}

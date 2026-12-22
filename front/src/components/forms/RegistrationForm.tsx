@@ -1,3 +1,4 @@
+import { ActivitySharingCheckbox } from '../../publicZone/profile/ActivitySharingCheckbox'
 import { handleAsync } from '../../utils/asyncAction'
 import { Field } from './Field'
 import { PasswordInput } from './PasswordInput'
@@ -11,7 +12,7 @@ import * as Yup from 'yup'
 import PhoneInput from 'react-phone-number-input/input'
 import { useAuth } from '../../hooks/useAuth'
 import { useFetchCityDictionaryList } from '../../queries/dictionary'
-import type { CityItem } from '../../types/api'
+import type { AuthResponse, CityItem } from '../../types/api'
 import apiClient from '../../api/api'
 import { Button } from '../ui/button'
 import { CalendarIcon } from './CalendarIcon'
@@ -23,7 +24,7 @@ const schema = Yup.object({
   email: Yup.string().trim().email('Введите корректный адрес электронной почты').required(required),
   fio: Yup.string()
     .trim()
-    .transform((value) => value?.replace(/\s+/g, ' '))
+    .transform((value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ') : value))
     .required(required),
   tel_1: Yup.string().required(required),
   date_birth: Yup.date()
@@ -40,6 +41,7 @@ const schema = Yup.object({
   password_repeat: Yup.string()
     .required(required)
     .oneOf([Yup.ref('password')], 'Пароли не совпадают'),
+  share_activity: Yup.boolean().defined(),
   personal_data_consent: Yup.boolean()
     .defined()
     .oneOf([true], 'Подтвердите согласие на обработку данных'),
@@ -56,6 +58,7 @@ const defaultValues: Values = {
   password: '',
   password_repeat: '',
   personal_data_consent: false,
+  share_activity: false,
 }
 
 export function RegistrationForm() {
@@ -72,7 +75,7 @@ export function RegistrationForm() {
   const submit = handleSubmit(async (values) => {
     if (!values.date_birth) return
     try {
-      const { data } = await apiClient.post('/api/register', {
+      const { data } = await apiClient.post<AuthResponse>('/api/register', {
         ...values,
         date_birth: format(values.date_birth, 'yyyy-MM-dd'),
       })
@@ -101,7 +104,7 @@ export function RegistrationForm() {
     <form
       noValidate
       onSubmit={handleAsync(submit)}
-      className='reg-card flex flex-col gap-[18px] rounded-lg bg-white px-4 py-5 md:gap-5 md:px-8 md:py-7'
+      className='reg-card signup-card flex flex-col gap-[18px] rounded-lg bg-white px-4 py-5 md:gap-5 md:px-8 md:py-7'
     >
       <section className='reg-section'>
         <h2>Контактные данные</h2>
@@ -219,8 +222,15 @@ export function RegistrationForm() {
                 onChange={(_, city) =>
                   field.onChange(city ? { id: city.id, name_city: city.name_city } : null)
                 }
-                renderOption={({ key, ...props }, city) => (
-                  <li key={city.id} {...props}>
+                getOptionKey={(city) => city.id}
+                renderOption={(
+                  { key, ...props }: React.HTMLAttributes<HTMLLIElement> & { key?: unknown },
+                  city,
+                ) => (
+                  <li
+                    key={typeof key === 'string' || typeof key === 'number' ? key : city.id}
+                    {...props}
+                  >
                     <div>
                       {city.name_city}
                       <div className='text-xs text-muted-foreground'>
@@ -272,6 +282,7 @@ export function RegistrationForm() {
             </Link>
           </span>
         </label>
+        <ActivitySharingCheckbox {...register('share_activity')} />
         {errors.root?.server && (
           <div role='alert' className='text-destructive'>
             {errors.root.server.message}

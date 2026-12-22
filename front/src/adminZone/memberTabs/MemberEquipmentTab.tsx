@@ -1,3 +1,9 @@
+import type {
+  GridRenderEditCellParams,
+  GridRowModesModel,
+  GridColDef,
+  GridRowId,
+} from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
@@ -12,7 +18,6 @@ import { useFetchEquipmentTypeList, useFetchStorageList } from '../../queries/eq
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import { checkboxColumnType } from '../dataGridCell/GridEditCheckboxCell'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
-import type { GridColDef, GridRowId } from '@mui/x-data-grid'
 import { EquipmentItem } from '../../types/api'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -50,7 +55,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
   const { isLoading, data } = useFetchMemberEquipmentList(memberId ?? 0)
 
   const [rows, setRows] = useEditableRows<EquipmentItemRow>(data as EquipmentItemRow[] | undefined)
-  const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleSaveNewItem = (data: EquipmentItemRow) => {
     const { id, isNew, ...postedData } = data
@@ -72,7 +77,9 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     [memberId],
   )
 
-  const renderEquipmentTypeSelectEditCell = (params: any) => {
+  const renderEquipmentTypeSelectEditCell = (
+    params: GridRenderEditCellParams<EquipmentItemRow, unknown>,
+  ) => {
     return (
       <SelectEditInputCell
         {...params}
@@ -82,7 +89,9 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
       />
     )
   }
-  const renderStorageSelectEditCell = (params: any) => {
+  const renderStorageSelectEditCell = (
+    params: GridRenderEditCellParams<EquipmentItemRow, unknown>,
+  ) => {
     return (
       <SelectEditInputCell
         {...params}
@@ -93,7 +102,7 @@ export const MemberEquipmentTab: React.FC<MemberEquipmentTabProps> = ({ memberId
     )
   }
 
-  const columns: GridColDef<EquipmentItemRow>[] = [
+  const columns: GridColDef<EquipmentItemRow, unknown>[] = [
     {
       field: 'stor_name',
       headerName: 'Склад',

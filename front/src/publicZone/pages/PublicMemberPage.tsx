@@ -26,7 +26,7 @@ export function PublicMemberPage() {
   const query = usePublicMember(validId ? memberId : null)
   const [activeTab, setActiveTab] = useState('ascents')
   const member = query.data
-  const tabs = getProfileTabs(undefined, member)
+  const tabs = member?.share_activity ? getProfileTabs(undefined, member) : []
 
   if (!validId || (isAxiosError(query.error) && query.error.response?.status === 404)) {
     return <NotFoundPage />
@@ -65,37 +65,41 @@ export function PublicMemberPage() {
                 {member.fio}
               </h1>
             </header>
-            <TabContext value={activeTab}>
-              <Tabs
-                value={activeTab}
-                onChange={(_, value: string) => setActiveTab(value)}
-                aria-label='Разделы карточки участника'
-                className='profile-tabs'
-                variant='scrollable'
-                scrollButtons={false}
-              >
+            {member.share_activity ? (
+              <TabContext value={activeTab}>
+                <Tabs
+                  value={activeTab}
+                  onChange={(_, value: string) => setActiveTab(value)}
+                  aria-label='Разделы карточки участника'
+                  className='profile-tabs'
+                  variant='scrollable'
+                  scrollButtons={false}
+                >
+                  {tabs.map((tab) => (
+                    <Tab
+                      key={tab.name}
+                      value={tab.name}
+                      label={tab.label}
+                      id={`public-member-tab-${tab.name}`}
+                      aria-controls={`public-member-panel-${tab.name}`}
+                    />
+                  ))}
+                </Tabs>
                 {tabs.map((tab) => (
-                  <Tab
+                  <TabPanel
                     key={tab.name}
                     value={tab.name}
-                    label={tab.label}
-                    id={`public-member-tab-${tab.name}`}
-                    aria-controls={`public-member-panel-${tab.name}`}
-                  />
+                    id={`public-member-panel-${tab.name}`}
+                    aria-labelledby={`public-member-tab-${tab.name}`}
+                    sx={{ p: '16px 0' }}
+                  >
+                    {tab.component}
+                  </TabPanel>
                 ))}
-              </Tabs>
-              {tabs.map((tab) => (
-                <TabPanel
-                  key={tab.name}
-                  value={tab.name}
-                  id={`public-member-panel-${tab.name}`}
-                  aria-labelledby={`public-member-tab-${tab.name}`}
-                  sx={{ p: '16px 0' }}
-                >
-                  {tab.component}
-                </TabPanel>
-              ))}
-            </TabContext>
+              </TabContext>
+            ) : (
+              <Status empty='Пользователь скрыл свои данные' />
+            )}
           </>
         )}
       </div>

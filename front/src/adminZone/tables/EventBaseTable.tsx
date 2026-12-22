@@ -48,7 +48,7 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
     return apiClient.put(`/api/eventList/${eventId}/eventBase`, { ...postedData, event_m: eventId })
   }
 
-  const handleDeleteItem = (id: number) => () => {
+  const handleDeleteItem = (id: string | number) => () => {
     apiClient
       .delete(`/api/eventList/${eventId}/eventBase/${id}`)
       .then(() => queryClient.invalidateQueries({ queryKey: ['event', eventId, 'eventBase'] }))
@@ -63,7 +63,7 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
     [eventId],
   )
 
-  const renderSelectEditCell = (params: GridCellParams) => {
+  const renderSelectEditCell = (params: GridCellParams<EventBaseRow, unknown>) => {
     const hookParams = {
       eventId,
     }
@@ -72,14 +72,14 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
         {...params}
         dictionaryName='baseDictionary'
         nameField='base_m'
-        hook={useFetchBaseForEvent as any}
+        hook={useFetchBaseForEvent}
         hookParams={hookParams}
         value={params.value}
       />
     )
   }
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<EventBaseRow, unknown>[] = [
     {
       field: 'base_name',
       headerName: 'База',
@@ -117,7 +117,7 @@ export const EventBaseTable: React.FC<EventBaseTableProps> = ({ eventId, readOnl
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}
       isLoading={isLoading}
-      handleDeleteItem={handleDeleteItem as any}
+      handleDeleteItem={handleDeleteItem}
       height={String(221)}
       className='eventBaseTable'
       isRowEditable={isRowEditable}

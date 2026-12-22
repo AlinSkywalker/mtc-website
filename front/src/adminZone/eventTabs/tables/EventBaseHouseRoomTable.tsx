@@ -1,3 +1,4 @@
+import type { GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
@@ -8,12 +9,12 @@ import {
 } from '../../../queries/eventBase'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../../EditableTable'
+import { EditableTable, type EditableColumn } from '../../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { EventBaseHouseRoomItem } from '../../../types/api'
-import { GridRowModesModel, GridRowId, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid'
+import { GridRowModesModel, GridRowId, GridRowSelectionModel } from '@mui/x-data-grid'
 
 interface EventBaseHouseRoomTableProps {
   eventId: number | undefined | null
@@ -66,8 +67,9 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
     [eventId],
   )
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderSelectHouseEditCell = (params: any) => {
+  const renderSelectHouseEditCell = (
+    params: GridRenderEditCellParams<ExtendedBaseHouseRoomItem, unknown>,
+  ) => {
     const hookParams = {
       eventId,
     }
@@ -76,18 +78,19 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
         {...params}
         dictionaryName='baseHouseDictionary'
         nameField='basehouse_id'
-        hook={useFetchBaseHouseForEvent as any}
+        hook={useFetchBaseHouseForEvent}
         hookParams={hookParams}
         secondarySource='base_name'
       />
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedBaseHouseRoomItem, unknown>,
+  ) => {
     const hookParams = {
       eventId,
-      houseId: (params.row as ExtendedBaseHouseRoomItem).basehouse_id,
+      houseId: params.row.basehouse_id,
     }
     const pickMap = {
       basenom_mest: 'basenom_mest',
@@ -97,7 +100,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
         {...params}
         dictionaryName='baseHouseRoomDictionary'
         nameField='basefd'
-        hook={useFetchBaseHouseRoomForEvent as any}
+        hook={useFetchBaseHouseRoomForEvent}
         hookParams={hookParams}
         secondarySource='basefd_name'
         secondarySourceArray={['base_name', 'basefd_name']}
@@ -106,7 +109,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
     )
   }
 
-  const columns = [
+  const columns: EditableColumn<ExtendedBaseHouseRoomItem>[] = [
     {
       field: 'basefd_name',
       headerName: 'Дом',
@@ -166,7 +169,7 @@ export const EventBaseHouseRoomTable: React.FC<EventBaseHouseRoomTableProps> = (
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as GridColDef[]}
+      columns={columns}
       processRowUpdate={processRowUpdate}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={{ basenom_name: '', date_st: '', date_f: '' }}

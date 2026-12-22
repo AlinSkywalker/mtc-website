@@ -1,3 +1,9 @@
+import type {
+  GridRenderEditCellParams,
+  GridRowModesModel,
+  GridRowId,
+  GridColDef,
+} from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
@@ -17,7 +23,6 @@ import {
 } from '../../queries/dictionary'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 import type { MemberLabaAscentItem } from '../../types/api'
-import type { GridRowId, GridColDef } from '@mui/x-data-grid'
 
 interface LabaAscentRow extends MemberLabaAscentItem {
   isNew?: boolean
@@ -50,7 +55,7 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
   const { isLoading, data } = useFetchMemberLabaAscentList(memberId ?? 0)
 
   const [rows, setRows] = useEditableRows<LabaAscentRow>(data as LabaAscentRow[] | undefined)
-  const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleSaveNewItem = (data: LabaAscentRow) => {
     const { id, isNew, ...postedData } = data
@@ -72,7 +77,7 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
     [memberId],
   )
 
-  const renderLabaSelectEditCell = (params: any) => {
+  const renderLabaSelectEditCell = (params: GridRenderEditCellParams<LabaAscentRow, unknown>) => {
     return (
       <SelectEditInputCell
         {...params}
@@ -83,8 +88,13 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
       />
     )
   }
-  const renderLabaRouteSelectEditCell = (params: any) => {
-    const hookParams = { laboratoryId: params.row.laba_id }
+  const renderLabaRouteSelectEditCell = (
+    params: GridRenderEditCellParams<LabaAscentRow, unknown>,
+  ) => {
+    const labId = params.row.laba_id
+    const hookParams = {
+      laboratoryId: typeof labId === 'number' || typeof labId === 'string' ? Number(labId) : null,
+    }
     return (
       <SelectEditInputCell
         {...params}
@@ -97,7 +107,7 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
     )
   }
 
-  const columns: GridColDef<LabaAscentRow>[] = [
+  const columns: GridColDef<LabaAscentRow, unknown>[] = [
     {
       ...dateColumnType,
       field: 'ascent_date',
@@ -124,7 +134,7 @@ export const MemberLabaAscentTab: React.FC<MemberLabaAscentTabProps> = ({ member
       headerName: 'Сложность',
       width: 100,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<LabaAscentRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },

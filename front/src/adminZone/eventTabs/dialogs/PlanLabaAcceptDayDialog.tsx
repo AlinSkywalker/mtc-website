@@ -1,15 +1,6 @@
 import { notifyRequestError } from '../../../utils/asyncAction'
 import CloseIcon from '@mui/icons-material/Close'
-import {
-  Button,
-  Checkbox,
-  FormControl,
-  Grid,
-  MenuItem,
-  Select,
-  type SelectChangeEvent,
-  Typography,
-} from '@mui/material'
+import { Button, Checkbox, FormControl, Grid, MenuItem, Select, Typography } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
@@ -44,9 +35,7 @@ interface RouteState {
   member_id: number
 }
 
-interface MemberRoutes {
-  [routeId: number]: RouteState
-}
+type MemberRoutes = Record<number, RouteState>
 
 const emptyRowSelection: GridRowSelectionModel = {
   type: 'include',
@@ -94,7 +83,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
       typeof item.member_id === 'number' ? [{ ...item, id: item.member_id }] : [],
     ) ?? []
 
-  const loadedResults = useMemo(() => {
+  const loadedResults = useMemo<Record<number, MemberRoutes>>(() => {
     const labRoutes = laboratoryRouteData
     const members = selectedDateDepartmentMembers
     const labAscents = selectedDateDepartmentLabaAscents
@@ -159,11 +148,11 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
 
   const handleAcceptDay = (withAccept: boolean) => () => {
     const data: { id: number; done: boolean; ascent_member?: number; laba_route?: number }[] = []
-    Object.entries(state).forEach(([memberId, routeObject]) => {
-      Object.values(routeObject)
+    Object.values<MemberRoutes>(state).forEach((routeObject) => {
+      Object.values<RouteState>(routeObject)
         .filter((route) => route.done)
         .forEach((route) => {
-          data.push({ ...route, ascent_member: memberId, laba_route: route.id })
+          data.push({ ...route, ascent_member: route.member_id, laba_route: route.id })
         })
     })
     if (!data.length) return
@@ -218,29 +207,18 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
     })
   }
 
-  const handleChangeMark =
-    (routeId: number) => (event: SelectChangeEvent, child: React.ReactNode) => {
-      setState((prevState) => {
-        const newState = { ...prevState }
-        const memberId = Number(selectedMember)
-        if (newState[memberId] && newState[memberId][routeId]) {
-          let newValue: string = 'Уверенно'
-          if (typeof child === 'string') {
-            newValue = child
-          } else if (typeof child === 'object' && child !== null && 'props' in child) {
-            newValue = (child as { props: { value: string } }).props.value
-          }
-          newState[memberId] = {
-            ...newState[memberId],
-            [routeId]: {
-              ...newState[memberId][routeId],
-              ascent_belay: newValue,
-            },
-          }
-        }
-        return newState
-      })
-    }
+  const handleChangeMark = (routeId: number, value: string) => {
+    setState((prevState) => {
+      const memberId = Number(selectedMember)
+      const routes = prevState[memberId]
+      const route = routes?.[routeId]
+      if (!route) return prevState
+      return {
+        ...prevState,
+        [memberId]: { ...routes, [routeId]: { ...route, ascent_belay: value } },
+      }
+    })
+  }
 
   const renderRouteItem = (routeItem: RouteState) => {
     return (
@@ -260,7 +238,7 @@ export const PlanLabaAcceptDayDialog: React.FC<PlanLabaAcceptDayDialogProps> = (
               labelId='demo-simple-select-label'
               id='demo-simple-select'
               value={routeItem.ascent_belay}
-              onChange={handleChangeMark(routeItem.id) as any}
+              onChange={(event) => handleChangeMark(routeItem.id, String(event.target.value))}
             >
               <MenuItem value={'Уверенно'}>Уверенно</MenuItem>
               <MenuItem value={'Не уверенно'}>Не уверенно</MenuItem>

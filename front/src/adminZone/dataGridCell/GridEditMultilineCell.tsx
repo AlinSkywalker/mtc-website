@@ -65,7 +65,7 @@ function EditTextarea({
               value={valueState}
               sx={{ textarea: { resize: 'both' }, width: '100%' }}
               onChange={handleChange}
-              inputRef={(ref) => setInputRef(ref)}
+              inputRef={(ref: HTMLInputElement | null) => setInputRef(ref)}
             />
           </Paper>
         </Popper>

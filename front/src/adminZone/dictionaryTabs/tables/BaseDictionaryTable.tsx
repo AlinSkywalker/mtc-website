@@ -1,3 +1,4 @@
+import type { GridColDef, GridCellParams, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -11,7 +12,7 @@ import { MultiValueSelectEditInputCell } from '../../dataGridCell/MultiValueSele
 import * as Yup from 'yup'
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 
-interface BaseDictionaryRow {
+interface BaseDictionaryRow extends Record<string, unknown> {
   base_rai: string
   rai_name: string
   base_name: string
@@ -24,7 +25,7 @@ interface BaseDictionaryRow {
   contr_name_list: string[]
   region_name?: string
   rai_reg?: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -76,7 +77,9 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
     return apiClient.post(`/api/baseDictionary/${id}`, postedData)
   }, [])
 
-  const renderContractorMultiValueEditCell = (params: any) => {
+  const renderContractorMultiValueEditCell = (
+    params: GridRenderEditCellParams<BaseDictionaryRow, unknown>,
+  ) => {
     return (
       <MultiValueSelectEditInputCell
         {...params}
@@ -88,13 +91,13 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
     )
   }
 
-  const renderDistrictSelectEditCell = (params: any) => {
-    return (
-      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='base_rai' />
-    )
+  const renderDistrictSelectEditCell = (
+    params: GridRenderEditCellParams<BaseDictionaryRow, unknown>,
+  ) => {
+    return <DistrictSelectMenu {...params} nameField='base_rai' />
   }
 
-  const columns = [
+  const columns: GridColDef<BaseDictionaryRow, unknown>[] = [
     { field: 'base_name', headerName: 'Название', width: 350, editable: true },
     {
       field: 'base_desc',
@@ -117,7 +120,7 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
       width: 350,
       editable: true,
       renderEditCell: renderContractorMultiValueEditCell,
-      renderCell: (params: any) => {
+      renderCell: (params: GridCellParams<BaseDictionaryRow, unknown>) => {
         const displayValue = params.row.cont_fio
         return <>{displayValue}</>
       },
@@ -169,12 +172,12 @@ export const BaseDictionaryTable = ({ onRowSelectionModelChange }: BaseDictionar
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

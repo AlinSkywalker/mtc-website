@@ -55,14 +55,14 @@ export const MembershipApplicationListTable = () => {
   )
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({})
 
-  const handleDeleteItem = (id: number) => () => {
+  const handleDeleteItem = (id: string | number) => () => {
     apiClient
       .delete(`/api/applicationList/${id}`)
       .then(() => queryClient.invalidateQueries({ queryKey: ['applicationList'] }))
       .catch(notifyRequestError)
   }
 
-  const renderMemberLink = (params: GridCellParams) => {
+  const renderMemberLink = (params: GridCellParams<MembershipApplicationRow, unknown>) => {
     const link = (params.value as string) ?? ''
 
     return (
@@ -90,7 +90,7 @@ export const MembershipApplicationListTable = () => {
 
   const handleConfirmPayment = (id: number) => () => submitApplicationAction(id, 'confirmPayment')
 
-  const renderAcceptButtonCell = (params: GridCellParams) => {
+  const renderAcceptButtonCell = (params: GridCellParams<MembershipApplicationRow, unknown>) => {
     const votingResults = params.row.voting_results as Record<number, string> | undefined
     if (!votingResults?.[memberId]) {
       return (
@@ -103,7 +103,7 @@ export const MembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleAsync(handleVote(params.row.id as number, 'yes'))}
+            onClick={handleAsync(handleVote(params.row.id, 'yes'))}
             sx={{ mr: 2 }}
             disabled={isVoting}
           >
@@ -112,7 +112,7 @@ export const MembershipApplicationListTable = () => {
           <Button
             size='small'
             variant='contained'
-            onClick={handleAsync(handleVote(params.row.id as number, 'no'))}
+            onClick={handleAsync(handleVote(params.row.id, 'no'))}
             disabled={isVoting}
           >
             ПРОТИВ
@@ -122,13 +122,15 @@ export const MembershipApplicationListTable = () => {
     }
   }
 
-  const renderConfirmPaymentButtonCell = (params: GridCellParams) => {
-    if ((params.row.payment_confirmed as number) !== 1 && isMainAdmin) {
+  const renderConfirmPaymentButtonCell = (
+    params: GridCellParams<MembershipApplicationRow, unknown>,
+  ) => {
+    if (params.row.payment_confirmed !== 1 && isMainAdmin) {
       return (
         <Button
           size='small'
           variant='contained'
-          onClick={handleAsync(handleConfirmPayment(params.row.id as number))}
+          onClick={handleAsync(handleConfirmPayment(params.row.id))}
           disabled={isVoting}
         >
           Подтвердить оплату
@@ -137,7 +139,7 @@ export const MembershipApplicationListTable = () => {
     }
   }
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<MembershipApplicationRow, unknown>[] = [
     {
       ...dateColumnType,
       field: 'created_date',
@@ -199,7 +201,7 @@ export const MembershipApplicationListTable = () => {
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}
       isLoading={isLoading}
-      handleDeleteItem={handleDeleteItem as any}
+      handleDeleteItem={handleDeleteItem}
       readOnly
     />
   )

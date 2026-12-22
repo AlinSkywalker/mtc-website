@@ -21,45 +21,6 @@ interface MappedDictItem {
   secondary: string
 }
 
-function mapDictionaryData(dictionaryName: string, dictionaryData: any[] = []): MappedDictItem[] {
-  return dictionaryData.map((item) => {
-    let itemName = ''
-    let parentId = ''
-    let secondary = ''
-    switch (dictionaryName) {
-      case 'regionDictionary':
-        itemName = String(item.region_name ?? '')
-        break
-      case 'districtDictionary':
-        parentId = String(item.rai_reg ?? '')
-        itemName = String(item.rai_name ?? '')
-        break
-      case 'summitDictionary':
-        parentId = String(item.mount_rai ?? '')
-        itemName = String(item.mount_name ?? '')
-        secondary = `${item.mount_height} м`
-        break
-      case 'routeDictionary':
-        parentId = String(item.rout_mount ?? '')
-        itemName = String(item.rout_name ?? '')
-        secondary = [item.rout_comp, item.rout_sup].filter(Boolean).join(', ')
-        break
-      case 'contractorDictionary':
-        itemName = String(item.cont_fio ?? '')
-        break
-      default:
-        itemName = ''
-        break
-    }
-    return {
-      id: String(item.id ?? ''),
-      name: itemName,
-      parentId,
-      secondary,
-    }
-  })
-}
-
 export function EditCascadeSelectMenu({
   id,
   row,
@@ -103,15 +64,32 @@ export function EditCascadeSelectMenu({
     returnType: 'arrayType',
   })
 
-  const regionMappedData = mapDictionaryData('regionDictionary', regionData)
-  const districtMappedData = mapDictionaryData('districtDictionary', districtData)
-  const summitMappedData = mapDictionaryData(
-    'summitDictionary',
-    fixedDistrict
-      ? summitData?.filter((item) => fixedDistrict.includes(item.mount_rai))
-      : summitData,
-  )
-  const routeMappedData = mapDictionaryData('routeDictionary', routeData)
+  const regionMappedData: MappedDictItem[] = (regionData ?? []).map((region) => ({
+    id: String(region.id),
+    name: region.region_name ?? '',
+    parentId: '',
+    secondary: '',
+  }))
+  const districtMappedData: MappedDictItem[] = (districtData ?? []).map((district) => ({
+    id: String(district.id),
+    name: district.rai_name ?? '',
+    parentId: String(district.rai_reg ?? ''),
+    secondary: '',
+  }))
+  const summitMappedData: MappedDictItem[] = (summitData ?? [])
+    .filter((summit) => !fixedDistrict || fixedDistrict.includes(summit.mount_rai))
+    .map((summit) => ({
+      id: String(summit.id),
+      name: summit.mount_name ?? '',
+      parentId: String(summit.mount_rai ?? ''),
+      secondary: summit.mount_height == null ? '' : `${summit.mount_height} м`,
+    }))
+  const routeMappedData: MappedDictItem[] = (routeData ?? []).map((route) => ({
+    id: String(route.id),
+    name: route.rout_name ?? '',
+    parentId: String(route.rout_mount ?? ''),
+    secondary: [route.rout_comp, route.rout_sup].filter(Boolean).join(', '),
+  }))
 
   const [regionAutocompleteValue, setRegionAutocompleteValue] = useState<MappedDictItem>({
     id: String(rai_reg ?? ''),

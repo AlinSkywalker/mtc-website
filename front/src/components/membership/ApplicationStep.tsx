@@ -16,7 +16,9 @@ export function ApplicationStep() {
     try {
       await apiClient.put('/api/membershipApplication/')
     } catch (error) {
-      const message = isAxiosError(error) && error.response?.data?.message
+      const message =
+        isAxiosError<{ success?: boolean; message?: unknown }>(error) &&
+        error.response?.data?.message
       setError('root.server', {
         message:
           typeof message === 'string'

@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -10,13 +11,13 @@ import * as Yup from 'yup'
 import { EditableTable } from '../EditableTable'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 
-interface DistrictDictionaryRow {
+interface DistrictDictionaryRow extends Record<string, unknown> {
   rai_reg: string
   rai_num: string
   rai_name: string
   rai_desc: string
   region_name: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -60,11 +61,13 @@ export const DistrictDictionaryTab = () => {
     return apiClient.post(`/api/districtDictionary/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (
+    params: GridRenderEditCellParams<DistrictDictionaryRow, unknown>,
+  ) => {
     return <SelectEditInputCell {...params} dictionaryName='regionDictionary' nameField='rai_reg' />
   }
 
-  const columns = [
+  const columns: GridColDef<DistrictDictionaryRow, unknown>[] = [
     { field: 'rai_num', headerName: 'Номер', width: 150, editable: true },
     { field: 'rai_name', headerName: 'Название', width: 350, editable: true },
     {
@@ -98,12 +101,12 @@ export const DistrictDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

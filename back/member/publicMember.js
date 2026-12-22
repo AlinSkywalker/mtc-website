@@ -40,7 +40,7 @@ function publicMemberRouter(app, passport) {
 
     try {
       const [[member]] = await pool.execute(
-        `SELECT m.fio,
+        `SELECT m.fio, m.share_activity,
                 COALESCE(NULLIF(CONVERT(m.photo_preview USING utf8mb4), ''),
                          NULLIF(CONVERT(p.photo USING utf8mb4), '')) AS member_photo
          FROM member m
@@ -51,14 +51,16 @@ function publicMemberRouter(app, passport) {
 
       if (!member) return res.status(404).json({ message: "Member not found" });
 
+      const shareActivity = Boolean(member.share_activity);
       const records = await Promise.all(
         Object.entries(recordQueries).map(async ([key, sql]) => {
+          if (!shareActivity) return [key, []];
           const [rows] = await pool.execute(sql, [id]);
           return [key, rows];
         })
       );
 
-      return res.json({ ...member, ...Object.fromEntries(records) });
+      return res.json({ ...member, share_activity: shareActivity, ...Object.fromEntries(records) });
     } catch (error) {
       console.error("Could not load public member profile", error);
       return res.status(500).json({ message: "Could not load member" });

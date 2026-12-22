@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -10,13 +11,13 @@ import * as Yup from 'yup'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 import { SelectEditInputCell } from '../dataGridCell/SelectEditInputCell'
 
-interface CityDictionaryRow {
+interface CityDictionaryRow extends Record<string, unknown> {
   name_city: string
   desc_city: string
   pred_city: string
   tel_city: string
   email: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -58,12 +59,12 @@ export const CityDictionaryTab = () => {
     return apiClient.post(`/api/cityDictionary/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (params: GridRenderEditCellParams<CityDictionaryRow, unknown>) => {
     return (
       <SelectEditInputCell {...params} dictionaryName='subektDictionary' nameField='city_sub' />
     )
   }
-  const columns = [
+  const columns: GridColDef<CityDictionaryRow, unknown>[] = [
     { field: 'name_city', headerName: 'Название', width: 250, editable: true },
     {
       field: 'desc_city',
@@ -97,12 +98,12 @@ export const CityDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

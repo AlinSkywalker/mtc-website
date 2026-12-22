@@ -42,7 +42,7 @@ export function SetNewPasswordForm({ token }: { token: string }) {
       .catch((error) => {
         if (!controller.signal.aborted)
           setStatus(
-            isAxiosError(error) &&
+            isAxiosError<{ success?: boolean; message?: unknown }>(error) &&
               error.response?.data?.success === false &&
               !error.response.data.message
               ? 'invalid'
@@ -57,7 +57,11 @@ export function SetNewPasswordForm({ token }: { token: string }) {
       await apiClient.post('/api/reset-password', { password, token })
       setStatus('done')
     } catch (error) {
-      if (isAxiosError(error) && error.response?.status === 400) setStatus('invalid')
+      if (
+        isAxiosError<{ success?: boolean; message?: unknown }>(error) &&
+        error.response?.status === 400
+      )
+        setStatus('invalid')
       else setError('root.server', { message: 'Не удалось изменить пароль. Попробуйте ещё раз.' })
     }
   })

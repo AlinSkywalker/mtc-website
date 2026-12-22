@@ -1,3 +1,4 @@
+import type { GridColDef } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -11,7 +12,7 @@ import Typography from '@mui/material/Typography'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { checkboxColumnType } from '../../dataGridCell/GridEditCheckboxCell'
 
-interface BaseHouseRoomDictionaryRow {
+interface BaseHouseRoomDictionaryRow extends Record<string, unknown> {
   basenom_name?: string
   basenom_mest: string
   basenom_ud: string
@@ -21,7 +22,7 @@ interface BaseHouseRoomDictionaryRow {
   basenom_prais: string
   basenom_akt?: string
   basenom_koi?: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -50,7 +51,11 @@ export const BaseHouseRoomDictionaryTable = ({
   selectedBaseHouse,
 }: BaseHouseRoomDictionaryTableProps) => {
   const queryClient = useQueryClient()
-  const { isLoading, data } = useFetchBaseHouseRoomDictionaryList(selectedBaseHouse as any)
+  const { isLoading, data } = useFetchBaseHouseRoomDictionaryList(
+    typeof selectedBaseHouse === 'number' || typeof selectedBaseHouse === 'string'
+      ? Number(selectedBaseHouse)
+      : undefined,
+  )
 
   const [rows, setRows] = useEditableRows<BaseHouseRoomDictionaryRow>(
     data as BaseHouseRoomDictionaryRow[] | undefined,
@@ -79,7 +84,7 @@ export const BaseHouseRoomDictionaryTable = ({
     return apiClient.post(`/api/baseHouseRoomDictionary/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: GridColDef<BaseHouseRoomDictionaryRow, unknown>[] = [
     {
       field: 'basenom_name',
       headerName: 'Название',
@@ -157,12 +162,12 @@ export const BaseHouseRoomDictionaryTable = ({
         Номера в корпусах
       </Typography>
       <EditableTable
-        rows={rows as any}
-        setRows={setRows as any}
+        rows={rows}
+        setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
-        columns={columns as any}
-        processRowUpdate={processRowUpdate as any}
+        columns={columns}
+        processRowUpdate={processRowUpdate}
         fieldToFocus={fieldToFocus}
         columnVisibilityModel={columnVisibilityModel}
         defaultItem={defaultItem}

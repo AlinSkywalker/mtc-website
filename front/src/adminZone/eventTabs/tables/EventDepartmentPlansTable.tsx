@@ -1,3 +1,4 @@
+import type { GridRenderEditCellParams } from '@mui/x-data-grid'
 import { useEditableRows } from '../../useEditableRows'
 import { isPlanEditable } from '../../../utils/isPlanEditable'
 import React, { useState, useCallback } from 'react'
@@ -9,7 +10,7 @@ import {
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
-import { EditableTable } from '../../EditableTable'
+import { EditableTable, type EditableColumn } from '../../EditableTable'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { useFetchLaboratoryForEvent } from '../../../queries/dictionary'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
@@ -27,7 +28,7 @@ import {
 import { multilineColumnType } from '../../dataGridCell/GridEditMultilineCell'
 import { DEPARTMENT_PLAN_TYPES } from '../../../constants'
 import { DepartPlanItem } from '../../../types/api'
-import { GridRowModesModel, GridRowId, GridColDef } from '@mui/x-data-grid'
+import { GridRowModesModel, GridRowId } from '@mui/x-data-grid'
 
 interface EventDepartmentPlansTableProps {
   eventId: number | undefined | null
@@ -38,12 +39,8 @@ interface EventDepartmentPlansTableProps {
   canManage: boolean
 }
 
-interface ExtendedDepartPlanItem extends Omit<DepartPlanItem, 'id'> {
-  id: GridRowId
-  accepted?: DepartPlanItem['accepted']
-  approved_st?: DepartPlanItem['approved_st']
+interface ExtendedDepartPlanItem extends DepartPlanItem<GridRowId> {
   isNew?: boolean
-  [key: string]: unknown
 }
 
 export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps> = ({
@@ -88,8 +85,9 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     [eventId, departmentId],
   )
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderRouteSelectEditCell = (params: any) => {
+  const renderRouteSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedDepartPlanItem, unknown>,
+  ) => {
     return (
       <EditCascadeSelectMenu
         {...params}
@@ -101,41 +99,43 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderLabaSelectEditCell = (params: any) => {
+  const renderLabaSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedDepartPlanItem, unknown>,
+  ) => {
     const hookParams = {
-      eventId,
+      eventId: eventId ?? 0,
     }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='laboratoryDictionary'
         nameField='laba'
-        hook={useFetchLaboratoryForEvent as any}
+        hook={useFetchLaboratoryForEvent}
         hookParams={hookParams}
       />
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderAscentHeadSelectEditCell = (params: any) => {
+  const renderAscentHeadSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedDepartPlanItem, unknown>,
+  ) => {
     const hookParams = {
       eventId,
       departmentId: departmentId,
-      selectedDate: (params.row as ExtendedDepartPlanItem).start ?? null,
+      selectedDate: params.row.start ?? null,
     }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='departMembers'
         nameField='ascent_head'
-        hook={useFetchEventDepartmentMemberList as any}
+        hook={useFetchEventDepartmentMemberList}
         hookParams={hookParams}
       />
     )
   }
 
-  const columns = [
+  const columns: EditableColumn<ExtendedDepartPlanItem>[] = [
     {
       ...dateColumnType,
       field: 'start',
@@ -151,7 +151,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       width: 120,
       editable: true,
       type: 'singleSelect',
-      valueOptions: DEPARTMENT_PLAN_TYPES,
+      valueOptions: [...DEPARTMENT_PLAN_TYPES],
     },
     {
       field: 'rout_name',
@@ -197,8 +197,9 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
       field: 'accept_day',
       headerName: '',
       width: 125,
-      renderCell: (params: { row: unknown; [key: string]: unknown }) => {
-        const plan = params.row as DepartPlanItem
+      renderCell: ({ row }) => {
+        if (typeof row.id !== 'number') return null
+        const plan: DepartPlanItem = { ...row, id: row.id }
         const state = planResultState(plan)
         if (!canManage || state === 'hidden') return null
         return (
@@ -246,7 +247,7 @@ export const EventDepartmentPlansTable: React.FC<EventDepartmentPlansTableProps>
         setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
-        columns={columns as GridColDef[]}
+        columns={columns}
         processRowUpdate={processRowUpdate}
         columnVisibilityModel={columnVisibilityModel}
         defaultItem={{

@@ -1,31 +1,36 @@
 import * as Yup from 'yup'
 
-export interface EventDepartmentPlanValues {
-  type: string
-  start: string
-  laba_name: string | null
-  rout_name: string | null
-}
+const laboratoryName = Yup.string()
+  .nullable()
+  .test('required-for-training', 'Для занятия обязательна лаборатория', (value, context) => {
+    const parent = context.parent as { type?: string }
+    return value == null || parent.type !== 'Занятие' || !!value
+  })
 
-export const eventDepartmentPlanValidationSchema = Yup.object<EventDepartmentPlanValues>({
+const routeName = Yup.string()
+  .nullable()
+  .test('required-for-ascent', 'Для восхождения обязателен маршрут', (value, context) => {
+    const parent = context.parent as { type?: string }
+    return value == null || parent.type !== 'Восхождение' || !!value
+  })
+
+export const eventDepartmentPlanValidationSchema = Yup.object({
   type: Yup.string().required('Поле обязательно для заполнения'),
   start: Yup.string().required('Поле обязательно для заполнения'),
-  laba_name: Yup.string()
-    .nullable()
-    .test({
-      name: '2',
-      exclusive: false,
-      params: {},
-      message: 'Для занятия обязательна лаборатория',
-      test: (value, context) => value == null || !(context.parent.type == 'Занятие' && !value),
-    }),
-  rout_name: Yup.string()
-    .nullable()
-    .test({
-      name: '2',
-      exclusive: false,
-      params: {},
-      message: 'Для восхождения обязателен маршрут',
-      test: (value, context) => value == null || !(context.parent.type == 'Восхождение' && !value),
-    }),
+  laba_name: laboratoryName,
+  rout_name: routeName,
 })
+
+export const departmentPlanFormSchema = eventDepartmentPlanValidationSchema.shape({
+  laba_name: laboratoryName.nonNullable().defined(),
+  laba: Yup.mixed<string | number>().defined(),
+  rout_name: routeName.nonNullable().defined(),
+  mount_name: Yup.string().defined(),
+  mount_id: Yup.mixed<string | number>().defined(),
+  ascent_head_fio: Yup.string().defined(),
+  ascent_head_id: Yup.mixed<string | number>().defined(),
+  route_id: Yup.mixed<string | number>().defined(),
+  comment: Yup.string().defined(),
+})
+
+export type DepartmentPlanFormData = Yup.InferType<typeof departmentPlanFormSchema>

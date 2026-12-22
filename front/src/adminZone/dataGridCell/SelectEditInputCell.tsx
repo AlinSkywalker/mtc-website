@@ -6,8 +6,8 @@ import ListItemText from '@mui/material/ListItemText'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import { useFetchDictionaryByName } from '../../queries/dictionary'
-import { GridCellParams, useGridApiContext, type GridRowId } from '@mui/x-data-grid'
-import { format } from 'date-fns'
+import { useGridApiContext, type GridApi, type GridRowId } from '@mui/x-data-grid'
+import { dateLabel } from '../../components/publicEvent/shared'
 
 interface DictionaryMappedItem {
   id: string | number
@@ -16,24 +16,42 @@ interface DictionaryMappedItem {
   secondary: string
 }
 
-interface SelectEditInputCellProps extends Partial<GridCellParams> {
+type QueryResult = { data: unknown }
+
+type QuerySource<Params> =
+  | { hook?: undefined; hookParams?: undefined }
+  | { hook: () => QueryResult; hookParams?: undefined }
+  | { hook: (params: Params) => QueryResult; hookParams: NoInfer<Params> }
+
+export type DictionarySelectionCallback = (
+  id: GridRowId,
+  row: Record<string, unknown>,
+  api: GridApi,
+  option: DictionaryMappedItem | null,
+) => void
+
+type SelectEditInputCellProps<Params> = QuerySource<Params> & {
   id: GridRowId
+  field?: string
+  value?: unknown
+  hasFocus?: boolean
+  row: Record<string, unknown>
   dictionaryName?: string
   nameField?: string
-  hook?: (params: { dictionaryName: string; returnType: string }) => {
-    isLoading: boolean
-    data: unknown
-  }
-  hookParams?: Record<string, unknown>
   pickMap?: Record<string, string>
   secondarySource?: string
   secondarySourceArray?: string[]
-  selectCallback?: (
-    id: GridRowId,
-    row: Record<string, unknown>,
-    apiRef: any,
-    newValue: DictionaryMappedItem | null,
-  ) => void
+  selectCallback?: DictionarySelectionCallback
+}
+
+function dictionaryText(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+    ? String(value)
+    : ''
+}
+
+function dictionaryDate(value: unknown) {
+  return dateLabel(typeof value === 'string' || value instanceof Date ? value : undefined, 'dd.MM')
 }
 
 function mapDictionaryData(
@@ -42,87 +60,91 @@ function mapDictionaryData(
   secondarySource: string | undefined,
   secondarySourceArray: string[] = [],
 ): DictionaryMappedItem[] {
-  return (dictionaryData as Record<string, unknown>[]).map((item) => {
-    let itemName = ''
+  const items = dictionaryData.filter(
+    (item): item is Record<string, unknown> =>
+      typeof item === 'object' && item !== null && !Array.isArray(item),
+  )
+  return items.map((item) => {
+    let itemName: string
     let secondary = ''
     if (secondarySourceArray.length !== 0) {
       const secondareArray = secondarySourceArray.map((secondarySourceItem) =>
-        String(item[secondarySourceItem] ?? ''),
+        dictionaryText(item[secondarySourceItem]),
       )
       secondary = secondareArray.join(', ')
-    } else if (secondarySource) secondary = String(item[secondarySource] ?? '')
+    } else if (secondarySource) secondary = dictionaryText(item[secondarySource])
     let id = item.id
     switch (dictionaryName) {
       case 'regionDictionary':
-        itemName = String(item.region_name ?? '')
+        itemName = dictionaryText(item.region_name)
         break
       case 'cityDictionary':
-        itemName = String(item.name_city ?? '')
+        itemName = dictionaryText(item.name_city)
         break
       case 'districtDictionary':
-        itemName = String(item.rai_name ?? '')
+        itemName = dictionaryText(item.rai_name)
         break
       case 'laboratoryDictionary':
-        itemName = String(item.laba_name ?? '')
+        itemName = dictionaryText(item.laba_name)
         break
       case 'laboratoryRouteDictionary':
-        itemName = String(item.labatr_name ?? '')
+        itemName = dictionaryText(item.labatr_name)
         break
       case 'summitDictionary':
-        itemName = String(item.mount_name ?? '')
+        itemName = dictionaryText(item.mount_name)
         break
       case 'routeDictionary':
-        itemName = String(item.rout_name ?? '')
+        itemName = dictionaryText(item.rout_name)
         break
       case 'contractorDictionary':
-        itemName = String(item.cont_fio ?? '')
+        itemName = dictionaryText(item.cont_fio)
         break
       case 'baseDictionary':
-        itemName = String(item.base_name ?? '')
+        itemName = dictionaryText(item.base_name)
         break
       case 'members':
-        itemName = String(item.fio ?? '')
+        itemName = dictionaryText(item.fio)
         if (secondarySource === 'alprazr') secondary = `Разряд: ${secondary}`
         else if (secondarySource === 'alpinstr') secondary = `Инструктор: ${secondary} категории`
         break
       case 'events':
-        itemName = String(item.event_name ?? '')
+        itemName = dictionaryText(item.event_name)
         break
       case 'departMembers':
         id = item.member_id
-        itemName = String(item.member_fio ?? '')
+        itemName = dictionaryText(item.member_fio)
         break
       case 'baseHouseDictionary':
-        itemName = String(item.basefd_name ?? '')
+        itemName = dictionaryText(item.basefd_name)
         break
       case 'baseHouseRoomDictionary':
-        itemName = String(item.basenom_name ?? '')
+        itemName = dictionaryText(item.basenom_name)
         break
       case 'department':
-        itemName = `${item.depart_tip} ${item.depart_name}`
+        itemName = `${dictionaryText(item.depart_tip)} ${dictionaryText(item.depart_name)}`
         if (secondarySource === 'date') {
-          secondary = `${format(item.depart_dates as string, 'dd.MM')} - ${format(item.depart_datef as string, 'dd.MM')}`
+          secondary = `${dictionaryDate(item.depart_dates)} - ${dictionaryDate(item.depart_datef)}`
         }
         break
       case 'subektDictionary':
-        itemName = `${item.count_name}, ${item.okr_name}, ${item.sub_name}`
+        itemName = `${dictionaryText(item.count_name)}, ${dictionaryText(item.okr_name)}, ${dictionaryText(item.sub_name)}`
         break
       case 'storage':
-        itemName = `${item.stor_name}`
+        itemName = `${dictionaryText(item.stor_name)}`
         break
       case 'equipment_type':
-        itemName = `${item.equip_name}`
+        itemName = `${dictionaryText(item.equip_name)}`
         break
       default:
         itemName = ''
         secondary = ''
         break
     }
-    return { id: String(id ?? ''), name: itemName, item, secondary }
+    return { id: dictionaryText(id), name: itemName, item, secondary }
   })
 }
 
-export function SelectEditInputCell({
+export function SelectEditInputCell<Params>({
   id,
   value,
   field,
@@ -136,14 +158,16 @@ export function SelectEditInputCell({
   secondarySourceArray = [],
   selectCallback,
   row,
-}: SelectEditInputCellProps) {
-  const queryHook = hook ?? useFetchDictionaryByName
-  const queryHookParams = hookParams ?? { dictionaryName, returnType: 'arrayType' }
-  const { data } = queryHook(queryHookParams as { dictionaryName: string; returnType: string })
+}: SelectEditInputCellProps<Params>) {
+  const useDefaultOptions = () =>
+    useFetchDictionaryByName({ dictionaryName: dictionaryName ?? '', returnType: 'arrayType' })
+  const useOptions = hook ?? useDefaultOptions
+  const { data } = useOptions(hookParams as Params)
 
-  const initialLabel = String(value ?? '')
+  const initialLabel = dictionaryText(value)
+  const selectedId = row[nameField ?? '']
   const [autocompleteValue, setAutocompleteValue] = useState<DictionaryMappedItem>({
-    id: String(row[nameField || ''] ?? ''),
+    id: typeof selectedId === 'string' || typeof selectedId === 'number' ? String(selectedId) : '',
     name: initialLabel,
     item: {},
     secondary: '',
@@ -152,7 +176,7 @@ export function SelectEditInputCell({
 
   const dictionaryData = mapDictionaryData(
     dictionaryName || '',
-    data as unknown[],
+    Array.isArray(data) ? data : undefined,
     secondarySource,
     secondarySourceArray,
   )
@@ -179,7 +203,7 @@ export function SelectEditInputCell({
       })
     }
     if (selectCallback) {
-      selectCallback(id, row, apiRef, newValue)
+      selectCallback(id, row, apiRef.current, newValue)
     }
   }
 
@@ -207,10 +231,14 @@ export function SelectEditInputCell({
         setInputValue(newInputValue)
       }}
       fullWidth
-      renderOption={(props, option, { selected }) => {
+      renderOption={(props: React.HTMLAttributes<HTMLLIElement> & { key?: unknown }, option) => {
         const { key, ...optionProps } = props
         return (
-          <MenuItem value={option.id} key={key} {...optionProps}>
+          <MenuItem
+            value={option.id}
+            key={typeof key === 'string' || typeof key === 'number' ? key : option.id}
+            {...optionProps}
+          >
             <ListItemText
               primary={option.name}
               sx={{ width: '100%', whiteSpace: 'normal' }}

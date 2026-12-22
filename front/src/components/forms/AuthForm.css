@@ -192,7 +192,7 @@
 .reset-card .reg-input:read-only {
   background: #f3f7fa;
 }
-.registration .reset-card .reg-submit:disabled {
+.registration :is(.signup-card, .reset-card) .reg-submit:disabled {
   background: #e2e9ee;
   color: #565e69;
 }

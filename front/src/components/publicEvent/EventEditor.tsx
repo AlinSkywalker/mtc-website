@@ -49,7 +49,7 @@ export function EventEditor({
       await onSave(values)
       onClose()
     } catch (error) {
-      if (isAxiosError(error)) {
+      if (isAxiosError<{ success?: boolean; message?: unknown }>(error)) {
         const status = error.response?.status
         const closed = status === 409 && error.response?.data?.message === 'Мероприятие закрыто'
         setError(

@@ -1,4 +1,4 @@
-import { mysqlTable, mysqlSchema, AnyMySqlColumn, foreignKey, primaryKey, int, date, mysqlEnum, datetime, varchar, text, unique, longtext, index, tinyint, json, double, customType } from "drizzle-orm/mysql-core"
+import { mysqlTable, mysqlSchema, AnyMySqlColumn, foreignKey, primaryKey, int, date, mysqlEnum, datetime, varchar, text, unique, longtext, index, tinyint, json, double, customType, boolean } from "drizzle-orm/mysql-core"
 import { sql } from "drizzle-orm"
 
 const mediumblob = customType<{ data: Buffer; driverData: Buffer }>({
@@ -568,6 +568,7 @@ export const member = mysqlTable("member", {
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
 	lastPaymentDate: date("last_payment_date", { mode: 'string' }),
 	photoPreview: mediumblob("photo_preview"),
+	shareActivity: boolean("share_activity").default(false).notNull(),
 },
 (table) => [
 	primaryKey({ columns: [table.id], name: "member_id"}),

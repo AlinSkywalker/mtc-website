@@ -152,7 +152,10 @@ const authRouter = (app, passport) => {
     }
   );
   app.post("/register", (req, res) => {
-    const { email, date_birth, password, gender, tel_1, city } = req.body;
+    const { email, date_birth, password, gender, tel_1, city, share_activity = false } = req.body;
+    if (typeof share_activity !== "boolean") {
+      return res.status(400).json({ success: false, message: "Некорректное согласие на показ данных" });
+    }
     const fio = typeof req.body.fio === "string" ? req.body.fio.trim().replace(/\s+/g, " ") : "";
     if (!fio) {
       return res.status(400).json({ success: false, message: "Укажите ФИО" });
@@ -210,9 +213,9 @@ const authRouter = (app, passport) => {
 
                   if (member) {
                     pool.query(
-                      `UPDATE member SET user_id=?, memb_email=?, tel_1=?, memb_city=?
+                      `UPDATE member SET user_id=?, memb_email=?, tel_1=?, memb_city=?, share_activity=?
                         WHERE id=? AND user_id IS NULL`,
-                      [userId, email, tel_1, city?.id || null, member.id],
+                      [userId, email, tel_1, city?.id || null, share_activity, member.id],
                       (error, result) => {
                         if (error) {
                           console.log(error);
@@ -242,8 +245,8 @@ const authRouter = (app, passport) => {
                     );
                   } else {
                     pool.query(
-                      "INSERT INTO member (fio, date_birth, gender, user_id,memb_email,tel_1,memb_city) VALUES(?,?,?,?,?,?,?)",
-                      [fio, date_birth, gender, userId, email, tel_1, city?.id || null],
+                      "INSERT INTO member (fio, date_birth, gender, user_id, memb_email, tel_1, memb_city, share_activity) VALUES(?,?,?,?,?,?,?,?)",
+                      [fio, date_birth, gender, userId, email, tel_1, city?.id || null, share_activity],
                       (error, result) => {
                         if (error) {
                           console.log(error);

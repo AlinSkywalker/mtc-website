@@ -1,11 +1,13 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
+const requireMemberActivityAccess = require("./requireMemberActivityAccess");
 
 // Route the app
 const memberSportCategoryRouter = (app, passport) => {
   app.get(
     "/memberList/:memberId/sportCategory",
     passport.authenticate("jwt", { session: false }),
+    requireMemberActivityAccess,
     (req, res) => {
       const { memberId } = req.params;
       pool.query(

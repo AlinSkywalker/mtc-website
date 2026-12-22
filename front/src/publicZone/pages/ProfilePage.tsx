@@ -10,7 +10,7 @@ import './ProfilePage.css'
 import '../../components/memberTabs/ProfileTabs.css'
 import { useState } from 'react'
 import apiClient from '../../api/api'
-import { useFetchProfile } from '../../queries/profile'
+import { useFetchProfile, useUpdateActivitySharing } from '../../queries/profile'
 import { SERVER_REQUEST_ERROR } from '../../constants'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
@@ -23,6 +23,8 @@ import { useSnackbar } from 'notistack'
 import { useQueryClient } from '@tanstack/react-query'
 import { getProfileTabs } from '../../hooks/getProfileTabs'
 import { useAuth } from '../../hooks/useAuth'
+import { ActivitySharingCheckbox } from '../profile/ActivitySharingCheckbox'
+import { panel } from '../../components/publicEvent/shared'
 import { ProfileForm, type ProfileFormData } from '../../components/forms/ProfileForm'
 
 export const ProfilePage = () => {
@@ -31,6 +33,7 @@ export const ProfilePage = () => {
   const { enqueueSnackbar } = useSnackbar()
   const [editing, setEditing] = useState(false)
   const { data, isPending, isError } = useFetchProfile(userInfo.id)
+  const sharing = useUpdateActivitySharing(userInfo.id, data?.id)
   const handleSaveProfileData = async (values: ProfileFormData) => {
     try {
       await apiClient.post('/api/profile', values)
@@ -153,6 +156,22 @@ export const ProfilePage = () => {
             data={data}
           />
         )}
+        <section className={`club ${panel} mb-4 p-4 md:p-5`} aria-labelledby='activity-sharing'>
+          <h2 id='activity-sharing' className='mb-2 text-[17px] leading-6 font-semibold'>
+            Видимость карточки
+          </h2>
+          <ActivitySharingCheckbox
+            checked={sharing.isPending ? sharing.variables : data.share_activity}
+            disabled={sharing.isPending}
+            onChange={(event) =>
+              sharing.mutate(event.target.checked, {
+                onError: () => {
+                  enqueueSnackbar('Не удалось сохранить настройку видимости.', { variant: 'error' })
+                },
+              })
+            }
+          />
+        </section>
         <TabContext value={value}>
           <Tabs
             className='profile-tabs'

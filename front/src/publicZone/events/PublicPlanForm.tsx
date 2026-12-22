@@ -1,6 +1,6 @@
 import { Dialog } from '@mui/material'
 import { Controller, type UseFormReturn } from 'react-hook-form'
-import type { DepartmentPlanFormData } from '../../components/eventTabs/dialogs/EventDepartmentPlanDialog'
+import type { DepartmentPlanFormData } from '../../validations/eventDepartmentPlanValidation'
 import { DEPARTMENT_PLAN_TYPES } from '../../constants'
 import type { DepartmentItem } from '../../types/api'
 import { Field } from '../../components/forms/Field'

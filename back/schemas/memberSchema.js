@@ -1,6 +1,6 @@
 const { sql } = require("drizzle-orm");
 const {
-  customType, date, datetime, int, mysqlEnum, mysqlTable, text, tinyint, varchar,
+  boolean, customType, date, datetime, int, mysqlEnum, mysqlTable, text, tinyint, varchar,
 } = require("drizzle-orm/mysql-core");
 
 /** @type {typeof customType<{ data: Buffer, driverData: Buffer }>} */
@@ -31,6 +31,7 @@ const member = mysqlTable("member", {
   about_me: text(),
   last_payment_date: date({ mode: "string" }),
   photo_preview: mediumblob(),
+  share_activity: boolean().default(false).notNull(),
 });
 
 module.exports = { member };

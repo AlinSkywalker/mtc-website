@@ -1,10 +1,11 @@
 // Load the MySQL pool connection
 const pool = require("../mysql")
+const requireMemberActivityAccess = require("./requireMemberActivityAccess");
 
 // Route the app
 const memberExamRouter = (app, passport) => {
 
-  app.get('/memberList/:memberId/exam', passport.authenticate('jwt', { session: false }), (req, res) => {
+  app.get('/memberList/:memberId/exam', passport.authenticate('jwt', { session: false }), requireMemberActivityAccess, (req, res) => {
     const id = req.params.memberId;
     pool.query(`SELECT * FROM membalpzach 
                   WHERE zachmemb=${id}`, (error, result) => {

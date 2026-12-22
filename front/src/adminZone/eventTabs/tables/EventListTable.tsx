@@ -1,3 +1,4 @@
+import type { GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
@@ -7,7 +8,7 @@ import { Link, ToggleButtonGroup, ToggleButton } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../../EditableTable'
+import { EditableTable, type EditableColumn } from '../../EditableTable'
 import * as Yup from 'yup'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
@@ -19,7 +20,6 @@ import {
   GridRowModesModel,
   GridRowId,
   GridCellParams,
-  GridColDef,
   GridRenderCellParams,
 } from '@mui/x-data-grid'
 
@@ -96,8 +96,9 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     return apiClient.post(`/api/eventList/${id}`, postedData)
   }, [])
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderRaionSelectEditCell = (params: any) => {
+  const renderRaionSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedEventItem, unknown>,
+  ) => {
     return (
       <MultiValueSelecWithGroupingtEditInputCell
         {...params}
@@ -111,49 +112,48 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderSTSelectEditCell = (params: any) => {
+  const renderSTSelectEditCell = (params: GridRenderEditCellParams<ExtendedEventItem, unknown>) => {
     const hookParams = { possibleRole: 'st' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_st'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         hookParams={hookParams}
       />
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderOBSelectEditCell = (params: any) => {
+  const renderOBSelectEditCell = (params: GridRenderEditCellParams<ExtendedEventItem, unknown>) => {
     const hookParams = { possibleRole: 'ob' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_ob'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         hookParams={hookParams}
       />
     )
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderOrganizerSelectEditCell = (params: any) => {
+  const renderOrganizerSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedEventItem, unknown>,
+  ) => {
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='event_organizer'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
       />
     )
   }
 
-  const renderLink = ({ row, value }: GridRenderCellParams) => {
-    const link = value ?? ''
-    const r = row as ExtendedEventItem
+  const renderLink = ({ row, value }: GridRenderCellParams<ExtendedEventItem, unknown>) => {
+    const link = typeof value === 'string' ? value : ''
+    const r = row
 
     return (
       <Link onClick={handleClickName(Number(r.id))} sx={{ cursor: 'pointer' }}>
@@ -162,7 +162,7 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
     )
   }
 
-  const columns = [
+  const columns: EditableColumn<ExtendedEventItem>[] = [
     {
       field: 'event_name',
       headerName: 'Название',
@@ -318,15 +318,14 @@ export const EventListTable: React.FC<EventListTableProps> = () => {
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as GridColDef[]}
+      columns={columns}
       processRowUpdate={processRowUpdate}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params: GridCellParams) =>
-        (params.field !== 'st_fio' && params.field !== 'ob_fio') ||
-        (params.row.isNew && (params.field === 'st_fio' || params.field === 'ob_fio'))
+      isCellEditable={(params: GridCellParams<ExtendedEventItem, unknown>) =>
+        (params.field !== 'st_fio' && params.field !== 'ob_fio') || Boolean(params.row.isNew)
       }
       readOnly={readOnly}
       rightPanel={rightPanel}

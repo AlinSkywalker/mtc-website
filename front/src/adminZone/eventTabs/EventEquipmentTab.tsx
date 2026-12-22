@@ -1,3 +1,9 @@
+import type {
+  GridColDef,
+  GridRenderEditCellParams,
+  GridCellParams,
+  GridRowModesModel,
+} from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
@@ -15,7 +21,6 @@ import { GridEditInputCell } from '@mui/x-data-grid'
 import { MobileEventEquipmentTab } from './MobileEventEquipmentTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import type { EventEquipmentItem } from '../../types/api'
-import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 
 interface EquipmentRow extends EventEquipmentItem {
   equip_name: string
@@ -74,7 +79,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
     [numericEventId],
   )
 
-  const renderSelectEditCell = (params: GridCellParams) => {
+  const renderSelectEditCell = (params: GridCellParams<EquipmentRow, unknown>) => {
     const pickMap = {
       equip_type: 'equip_type',
     }
@@ -106,7 +111,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
     return value
   }
 
-  const columns: any = [
+  const columns: GridColDef<EquipmentRow, unknown>[] = [
     {
       field: 'type',
       headerName: 'Тип',
@@ -120,7 +125,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
       headerName: 'Тип',
       width: 120,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<EquipmentRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -193,7 +198,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
     </>
   )
   if (!numericEventId) return null
-  if (isMobile) return <MobileEventEquipmentTab data={rows as any} />
+  if (isMobile) return <MobileEventEquipmentTab data={rows} />
 
   return (
     <EditableTable
@@ -208,9 +213,7 @@ export const EventEquipmentTab: React.FC<{ eventId: number | string | undefined 
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params) =>
-        params.field !== 'fio' || (params.row.isNew && params.field == 'fio')
-      }
+      isCellEditable={(params) => params.field !== 'fio' || Boolean(params.row.isNew)}
       readOnly={readOnly}
       additionalButton={additionalButton}
     />

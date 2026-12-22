@@ -1,10 +1,11 @@
+import type { GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
 import { useFetchEventDepartmentList } from '../../../queries/eventDepartment'
 import apiClient from '../../../api/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { EditableTable } from '../../EditableTable'
+import { EditableTable, type EditableColumn } from '../../EditableTable'
 import * as Yup from 'yup'
 import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { useFetchMemberList } from '../../../queries/member'
@@ -13,7 +14,7 @@ import { DEPARTMENT_TYPE_ARRAY } from '../../../constants'
 import { useIsMobile } from '../../../hooks/useIsMobile'
 import { MobileEventDepartmentTab } from '../mobileTables/MobileEventDepartmentTab'
 import { DepartmentItem } from '../../../types/api'
-import { GridRowModesModel, GridRowId, GridColDef } from '@mui/x-data-grid'
+import { GridRowModesModel, GridRowId } from '@mui/x-data-grid'
 
 interface EventDepartmentTableProps {
   eventId: number | undefined | null
@@ -38,7 +39,10 @@ const validationSchema = Yup.object({
       exclusive: false,
       params: {},
       message: 'Дата начала не может быть больше даты окончания',
-      test: (value, context) => new Date(value) <= new Date(context.parent.depart_datef),
+      test: (value, context) => {
+        const date = (context.parent as { depart_datef?: unknown }).depart_datef
+        return typeof date !== 'string' || new Date(value) <= new Date(date)
+      },
     }),
   depart_datef: Yup.string()
     .required('Поле обязательно для заполнения')
@@ -47,7 +51,10 @@ const validationSchema = Yup.object({
       exclusive: false,
       params: {},
       message: 'Дата окончания не может быть меньше даты начала',
-      test: (value, context) => new Date(value) >= new Date(context.parent.depart_dates),
+      test: (value, context) => {
+        const date = (context.parent as { depart_dates?: unknown }).depart_dates
+        return typeof date !== 'string' || new Date(value) >= new Date(date)
+      },
     }),
 })
 
@@ -84,9 +91,12 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
     [eventId],
   )
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderInstructorSelectEditCell = (params: any) => {
-    const hookParams = ['НП', 'УТ'].includes(params.row.depart_tip ?? '')
+  const renderInstructorSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedDepartmentItem, unknown>,
+  ) => {
+    const hookParams = ['НП', 'УТ'].includes(
+      typeof params.row.depart_tip === 'string' ? params.row.depart_tip : '',
+    )
       ? {
           possibleRole: 'instructor',
         }
@@ -97,14 +107,14 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
         {...params}
         dictionaryName='members'
         nameField='depart_inst'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         hookParams={hookParams}
         secondarySource='alpinstr'
       />
     )
   }
 
-  const columns = [
+  const columns: EditableColumn<ExtendedDepartmentItem>[] = [
     {
       field: 'depart_tip',
       headerName: 'Тип',
@@ -185,7 +195,7 @@ export const EventDepartmentTable: React.FC<EventDepartmentTableProps> = ({
       setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as GridColDef[]}
+      columns={columns}
       processRowUpdate={processRowUpdate}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={{

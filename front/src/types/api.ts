@@ -1,3 +1,10 @@
+export interface AuthResponse {
+  token: string
+  user_id: number
+  user_role: string
+  user_member_id?: number | null
+}
+
 // ============================================
 // DICTIONARY TYPES
 // ============================================
@@ -330,6 +337,10 @@ export interface EventEquipmentItem {
   event_id?: number
   template_id?: number
   equip_id?: number
+  equip_name?: string
+  equip_type?: string
+  equip_desc?: string
+  event_desc?: string
   quantity?: number
   type?: string
   updated_date?: string
@@ -477,13 +488,13 @@ export interface EventMemberDepartmentByDate extends DepartmentMemberItem {
   depart_plan?: string
 }
 
-export interface DepartPlanItem {
+export interface DepartPlanItem<PlanId = number> {
   approved_st: import('../../../api/openapi').components['schemas']['DepartmentPlan']['approved_st']
   rout_mount?: number
   mount_name?: string
   rout_name?: string
   rout_comp?: string
-  id: number
+  id: PlanId
   department?: number
   route?: number
   start?: string

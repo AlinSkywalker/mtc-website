@@ -27,7 +27,6 @@ interface MultiValueSelecWithGroupingtEditInputCellProps {
   groupByField: string
   labelField: string
   hasFocus: boolean
-  colDef: Record<string, unknown>
 }
 
 export function MultiValueSelecWithGroupingtEditInputCell({

@@ -1,3 +1,4 @@
+import type { GridColDef, GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
 import { invalidateEventManagementStaff, useFetchEventManagementStaff } from '../../queries/event'
@@ -13,7 +14,6 @@ import { Toolbar } from '@mui/x-data-grid'
 import { Button, Grid } from '@mui/material'
 import { SetAllDayManagementStaffDialog } from './dialogs/SetAllDayManagementStaffDialog'
 import type { EventManagementStaffItem } from '../../types/api'
-import type { GridCellParams, GridRowModesModel } from '@mui/x-data-grid'
 
 interface ManagementStaffRow extends EventManagementStaffItem {
   st_fio?: string
@@ -57,42 +57,42 @@ export const EventManagementStuffTab: React.FC = () => {
     [numericEventId],
   )
 
-  const renderSTSelectEditCell = (params: GridCellParams) => {
+  const renderSTSelectEditCell = (params: GridCellParams<ManagementStaffRow, unknown>) => {
     const hookParams = { possibleRole: 'st' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='st'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         hookParams={hookParams}
       />
     )
   }
-  const renderOBSelectEditCell = (params: GridCellParams) => {
+  const renderOBSelectEditCell = (params: GridCellParams<ManagementStaffRow, unknown>) => {
     const hookParams = { possibleRole: 'ob' }
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='ob'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
         hookParams={hookParams}
       />
     )
   }
-  const renderDoctorSelectEditCell = (params: GridCellParams) => {
+  const renderDoctorSelectEditCell = (params: GridCellParams<ManagementStaffRow, unknown>) => {
     return (
       <SelectEditInputCell
         {...params}
         dictionaryName='members'
         nameField='ob'
-        hook={useFetchMemberList as any}
+        hook={useFetchMemberList}
       />
     )
   }
 
-  const columns: any = [
+  const columns: GridColDef<ManagementStaffRow, unknown>[] = [
     {
       ...dateColumnType,
       field: 'date',

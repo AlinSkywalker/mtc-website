@@ -13,7 +13,6 @@ import { v4 } from 'uuid'
 interface TableRow {
   id: GridRowId
   isNew?: boolean
-  [key: string]: unknown
 }
 
 interface DictionaryEditToolbarProps {

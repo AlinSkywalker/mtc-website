@@ -1,5 +1,6 @@
 // Load the MySQL pool connection
 const pool = require("../mysql");
+const requireMemberActivityAccess = require("./requireMemberActivityAccess");
 const checkAdminAccess = require('../authAdminRoleMiddleware');
 
 // Route the app
@@ -366,6 +367,7 @@ const memberListRouter = (app, passport) => {
   app.get(
     "/memberList/:id/events",
     passport.authenticate("jwt", { session: false }),
+    requireMemberActivityAccess,
     (req, res) => {
       const id = req.params.id;
       pool.query(

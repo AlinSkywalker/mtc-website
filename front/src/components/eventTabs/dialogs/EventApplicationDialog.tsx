@@ -147,7 +147,7 @@ export function EventApplicationDialog({ event, onClose }: Props) {
               className='reg-input reg-icon-input'
               disabled={!departments.length}
               {...register('department', {
-                onChange: (e) => {
+                onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
                   if (e.target.value) {
                     setValue('departmentType', '')
                     setValue('start', null)

@@ -1,9 +1,10 @@
 // Load the MySQL pool connection
 const pool = require("../mysql")
+const requireMemberActivityAccess = require("./requireMemberActivityAccess");
 
 // Route the app
 const memberLabaAscentRouter = (app, passport) => {
-  app.get('/memberList/:memberId/labaAscent', passport.authenticate('jwt', { session: false }), (req, res) => {
+  app.get('/memberList/:memberId/labaAscent', passport.authenticate('jwt', { session: false }), requireMemberActivityAccess, (req, res) => {
     const { memberId } = req.params;
     pool.query(`SELECT l_r_a.*,l_t.labatr_name, l_t.labatr_typ, l_t.labatr_sl, l.laba_name, l.id as laba_id
                   FROM laba_route_ascent l_r_a

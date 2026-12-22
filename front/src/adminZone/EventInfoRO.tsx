@@ -1,9 +1,9 @@
+import type { EventDetails } from '../queries/event'
 import React, { useState } from 'react'
 import CardContent from '@mui/material/CardContent'
 import Grid from '@mui/material/Grid'
-import Container from '@mui/material/Container'
 import { format } from 'date-fns'
-import { CircularProgress, IconButton, Typography } from '@mui/material'
+import { IconButton, Typography } from '@mui/material'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -13,32 +13,8 @@ import { getFormattedNumber } from '../utils/numbers'
 import { EventMemberPopover } from '../components/EventMemberPopover'
 import { EventBasePopover } from '../components/EventBasePopover'
 
-interface StaffMember {
-  id: number
-  fio: string
-}
-
-interface EventData {
-  id: number
-  event_full_desc: string
-  event_start: Date | string
-  event_finish: Date | string
-  st: StaffMember
-  ob: StaffMember
-  doctor: StaffMember
-  raion_name_list?: string[]
-  price?: number
-  price_sport?: number
-  price_tourist?: number
-  sport_prepaymnet?: number
-  price_desc?: string
-  price_sport_desc?: string
-  price_tourist_desc?: string
-}
-
 interface EventInfoROProps {
-  eventData: EventData
-  isLoading: boolean
+  eventData: EventDetails<string | Date>
 }
 
 interface InstructorItem {
@@ -58,7 +34,7 @@ const dashedTextStyle: React.CSSProperties = {
   cursor: 'pointer',
 }
 
-export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoading }) => {
+export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data }) => {
   const isMobile = useIsMobile()
 
   const { data: eventBaseData } = useFetchEventBaseList(data.id)
@@ -73,20 +49,10 @@ export const EventInfoRO: React.FC<EventInfoROProps> = ({ eventData: data, isLoa
   const open = Boolean(anchorEl)
   const openBase = Boolean(anchorElBase)
 
-  if (isLoading) {
-    return (
-      <Container
-        maxWidth={false}
-        sx={{ height: '100vh', backgroundColor: { xs: '#fff', md: '#f4f4f4' } }}
-      >
-        <CircularProgress />
-      </Container>
-    )
-  }
   const price = getFormattedNumber(data.price)
   const price_sport = getFormattedNumber(data.price_sport)
   const price_tourist = getFormattedNumber(data.price_tourist)
-  const sport_prepaymnet = getFormattedNumber(data.sport_prepaymnet)
+  const sport_prepaymnet = getFormattedNumber(data.sport_prepayment)
 
   const handleClickMember = (memberId: number, event: React.MouseEvent<HTMLElement>) => {
     try {

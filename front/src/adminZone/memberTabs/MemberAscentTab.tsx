@@ -1,3 +1,9 @@
+import type {
+  GridRenderEditCellParams,
+  GridRowModesModel,
+  GridRowId,
+  GridColDef,
+} from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback } from 'react'
@@ -15,7 +21,6 @@ import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { MobileMemberAscentTab } from './mobileTabs/MobileMemberAscentTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import type { MemberAscentItem } from '../../types/api'
-import type { GridRowId, GridColDef } from '@mui/x-data-grid'
 
 interface AscentRow extends MemberAscentItem {
   isNew?: boolean
@@ -50,7 +55,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
   const { isLoading, data } = useFetchMemberAscentList(memberId ?? 0)
 
   const [rows, setRows] = useEditableRows<AscentRow>(data as AscentRow[] | undefined)
-  const [_rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [_rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleSaveNewItem = (data: AscentRow) => {
     const { id, isNew, ...postedData } = data
@@ -72,7 +77,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
     [memberId],
   )
 
-  const renderEventSelectEditCell = (params: any) => {
+  const renderEventSelectEditCell = (params: GridRenderEditCellParams<AscentRow, unknown>) => {
     return (
       <SelectEditInputCell
         {...params}
@@ -83,7 +88,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
     )
   }
 
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (params: GridRenderEditCellParams<AscentRow, unknown>) => {
     return (
       <EditCascadeSelectMenu
         {...params}
@@ -94,13 +99,13 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
     )
   }
 
-  const columns: GridColDef<AscentRow>[] = [
+  const columns: GridColDef<AscentRow, unknown>[] = [
     {
       field: 'mount_name',
       headerName: 'Вершина',
       width: 250,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<AscentRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -116,7 +121,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
       headerName: 'К/с',
       width: 80,
       editable: !readOnly,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<AscentRow, unknown>) => (
         <GridEditInputCell {...props} disabled className={'roTableInput'} />
       ),
     },
@@ -215,9 +220,7 @@ export const MemberAscentTab: React.FC<MemberAscentTabProps> = ({ memberId }) =>
       defaultItem={defaultItem}
       isLoading={isLoading}
       handleDeleteItem={handleDeleteItem}
-      isCellEditable={(params) =>
-        params.field !== 'fio' || (params.row.isNew && params.field == 'fio')
-      }
+      isCellEditable={(params) => params.field !== 'fio' || Boolean(params.row.isNew)}
       readOnly={readOnly}
     />
   )

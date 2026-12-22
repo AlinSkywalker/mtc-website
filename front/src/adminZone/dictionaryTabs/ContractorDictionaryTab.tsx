@@ -1,3 +1,4 @@
+import type { GridColDef } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -9,7 +10,7 @@ import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 
-interface ContractorDictionaryRow {
+interface ContractorDictionaryRow extends Record<string, unknown> {
   cont_fio: string
   cont_desc: string
   cont_email: string
@@ -17,7 +18,7 @@ interface ContractorDictionaryRow {
   cont_tel2: string
   cont_tel1: string
   cont_zan: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -62,7 +63,7 @@ export const ContractorDictionaryTab = () => {
     return apiClient.post(`/api/contractorDictionary/${id}`, postedData)
   }, [])
 
-  const columns = [
+  const columns: GridColDef<ContractorDictionaryRow, unknown>[] = [
     { field: 'cont_fio', headerName: 'ФИО', width: 350, editable: true },
     {
       field: 'cont_desc',
@@ -97,12 +98,12 @@ export const ContractorDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

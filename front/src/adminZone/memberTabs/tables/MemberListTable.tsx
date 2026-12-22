@@ -1,3 +1,4 @@
+import type { GridRowModesModel, GridCellParams, GridColDef, GridRowId } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React from 'react'
@@ -13,7 +14,6 @@ import { dateColumnType } from '../../dataGridCell/GridEditDateCell'
 import { sizeClothOptions, sizeShoeOptions } from '../../../constants'
 import { checkboxColumnType } from '../../dataGridCell/GridEditCheckboxCell'
 import type { MemberItem } from '../../../types/api'
-import type { GridCellParams, GridColDef, GridRowId } from '@mui/x-data-grid'
 
 interface MemberRow extends MemberItem {
   isNew?: boolean
@@ -45,7 +45,7 @@ export const MemberListTable = () => {
   const queryClient = useQueryClient()
 
   const [rows, setRows] = useEditableRows<MemberRow>(data)
-  const [rowModesModel, setRowModesModel] = React.useState<Record<string, any>>({})
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({})
 
   const handleClickName = (id: number) => () => {
     void navigate(`/crm/member/${id}`)
@@ -68,7 +68,7 @@ export const MemberListTable = () => {
     return apiClient.post(`/api/memberList/${id}`, postedData)
   }, [])
 
-  const renderCitySelectEditCell = (params: GridCellParams) => {
+  const renderCitySelectEditCell = (params: GridCellParams<MemberRow, unknown>) => {
     return (
       <SelectEditInputCell
         {...params}
@@ -80,17 +80,17 @@ export const MemberListTable = () => {
     )
   }
 
-  const renderLink = (params: GridCellParams) => {
+  const renderLink = (params: GridCellParams<MemberRow, unknown>) => {
     const link = (params.value as string) ?? ''
 
     return (
-      <Link onClick={handleClickName(params.row.id as number)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickName(params.row.id)} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
   }
 
-  const columns: GridColDef<MemberRow>[] = [
+  const columns: GridColDef<MemberRow, unknown>[] = [
     {
       field: 'fio',
       headerName: 'ФИО',

@@ -1,3 +1,4 @@
+import type { AuthResponse } from '../../types/api'
 import { useForm } from 'react-hook-form'
 import { useAuth } from '../../hooks/useAuth'
 import { AuthPage } from '../../components/AuthPage'
@@ -13,13 +14,6 @@ import * as Yup from 'yup'
 interface LoginFormData {
   username: string
   password: string
-}
-
-interface LoginResponse {
-  token: string
-  user_id: number
-  user_role: string
-  user_member_id: number | null
 }
 
 const validationSchema = Yup.object({
@@ -43,7 +37,7 @@ export const LoginPage = () => {
   const { setIsAuthenticated, setUserInfo } = useAuth()
   const handleLogin = async (values: LoginFormData) => {
     try {
-      const { data } = await apiClient.post<LoginResponse>('/api/login', values)
+      const { data } = await apiClient.post<AuthResponse>('/api/login', values)
       localStorage.setItem('token', data.token)
       setUserInfo({
         id: data.user_id,

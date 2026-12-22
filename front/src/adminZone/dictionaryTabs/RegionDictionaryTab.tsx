@@ -1,3 +1,4 @@
+import type { GridColDef } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useState } from 'react'
@@ -9,10 +10,10 @@ import { EditableTable } from '../EditableTable'
 import * as Yup from 'yup'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 
-interface RegionDictionaryRow {
+interface RegionDictionaryRow extends Record<string, unknown> {
   region_desk: string
   region_name: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -55,7 +56,7 @@ export const RegionDictionaryTab = () => {
     })
   }
 
-  const columns = [
+  const columns: GridColDef<RegionDictionaryRow, unknown>[] = [
     {
       field: 'region_name',
       headerName: 'Название',
@@ -83,12 +84,12 @@ export const RegionDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

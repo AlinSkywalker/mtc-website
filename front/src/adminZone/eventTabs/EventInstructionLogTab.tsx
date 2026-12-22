@@ -1,3 +1,4 @@
+import type { GridColDef, GridRowModesModel } from '@mui/x-data-grid'
 import { handleAsync } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import React, { useCallback, useState } from 'react'
@@ -10,7 +11,6 @@ import { dateColumnType } from '../dataGridCell/GridEditDateCell'
 import { useParams } from 'react-router-dom'
 import { Button } from '@mui/material'
 import type { EventInstructionLogItem } from '../../types/api'
-import type { GridRowModesModel } from '@mui/x-data-grid'
 
 interface InstructionLogRow extends EventInstructionLogItem {
   [key: string]: unknown
@@ -50,7 +50,7 @@ export const EventInstructionLogTab: React.FC = () => {
     [numericEventId],
   )
 
-  const columns: any = [
+  const columns: GridColDef<InstructionLogRow, unknown>[] = [
     {
       ...dateColumnType,
       field: 'date',

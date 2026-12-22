@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -12,13 +13,13 @@ import { EditableTable } from '../../EditableTable'
 import * as Yup from 'yup'
 import { SelectEditInputCell } from '../../dataGridCell/SelectEditInputCell'
 
-interface TemplateEquipDictionaryRow {
+interface TemplateEquipDictionaryRow extends Record<string, unknown> {
   type: string
   equip_name: string
   quantity: number
   equip_type?: string
   equip_id?: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -79,7 +80,9 @@ export const TemplateEquipDictionaryTable = ({
     [selectedTemplate],
   )
 
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (
+    params: GridRenderEditCellParams<TemplateEquipDictionaryRow, unknown>,
+  ) => {
     const pickMap = {
       equip_type: 'equip_type',
     }
@@ -94,7 +97,7 @@ export const TemplateEquipDictionaryTable = ({
     )
   }
 
-  const columns = [
+  const columns: GridColDef<TemplateEquipDictionaryRow, unknown>[] = [
     {
       field: 'type',
       headerName: 'Тип',
@@ -108,7 +111,7 @@ export const TemplateEquipDictionaryTable = ({
       headerName: 'Тип',
       width: 120,
       editable: true,
-      renderEditCell: (props: any) => (
+      renderEditCell: (props: GridRenderEditCellParams<TemplateEquipDictionaryRow, unknown>) => (
         <GridEditInputCell {...props} disabled className='roTableInput' />
       ),
     },
@@ -150,12 +153,12 @@ export const TemplateEquipDictionaryTable = ({
   return (
     <>
       <EditableTable
-        rows={rows as any}
-        setRows={setRows as any}
+        rows={rows}
+        setRows={setRows}
         rowModesModel={rowModesModel}
         setRowModesModel={setRowModesModel}
-        columns={columns as any}
-        processRowUpdate={processRowUpdate as any}
+        columns={columns}
+        processRowUpdate={processRowUpdate}
         fieldToFocus={fieldToFocus}
         columnVisibilityModel={columnVisibilityModel}
         defaultItem={defaultItem}

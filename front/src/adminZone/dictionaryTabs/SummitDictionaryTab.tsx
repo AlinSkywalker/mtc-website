@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../utils/asyncAction'
 import { useEditableRows } from '../useEditableRows'
 import { useCallback, useState } from 'react'
@@ -10,7 +11,7 @@ import { DistrictSelectMenu } from '../dataGridCell/DistrictSelectMenu'
 import { multilineColumnType } from '../dataGridCell/GridEditMultilineCell'
 import * as Yup from 'yup'
 
-interface SummitDictionaryRow {
+interface SummitDictionaryRow extends Record<string, unknown> {
   mount_rai: string
   mount_desc: string
   mount_height: string
@@ -18,7 +19,7 @@ interface SummitDictionaryRow {
   rai_name: string
   region_name?: string
   rai_reg?: string
-  id?: GridRowId
+  id: GridRowId
   isNew?: boolean
 }
 
@@ -61,13 +62,11 @@ export const SummitDictionaryTab = () => {
     return apiClient.post(`/api/summitDictionary/${id}`, postedData)
   }, [])
 
-  const renderSelectEditCell = (params: any) => {
-    return (
-      <DistrictSelectMenu {...params} dictionaryName='districtDictionary' nameField='mount_rai' />
-    )
+  const renderSelectEditCell = (params: GridRenderEditCellParams<SummitDictionaryRow, unknown>) => {
+    return <DistrictSelectMenu {...params} nameField='mount_rai' />
   }
 
-  const columns = [
+  const columns: GridColDef<SummitDictionaryRow, unknown>[] = [
     { field: 'mount_name', headerName: 'Название', width: 250, editable: true },
     {
       field: 'mount_desc',
@@ -105,12 +104,12 @@ export const SummitDictionaryTab = () => {
 
   return (
     <EditableTable
-      rows={rows as any}
-      setRows={setRows as any}
+      rows={rows}
+      setRows={setRows}
       rowModesModel={rowModesModel}
       setRowModesModel={setRowModesModel}
-      columns={columns as any}
-      processRowUpdate={processRowUpdate as any}
+      columns={columns}
+      processRowUpdate={processRowUpdate}
       fieldToFocus={fieldToFocus}
       columnVisibilityModel={columnVisibilityModel}
       defaultItem={defaultItem}

@@ -16,7 +16,10 @@ import CloseIcon from '@mui/icons-material/Close'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import apiClient from '../../../api/api'
-import { eventDepartmentPlanValidationSchema } from '../../../validations/eventDepartmentPlanValidation'
+import {
+  departmentPlanFormSchema,
+  type DepartmentPlanFormData,
+} from '../../../validations/eventDepartmentPlanValidation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSnackbar } from 'notistack'
 import { DEPARTMENT_PLAN_TYPES } from '../../../constants'
@@ -35,20 +38,6 @@ interface EventDepartmentPlanDialogProps {
   fixedDistrict?: number[]
   open: boolean
   setOpen: (open: boolean) => void
-}
-
-export interface DepartmentPlanFormData {
-  type: string
-  laba_name: string
-  laba: string | number
-  rout_name: string
-  mount_name: string
-  mount_id: string | number
-  ascent_head_fio: string
-  ascent_head_id: string | number
-  route_id: string | number
-  comment: string
-  start?: string
 }
 
 const defaultValues: DepartmentPlanFormData = {
@@ -82,7 +71,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
 
   const form = useForm<DepartmentPlanFormData>({
     defaultValues,
-    resolver: yupResolver(eventDepartmentPlanValidationSchema) as any,
+    resolver: yupResolver(departmentPlanFormSchema),
   })
   const {
     handleSubmit,
@@ -151,7 +140,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
           ascent_head_id: plan.ascent_head || '',
           ascent_head_fio: plan.ascent_head_fio || '',
           comment: plan.comment || '',
-          start: plan.start,
+          start: plan.start ?? date,
         })
       } else {
         reset({ ...defaultValues, start: date })
@@ -278,7 +267,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                   fullWidth
                   {...field}
                   error={!!errors.type}
-                  helperText={errors.type?.message as any}
+                  helperText={errors.type?.message}
                 >
                   {DEPARTMENT_PLAN_TYPES.map((option) => (
                     <MenuItem key={option} value={option}>
@@ -305,7 +294,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                     fullWidth
                     {...field}
                     error={!!errors.laba_name}
-                    helperText={errors.laba_name?.message as any}
+                    helperText={errors.laba_name?.message}
                     onChange={(e) => {
                       const selected = labaOptions?.find((l) => l.name === e.target.value)
                       setValue('laba', selected?.id || '')
@@ -349,7 +338,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                         field.onChange(e)
                       }}
                       error={!!errors.mount_name}
-                      helperText={errors.mount_name?.message as any}
+                      helperText={errors.mount_name?.message}
                     >
                       <MenuItem value='' disabled>
                         Выберите
@@ -378,7 +367,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                       fullWidth
                       {...field}
                       error={!!errors.rout_name}
-                      helperText={errors.rout_name?.message as any}
+                      helperText={errors.rout_name?.message}
                       onChange={(e) => {
                         const selected = routeOptions?.find((s) => s.name === e.target.value)
                         setValue('route_id', selected?.id || '')
@@ -419,7 +408,7 @@ export const EventDepartmentPlanDialog: React.FC<EventDepartmentPlanDialogProps>
                       fullWidth
                       {...field}
                       error={!!errors.ascent_head_fio}
-                      helperText={errors.ascent_head_fio?.message as any}
+                      helperText={errors.ascent_head_fio?.message}
                       onChange={(e) => {
                         const selected = membersOptions?.find((s) => s.name === e.target.value)
                         setValue('ascent_head_id', selected?.id || '')

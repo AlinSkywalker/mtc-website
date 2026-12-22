@@ -23,19 +23,21 @@ import './EditableTableStyles.css'
 import { useSnackbar } from 'notistack'
 import { Button, Grid, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 
-declare module 'csstype' {
-  interface Properties {
-    [key: string]: unknown
-  }
-}
-
 interface EditableRow {
   id: GridRowId
   isNew?: boolean
   error?: boolean
   errors?: Array<{ path: string; message: string }>
   background_color?: string
-  [key: string]: unknown
+}
+
+export type EditableColumn<Row extends EditableRow> = GridColDef<Row, unknown> & {
+  minDate?: string
+  maxDate?: string
+  downloadApiPath?: string
+  filePathField?: string
+  fileNameField?: string
+  fileCol?: string
 }
 
 interface EditableTableProps<T extends EditableRow = EditableRow> {
@@ -43,7 +45,7 @@ interface EditableTableProps<T extends EditableRow = EditableRow> {
   setRows: React.Dispatch<React.SetStateAction<T[]>>
   rowModesModel: GridRowModesModel
   setRowModesModel: React.Dispatch<React.SetStateAction<GridRowModesModel>>
-  columns: GridColDef[]
+  columns: GridColDef<T, unknown>[]
   processRowUpdate: (newRow: T, oldRow: T) => Promise<void>
   fieldToFocus?: string
   columnVisibilityModel?: Record<string, boolean>
@@ -58,7 +60,7 @@ interface EditableTableProps<T extends EditableRow = EditableRow> {
   rowSelectionModel?: GridRowSelectionModel
   checkboxSelection?: boolean
   addButtonDisabled?: boolean
-  isCellEditable?: (params: GridCellParams) => boolean
+  isCellEditable?: (params: GridCellParams<T, unknown>) => boolean
   isRowEditable?: (row: T) => boolean
   addButtonLabel?: string
   className?: string
@@ -299,7 +301,7 @@ export const EditableTable = <T extends EditableRow>({
           getActions: ({ id }: { id: GridRowId }) => getActions(id),
         },
       ]
-  const tableColumns = [...defaultColumns, ...columns] as GridColDef<EditableRow>[]
+  const tableColumns: GridColDef<T, unknown>[] = [...defaultColumns, ...columns]
   const tableHeight = height ?? `calc(100vh - 150px)`
   const disabled = addButtonDisabled
   const rowSelectionParams: Record<string, unknown> = {}
@@ -336,7 +338,7 @@ export const EditableTable = <T extends EditableRow>({
     <Grid spacing={2} container flexDirection={'column'}>
       {!readOnly && renderConfirmDialog()}
       <Grid size={12} sx={{ height: tableHeight }}>
-        <DataGrid
+        <DataGrid<T>
           className={`editableTable ${className}  ${showPagination ? '' : 'withoutPagination'}`}
           rows={rows}
           columns={tableColumns}
@@ -346,8 +348,8 @@ export const EditableTable = <T extends EditableRow>({
           onRowModesModelChange={handleRowModesModelChange}
           onRowEditStart={handleRowEditStart}
           onRowEditStop={handleRowEditStop}
-          processRowUpdate={handleProcessRowUpdate as any}
-          onProcessRowUpdateError={handleProcessRowUpdateError as any}
+          processRowUpdate={handleProcessRowUpdate}
+          onProcessRowUpdateError={handleProcessRowUpdateError}
           {...rowSelectionParams}
           showToolbar
           slots={{ toolbar: EditableTableToolbar }}
@@ -372,7 +374,7 @@ export const EditableTable = <T extends EditableRow>({
             },
           }}
           columnVisibilityModel={columnVisibilityModel}
-          getCellClassName={(params) => {
+          getCellClassName={(params: GridCellParams<T, unknown>) => {
             if (params.row.error) {
               const fieldHasError = params.row.errors?.find(
                 (item: { path: string; message: string }) => item.path === params.field,

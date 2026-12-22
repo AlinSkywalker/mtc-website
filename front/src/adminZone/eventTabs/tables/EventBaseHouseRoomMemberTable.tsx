@@ -1,3 +1,4 @@
+import type { GridColDef, GridRenderEditCellParams } from '@mui/x-data-grid'
 import { notifyRequestError } from '../../../utils/asyncAction'
 import { useEditableRows } from '../../useEditableRows'
 import React, { useState, useCallback } from 'react'
@@ -70,8 +71,9 @@ export const EventBaseHouseRoomMemberTable: React.FC<EventBaseHouseRoomMemberTab
     [eventId, selectedBaseRoom],
   )
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const renderSelectEditCell = (params: any) => {
+  const renderSelectEditCell = (
+    params: GridRenderEditCellParams<ExtendedMemberInRoomItem, unknown>,
+  ) => {
     const hookParams = {
       eventId,
       selectedBaseRoom,
@@ -81,13 +83,13 @@ export const EventBaseHouseRoomMemberTable: React.FC<EventBaseHouseRoomMemberTab
         {...params}
         dictionaryName='members'
         nameField='event_per'
-        hook={useFetchMemberForEventRoom as any}
+        hook={useFetchMemberForEventRoom}
         hookParams={hookParams}
       />
     )
   }
 
-  const columns = [
+  const columns: GridColDef<ExtendedMemberInRoomItem, unknown>[] = [
     {
       field: 'fio',
       headerName: 'Участник',

@@ -25,15 +25,15 @@ export const MemberEventTab: React.FC<MemberEventTabProps> = ({ memberId }) => {
     const link = `/crm/event/${id}`
     void navigate(link)
   }
-  const renderLink = (params: GridCellParams) => {
+  const renderLink = (params: GridCellParams<EventItem<Date>, unknown>) => {
     const link = (params.value as string) ?? ''
     return (
-      <Link onClick={handleClickName(params.row.id as number)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickName(params.row.id)} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
   }
-  const columns: GridColDef<EventItem<Date>>[] = [
+  const columns: GridColDef<EventItem<Date>, unknown>[] = [
     {
       field: 'event_name',
       headerName: 'Название',

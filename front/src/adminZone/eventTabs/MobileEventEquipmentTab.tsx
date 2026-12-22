@@ -3,19 +3,10 @@ import { Grid, IconButton, Tooltip, Typography } from '@mui/material'
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline'
 import type { EventEquipmentItem } from '../../types/api'
 
-interface EquipmentItem extends EventEquipmentItem {
-  equip_name: string
-  equip_type: string
-  quantity?: number
-  equip_desc?: string
-  event_desc?: string
-  type: string
-}
-
-export const MobileEventEquipmentTab: React.FC<{ data?: EquipmentItem[] }> = ({ data }) => {
-  let previousType = ''
-  let previousEquipType = ' '
-  const renderItem = (item: EquipmentItem) => {
+export const MobileEventEquipmentTab: React.FC<{ data?: EventEquipmentItem[] }> = ({ data }) => {
+  let previousType: string | undefined = ''
+  let previousEquipType: string | undefined = ' '
+  const renderItem = (item: EventEquipmentItem) => {
     const displayType = item.type !== previousType
     previousType = item.type
     const displayEquipType = item.equip_type !== previousEquipType

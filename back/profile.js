@@ -48,6 +48,7 @@ const profileRouter = (app, passport) => {
     "/profile/:id",
     passport.authenticate("jwt", { session: false }),
     (req, res) => {
+      res.set("Cache-Control", "private, no-store");
       const id = req.params.id;
       const currentUserId = req.user.user_id
 
@@ -71,13 +72,43 @@ const profileRouter = (app, passport) => {
           if (result[0]) {
             const { name_city, memb_city, password, password_bckp, password_reset_token, password_reset_date, ...rest } = result[0];
 
-            res.send({ ...rest, city: memb_city ? { name_city, id: memb_city } : null });
+            res.send({
+              ...rest,
+              share_activity: Boolean(rest.share_activity),
+              city: memb_city ? { name_city, id: memb_city } : null,
+            });
             return
           }
           res.status(500).json({ success: false });
         }
       );
     }
+  );
+  app.patch(
+    "/profile/activity-sharing",
+    passport.authenticate("jwt", { session: false }),
+    async (req, res) => {
+      res.set("Cache-Control", "private, no-store");
+      const { share_activity } = req.body ?? {};
+      if (typeof share_activity !== "boolean") {
+        return res.status(400).json({ message: "Некорректное согласие на показ данных" });
+      }
+
+      const { user_id, user_member_id } = req.user;
+      if (!user_member_id) return res.sendStatus(404);
+
+      try {
+        const [result] = await pool.promise().execute(
+          "UPDATE member SET share_activity = ? WHERE id = ? AND user_id = ?",
+          [share_activity, user_member_id, user_id],
+        );
+        if (!result.affectedRows) return res.sendStatus(404);
+        return res.json({ share_activity });
+      } catch (error) {
+        console.error("Could not update member activity sharing", error);
+        return res.status(500).json({ message: "Не удалось сохранить настройку видимости" });
+      }
+    },
   );
   app.get(
     "/profile/:id/photo",

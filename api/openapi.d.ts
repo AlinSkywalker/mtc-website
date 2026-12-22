@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/activity-sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateProfileActivitySharing"];
+        trace?: never;
+    };
     "/current": {
         parameters: {
             query?: never;
@@ -293,9 +309,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivitySharing: {
+            share_activity: boolean;
+        };
         PublicMember: {
             fio: string;
             member_photo: string | null;
+            share_activity: boolean;
             ascents: components["schemas"]["PublicMemberAscent"][];
             training: components["schemas"]["PublicMemberTraining"][];
             exams: components["schemas"]["PublicMemberExam"][];
@@ -507,7 +527,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Public read-only member profile and activity records */
+            /** @description Read-only member profile. Activity lists are empty when the member has disabled sharing. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -531,6 +551,58 @@ export interface operations {
                 content?: never;
             };
             /** @description Member not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Database error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateProfileActivitySharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivitySharing"];
+            };
+        };
+        responses: {
+            /** @description The current user's activity sharing setting was saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivitySharing"];
+                };
+            };
+            /** @description Invalid activity sharing setting */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Member profile not found */
             404: {
                 headers: {
                     [name: string]: unknown;

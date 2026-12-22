@@ -9,6 +9,8 @@ export function usePublicMember(id: number | null) {
   return useQuery({
     queryKey: ['publicMember', id],
     enabled: id !== null,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
     queryFn: async ({ signal }): Promise<PublicMember> => {
       const { data } = await apiClient.get<PublicMember>(`/api/public/members/${id}`, { signal })
       return data

@@ -29,7 +29,7 @@ export interface DictionaryItemForSelect {
 
 interface MultiValueSelectEditInputCellProps {
   id: GridRowId
-  value: string
+  value?: unknown
   field: string
   hasFocus: boolean
   dictionaryName: string

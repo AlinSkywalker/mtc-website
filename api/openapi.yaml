@@ -13,7 +13,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
       responses:
         '200':
-          description: Public read-only member profile and activity records
+          description: Read-only member profile. Activity lists are empty when the member has disabled sharing.
           content:
             application/json:
               schema:
@@ -21,6 +21,27 @@ paths:
         '400': { description: Invalid member ID }
         '401': { description: Authentication required }
         '404': { description: Member not found }
+        '500': { description: Database error }
+  /profile/activity-sharing:
+    patch:
+      operationId: updateProfileActivitySharing
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivitySharing'
+      responses:
+        '200':
+          description: The current user's activity sharing setting was saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivitySharing'
+        '400': { description: Invalid activity sharing setting }
+        '401': { description: Authentication required }
+        '404': { description: Member profile not found }
         '500': { description: Database error }
   /current:
     get:
@@ -483,12 +504,18 @@ components:
           schema:
             $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    ActivitySharing:
+      type: object
+      required: [share_activity]
+      properties:
+        share_activity: { type: boolean }
     PublicMember:
       type: object
-      required: [fio, member_photo, ascents, training, exams, ranks, events]
+      required: [fio, member_photo, share_activity, ascents, training, exams, ranks, events]
       properties:
         fio: { type: string }
         member_photo: { type: [string, 'null'] }
+        share_activity: { type: boolean }
         ascents:
           type: array
           items:

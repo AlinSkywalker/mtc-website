@@ -1,5 +1,6 @@
 // Load the MySQL pool connection
 const pool = require("../mysql")
+const requireMemberActivityAccess = require("./requireMemberActivityAccess");
 
 const ROUTE_COMP_ARRAY = ['1Б', '2А', '2Б', '3А', '3Б', '4А', '4Б', '5А', '5Б', '6А', '6Б']
 
@@ -8,6 +9,7 @@ const memberAscentRouter = (app, passport) => {
 
   app.get('/memberList/:memberId/ascent',
     passport.authenticate('jwt', { session: false }),
+    requireMemberActivityAccess,
     (req, res) => {
       const id = req.params.memberId;
       pool.query(`SELECT a.*, r.rout_name, r.rout_mount, r.rout_comp, m.mount_name,e.event_name, m.mount_rai, rai.rai_name, rai.rai_reg, reg.region_name 
@@ -97,6 +99,7 @@ const memberAscentRouter = (app, passport) => {
 
   app.get('/memberList/:memberId/ascentChart',
     passport.authenticate('jwt', { session: false }),
+    requireMemberActivityAccess,
     (req, res) => {
       const id = req.params.memberId;
       const { date_from, date_to } = req.query;

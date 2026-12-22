@@ -61,8 +61,8 @@ export const ApplicationListTable = () => {
     return createApplication({ eventId: event, member, date_start, date_finish, department_type })
   }
 
-  const handleDeleteItem = (id: number) => () => {
-    deleteApplication(id)
+  const handleDeleteItem = (id: string | number) => () => {
+    deleteApplication(Number(id))
       .then(() => queryClient.invalidateQueries({ queryKey: ['applicationList'] }))
       .catch(notifyRequestError)
   }
@@ -72,21 +72,21 @@ export const ApplicationListTable = () => {
     return updateApplication(id, { date_start, date_finish, department_type })
   }, [])
 
-  const renderEventLink = (params: GridCellParams) => {
+  const renderEventLink = (params: GridCellParams<ApplicationRow, unknown>) => {
     const link = (params.value as string) ?? ''
 
     return (
-      <Link onClick={handleClickEvent(params.row.event as number)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickEvent(params.row.event)} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
   }
 
-  const renderMemberLink = (params: GridCellParams) => {
+  const renderMemberLink = (params: GridCellParams<ApplicationRow, unknown>) => {
     const link = (params.value as string) ?? ''
 
     return (
-      <Link onClick={handleClickName(params.row.member as number)} sx={{ cursor: 'pointer' }}>
+      <Link onClick={handleClickName(params.row.member)} sx={{ cursor: 'pointer' }}>
         {link}
       </Link>
     )
@@ -97,7 +97,7 @@ export const ApplicationListTable = () => {
       .catch(notifyRequestError)
   }
 
-  const renderAcceptButtonCell = (params: GridCellParams) => {
+  const renderAcceptButtonCell = (params: GridCellParams<ApplicationRow, unknown>) => {
     if (!params.row.accepted && !isAdmin && params.row.event_status === 'closed')
       return 'Мероприятие закрыто'
     if (!params.row.accepted) {
@@ -105,7 +105,7 @@ export const ApplicationListTable = () => {
         <Button
           size='small'
           variant='contained'
-          onClick={handleAcceptApplication(params.row.id as number, params.row.event as number)}
+          onClick={handleAcceptApplication(params.row.id, params.row.event)}
         >
           Принять
         </Button>
@@ -113,7 +113,7 @@ export const ApplicationListTable = () => {
     }
   }
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<ApplicationRow, unknown>[] = [
     {
       field: 'event_name',
       headerName: 'Мероприятие',
@@ -180,8 +180,8 @@ export const ApplicationListTable = () => {
       defaultItem={defaultItem}
       isLoading={isLoading}
       isRowEditable={(row) => !row.accepted}
-      isCellEditable={({ row }) => !(row as ApplicationRow).accepted}
-      handleDeleteItem={handleDeleteItem as any}
+      isCellEditable={({ row }) => !row.accepted}
+      handleDeleteItem={handleDeleteItem}
     />
   )
 }
