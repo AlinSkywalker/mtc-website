@@ -144,6 +144,7 @@ const membershipApplicationRouter = (app, passport) => {
               }
               const boardMembersCount = result_bm[0]?.board_members_count
               const voting_results = result_ma[0]?.voting_results
+              const member_id = result_ma[0]?.member_id
 
               let statusUpdateStatement = ''
               let needToSetMembership = false
@@ -164,23 +165,36 @@ const membershipApplicationRouter = (app, passport) => {
                     res.status(500).json({ success: false, message: error });
                     return;
                   }
-                  if (needToSetMembership) {
-                    return pool.query(
-                      `UPDATE member SET 
+                  pool.query(
+                    `UPDATE member SET 
+                        last_payment_date=CURRENT_DATE,
+                        updated_date=CURRENT_TIMESTAMP
+                        WHERE id=${member_id}`,
+                    (error) => {
+                      if (error) {
+                        console.log(error);
+                        res.status(500).json({ success: false, message: error });
+                        return;
+                      }
+                      if (needToSetMembership) {
+                        return pool.query(
+                          `UPDATE member SET 
                         memb=1,
                         updated_date=CURRENT_TIMESTAMP
-                        WHERE id=${result_ma[0]?.member_id}`,
-                      (error, result) => {
-                        if (error) {
-                          console.log(error);
-                          res.status(500).json({ success: false, message: error });
-                          return;
-                        }
-                        res.send(result);
+                        WHERE id=${member_id}`,
+                          (error, result) => {
+                            if (error) {
+                              console.log(error);
+                              res.status(500).json({ success: false, message: error });
+                              return;
+                            }
+                            res.send({ success: true });
+                          }
+                        );
                       }
-                    );
-                  }
-                  res.send(result);
+                      res.send({ success: true });
+                    }
+                  );
                 }
               );
             }

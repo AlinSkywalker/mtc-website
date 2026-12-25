@@ -3,8 +3,8 @@ const pool = require("./mysql");
 const nodemailer = require("nodemailer");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const JwtStrategy = require("passport-jwt").Strategy;
 const ExtractJwt = require("passport-jwt").ExtractJwt;
+const sendTelegramMessage = require("./telegram");
 
 const transporter = nodemailer.createTransport({
   host: "mail.hosting.reg.ru",
@@ -210,7 +210,7 @@ const authRouter = (app, passport) => {
                     return;
                   }
                   const userId = result.insertId;
-
+                  const tgMessageText = `Зарегистрирован новый пользователь: ${fio}`
                   if (member) {
                     pool.query(
                       `UPDATE member SET user_id=?, memb_email=?, tel_1=?, memb_city=?, share_activity=?
@@ -234,6 +234,7 @@ const authRouter = (app, passport) => {
                         );
 
                         // sendSuccessfulRegistrationEmail(email, () => {});
+                        sendTelegramMessage(tgMessageText, '5004682600') //Миша
                         res.json({
                           success: true,
                           token,
@@ -284,6 +285,7 @@ const authRouter = (app, passport) => {
                             //     user_id: userId,
                             //   });
                             // });
+                            sendTelegramMessage(tgMessageText, '5004682600') //Миша
                             res.json({
                               success: true,
                               token,

@@ -5,6 +5,33 @@ info:
 servers:
   - url: /api
 paths:
+  /minutesOfMeetings/:
+    post:
+      operationId: uploadMinutesOfMeeting
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Meeting minutes file uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: integer }
+        '400': { description: Missing or invalid file }
+        '401': { description: Authentication required }
+        '403': { description: Administrator access required }
+        '500': { description: Could not save the file }
   /public/members/{id}:
     get:
       operationId: getPublicMember
