@@ -36,6 +36,13 @@
       "when": 1797926418509,
       "tag": "0004_member_activity_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1798216107384,
+      "tag": "0005_communication_journal",
+      "breakpoints": true
     }
   ]
 }

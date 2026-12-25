@@ -17,6 +17,10 @@ export interface DictionaryOption {
   [key: string]: unknown
 }
 
+function fieldText(value: unknown) {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+}
+
 interface MultiValueSelecWithGroupingtEditInputCellProps {
   id: GridRowId
   dictionaryName: string
@@ -44,76 +48,69 @@ export function MultiValueSelecWithGroupingtEditInputCell({
     returnType: 'arrayType',
   })
 
-  const nameList = row[nameListField] as string[]
-  const idList = row[idListField] as string[]
+  const nameList = (row[nameListField] ?? []) as string[]
+  const idList = (row[idListField] ?? []) as (number | string)[]
 
   const apiRef = useGridApiContext()
 
-  const [personName, setPersonName] = React.useState<string[]>(nameList || [])
-  const [personId, setPersonId] = React.useState<string[]>(idList || [])
+  const [selected, setSelected] = React.useState(() => new Map<number, string>())
   const [search, setSearch] = React.useState('')
 
   const handleToggle = (option: DictionaryOption) => () => {
-    const currentIndex = personId.indexOf(String(option.id))
-    const newId = [...personId]
-    const newName = [...personName]
-
-    if (currentIndex === -1) {
-      newId.push(String(option.id))
-      newName.push(String(option[labelField] ?? ''))
-    } else {
-      newId.splice(currentIndex, 1)
-      newName.splice(currentIndex, 1)
-    }
-
-    setPersonId(newId)
-    setPersonName(newName)
+    const optionId = Number(option.id)
+    setSelected((previous) => {
+      const next = new Map(previous)
+      if (next.has(optionId)) next.delete(optionId)
+      else next.set(optionId, fieldText(option[labelField]))
+      return next
+    })
   }
-
-  const isSelected = (option: DictionaryOption) => personId?.includes(String(option.id))
 
   const groupedData = useMemo(() => {
     const data = dictionaryData
     if (!data) return []
 
-    const groups: Record<string, DictionaryOption[]> = {}
+    const chosen: DictionaryOption[] = []
+    const groups = new Map<string, DictionaryOption[]>()
     const query = search.trim().toLocaleLowerCase()
     for (const item of data) {
-      if (
-        query &&
-        !String(item[labelField] ?? '')
-          .toLocaleLowerCase()
-          .includes(query)
-      )
+      if (query && !fieldText(item[labelField]).toLocaleLowerCase().includes(query)) continue
+      if (selected.has(Number(item.id))) {
+        chosen.push(item)
         continue
-      const group = String(item[groupByField] ?? '')
-      if (!groups[group]) {
-        groups[group] = []
       }
-      groups[group].push(item)
+      const group = fieldText(item[groupByField])
+      const options = groups.get(group)
+      if (options) options.push(item)
+      else groups.set(group, [item])
     }
-    return Object.entries(groups).map(([key, values]) => ({ key, values }))
-  }, [dictionaryData, groupByField, labelField, search])
+    const sections = Array.from(groups, ([key, values]) => ({ key, values }))
+    if (chosen.length) sections.unshift({ key: 'Выбранные районы', values: chosen })
+    return sections
+  }, [dictionaryData, groupByField, labelField, search, selected])
 
   const handleWriteToRow = () => {
+    const names = Array.from(selected.values())
+    const ids = Array.from(selected.keys())
     Promise.resolve(
       apiRef.current.setEditCellValue({
         id,
         field: displayNameField,
-        value: personName?.join(', '),
+        value: names.join(', '),
       }),
     ).catch(notifyRequestError)
     Promise.resolve(
-      apiRef.current.setEditCellValue({ id, field: nameListField, value: personName }),
+      apiRef.current.setEditCellValue({ id, field: nameListField, value: names }),
     ).catch(notifyRequestError)
-    Promise.resolve(
-      apiRef.current.setEditCellValue({ id, field: idListField, value: personId }),
-    ).catch(notifyRequestError)
+    Promise.resolve(apiRef.current.setEditCellValue({ id, field: idListField, value: ids })).catch(
+      notifyRequestError,
+    )
     setAnchorEl(null)
   }
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null)
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setSelected(new Map(idList.map((value, index) => [Number(value), nameList[index] ?? ''])))
     setSearch('')
     setAnchorEl(event.currentTarget)
   }
@@ -180,9 +177,13 @@ export function MultiValueSelecWithGroupingtEditInputCell({
                       }}
                       onClick={handleToggle(option)}
                     >
-                      <Checkbox checked={isSelected(option)} size='small' sx={{ p: 0.5 }} />
+                      <Checkbox
+                        checked={selected.has(Number(option.id))}
+                        size='small'
+                        sx={{ p: 0.5 }}
+                      />
                       <ListItemText
-                        primary={String(option[labelField] ?? '')}
+                        primary={fieldText(option[labelField])}
                         sx={{ width: '100%', whiteSpace: 'normal' }}
                       />
                     </Box>

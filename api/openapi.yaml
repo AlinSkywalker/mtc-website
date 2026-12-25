@@ -167,6 +167,96 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Administrator access required }
         '404': { description: Event not found }
+  /eventList/{eventId}/departments/allDepartmentPlanJournal/{date}:
+    get:
+      operationId: getCommunicationJournal
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: view, in: query, required: true, schema: { type: string, enum: [day] } }
+      responses:
+        '200':
+          description: Daily journal in event local time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunicationDay'
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '404': { description: Event not found }
+  /eventList/{eventId}/departments/allDepartmentPlanJournal/{date}/entries:
+    put:
+      operationId: saveCommunicationEntry
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunicationInput'
+      responses:
+        '204': { description: Saved }
+        '403': { description: No write access on this date }
+        '409': { description: Closed event or conflicting update }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '404': { description: Event not found }
+  /eventList/{eventId}/departments/allDepartmentPlanJournal/{date}/entries/{id}:
+    delete:
+      operationId: deleteCommunicationEntry
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: revision, in: query, required: true, schema: { type: integer } }
+        - { name: time, in: query, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Saved }
+        '403': { description: No write access on this date }
+        '409': { description: Closed event or conflicting update }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '404': { description: Event not found }
+  /eventList/{eventId}/departments/allDepartmentPlanJournal/{date}/addPlanJournalTime:
+    post:
+      operationId: addCommunicationTime
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunicationTime'
+      responses:
+        '204': { description: Saved }
+        '403': { description: No write access on this date }
+        '409': { description: Closed event or conflicting update }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '404': { description: Event not found }
+  /eventList/{eventId}/departments/allDepartmentPlanJournal/{date}/times/{time}:
+    delete:
+      operationId: deleteCommunicationTime
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: time, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Saved }
+        '403': { description: No write access on this date }
+        '409': { description: Closed event or conflicting update }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '404': { description: Event not found }
   /eventList/{eventId}/departments/allDepartmentPlan/:
     get:
       operationId: listEventPlans
@@ -531,6 +621,66 @@ components:
           schema:
             $ref: '#/components/schemas/BoardMembersError'
   schemas:
+    CommunicationTime:
+      type: object
+      required: [time]
+      properties:
+        time: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+    CommunicationInput:
+      type: object
+      required: [plan, time, no_contact, comment, direction, location_type, place_fact]
+      properties:
+        id: { type: integer }
+        revision: { type: integer }
+        plan: { type: integer }
+        time: { type: string }
+        no_contact: { type: boolean }
+        comment: { type: string, maxLength: 4000 }
+        location_type: { type: [string, 'null'] }
+        place_fact: { type: [string, 'null'], maxLength: 250, description: Bivouac location or free-form route section }
+        route_section: { type: [integer, 'null'], minimum: 1, maximum: 50, deprecated: true }
+        direction: { type: [string, 'null'] }
+    CommunicationDay:
+      type: object
+      required: [canEdit, departments, standardTimes, extraTimes, entries]
+      properties:
+        canEdit: { type: boolean }
+        standardTimes: { type: array, items: { type: string } }
+        extraTimes: { type: array, items: { type: string } }
+        departments:
+          type: array
+          items:
+            type: object
+            required: [id, name, plans]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              plans:
+                type: array
+                items:
+                  type: object
+                  required: [id, label]
+                  properties:
+                    id: { type: integer }
+                    label: { type: string }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [id, revision, plan, dept_id, comm_time, no_contact]
+            properties:
+              id: { type: integer }
+              revision: { type: integer }
+              plan: { type: integer }
+              dept_id: { type: integer }
+              comm_time: { type: string }
+              no_contact: { type: integer }
+              comment: { type: [string, 'null'] }
+              location_type: { type: [string, 'null'] }
+              place_fact: { type: [string, 'null'] }
+              place_plan: { type: [string, 'null'] }
+              route_section: { type: [integer, 'null'] }
+              direction: { type: [string, 'null'] }
     ActivitySharing:
       type: object
       required: [share_activity]
@@ -626,6 +776,7 @@ components:
         id: { type: integer }
         status:
           $ref: '#/components/schemas/EventStatus'
+        timezone: { type: string }
         isHeadCoach:
           type: boolean
           description: The current member is assigned as the head coach on the event record or on at least one date in the event management staff schedule.

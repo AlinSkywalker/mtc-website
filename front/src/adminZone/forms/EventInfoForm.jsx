@@ -8,7 +8,7 @@ import Container from '@mui/material/Container'
 import apiClient from '../../api/api'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { format } from 'date-fns'
-import { CircularProgress } from '@mui/material'
+import { Autocomplete, CircularProgress } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -22,6 +22,7 @@ const defaultValues = {
   id: 0,
   event_name: '',
   event_base: 0,
+  timezone: 'Europe/Moscow',
   event_start: null,
   event_finish: null,
   event_st: 0,
@@ -90,9 +91,9 @@ export const EventInfoForm = ({ eventData: data, isLoading, readOnly }) => {
         event_start: format(data.event_start, 'yyyy-MM-dd'),
         event_finish: format(data.event_finish, 'yyyy-MM-dd'),
       })
-      queryClient.invalidateQueries({ queryKey: ['event', String(data.id)] })
-    } catch (error) {
-      console.error(error)
+      await queryClient.invalidateQueries({ queryKey: ['event', data.id] })
+      await queryClient.invalidateQueries({ queryKey: ['eventList'] })
+    } catch {
       enqueueSnackbar(SERVER_REQUEST_ERROR, {
         variant: 'error',
         autoHideDuration: 5000,
@@ -176,6 +177,24 @@ export const EventInfoForm = ({ eventData: data, isLoading, readOnly }) => {
                 )}
               />
             </Grid>
+          </Grid>
+          <Grid size={isMobile ? 12 : 4}>
+            <Controller
+              name='timezone'
+              control={control}
+              render={({ field }) => (
+                <Autocomplete
+                  disableClearable
+                  disabled={readOnly}
+                  options={['UTC', ...Intl.supportedValuesOf('timeZone')]}
+                  value={field.value}
+                  onChange={(_, value) => field.onChange(value)}
+                  renderInput={(params) => (
+                    <TextField {...params} label='Часовой пояс мероприятия' />
+                  )}
+                />
+              )}
+            />
           </Grid>
           <Grid size={12}>
             <Controller

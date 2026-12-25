@@ -246,6 +246,7 @@ export interface EventItem<EventDate = string> {
   id: number
   status: import('../../../api/openapi').components['schemas']['EventStatus']
   event_name: string
+  timezone?: string
   event_start: EventDate
   event_finish: EventDate
   event_st?: number
@@ -512,16 +513,6 @@ export interface DepartPlanItem<PlanId = number> {
   laba_name?: string
   ascent_head_fio?: string
   [key: string]: unknown
-}
-
-export interface DepartPlanJournalItem {
-  id: number
-  plan?: number
-  comm_time?: string
-  place_plan?: string
-  direction?: string
-  place_fact?: string
-  updated_date?: string
 }
 
 // ============================================

@@ -6,7 +6,6 @@ import type {
   DepartmentMemberItem,
   EventMemberDepartmentByDate,
   DepartPlanItem,
-  DepartPlanJournalItem,
 } from '../types/api'
 
 export function useFetchEventDepartmentList(eventId: number) {
@@ -201,21 +200,6 @@ export function useFetchEventAllDepartmentMembersList(eventId: number | undefine
     queryFn: async (): Promise<DepartmentMemberItem[]> => {
       if (!eventId) return []
       const { data } = await apiClient.get<DepartmentMemberItem[]>(fetchUrl)
-      return data
-    },
-  })
-}
-
-export function useFetchEventAllDepartmentPlanJournalList(
-  eventId: number | undefined | null,
-  date: string | undefined | null,
-) {
-  const fetchUrl = `/api/eventList/${eventId}/departments/allDepartmentPlanJournal/${date}`
-  return useQuery({
-    queryKey: ['event', eventId, 'department', 'allDepartmentPlanJournal', date],
-    queryFn: async (): Promise<DepartPlanJournalItem[]> => {
-      if (!eventId || !date) return []
-      const { data } = await apiClient.get<DepartPlanJournalItem[]>(fetchUrl)
       return data
     },
   })

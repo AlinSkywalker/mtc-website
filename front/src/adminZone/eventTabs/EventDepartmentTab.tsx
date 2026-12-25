@@ -1,3 +1,4 @@
+import { CommunicationJournal } from '../../components/communication/CommunicationJournal'
 import React from 'react'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
@@ -83,6 +84,12 @@ export const EventDepartmentTab: React.FC<{ event: EventItem<Date> }> = ({ event
           readOnly={closed && !isAdmin}
         />
       ),
+    },
+    {
+      name: 'journal',
+      path: '/journal',
+      label: 'Журнал связи',
+      component: <CommunicationJournal key={event.id} event={event} />,
     },
   ]
   if (!isAdmin) tabs.splice(1, 1)

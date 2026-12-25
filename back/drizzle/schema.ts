@@ -219,6 +219,12 @@ export const departPlan = mysqlTable("depart_plan", {
 export const departPlanJournal = mysqlTable("depart_plan_journal", {
 	id: int().autoincrement().notNull(),
 	plan: int().notNull().references(() => departPlan.id, { onDelete: "cascade", onUpdate: "cascade" } ),
+	locationType: varchar("location_type", { length: 30 }),
+	routeSection: tinyint("route_section"),
+	noContact: tinyint("no_contact").default(0).notNull(),
+	comment: text(),
+	updatedBy: int("updated_by"),
+	revision: int().default(1).notNull(),
 	commTime: datetime("comm_time", { mode: 'string'}).notNull(),
 	placePlan: varchar("place_plan", { length: 250 }),
 	direction: mysqlEnum(['Подъем','Спуск','Бивуак','Пропуск']),
@@ -380,6 +386,7 @@ export const eventWarnings = mysqlTable("event_warnings", {
 
 export const eventalp = mysqlTable("eventalp", {
 	id: int().autoincrement().notNull(),
+	timezone: varchar({ length: 64 }).default('Europe/Moscow').notNull(),
 	eventName: varchar("event_name", { length: 100 }).notNull(),
 	status: mysqlEnum("status", ['open','closed']).default('open').notNull(),
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
@@ -891,4 +898,11 @@ export const zzzDeleteEventEquip = mysqlTable("zzz_delete_event_equip", {
 },
 (table) => [
 	primaryKey({ columns: [table.id], name: "zzz_delete_event_equip_id"}),
+]);
+
+export const eventCommunicationTime = mysqlTable("event_communication_time", {
+	event: int().notNull().references(() => eventalp.id, { onDelete: "cascade" }),
+	commTime: datetime("comm_time", { mode: "string" }).notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.event, table.commTime] }),
 ]);

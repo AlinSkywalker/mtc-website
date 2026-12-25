@@ -5,6 +5,14 @@ const checkAdminAccess = require("../authAdminRoleMiddleware");
 const { eventHeadCoachQuery } = require("./headCoach");
 
 // Route the app
+function validateTimezone(req, res, next) {
+  const timezone = req.body?.timezone;
+  if (timezone === undefined || timezone === "UTC" || Intl.supportedValuesOf("timeZone").includes(timezone)) {
+    return next();
+  }
+  return res.status(400).json({ message: "Неизвестный часовой пояс" });
+}
+
 const eventListRouter = (app, passport) => {
   for (const [action, status] of [["close", "closed"], ["open", "open"]]) {
     app.post(
@@ -177,6 +185,7 @@ const eventListRouter = (app, passport) => {
     "/eventList/",
     passport.authenticate("jwt", { session: false }),
     checkAdminAccess(),
+    validateTimezone,
     (req, res) => {
       const {
         event_name,
@@ -195,21 +204,13 @@ const eventListRouter = (app, passport) => {
         sport_prepayment
       } = req.body;
       pool.query(
-        `INSERT INTO eventalp (event_name, event_start,event_finish, event_st, event_ob,event_organizer,event_desc,event_doctor,event_full_desc, price, price_sport, price_tourist,sport_prepayment, price_desc, price_sport_desc, price_tourist_desc) 
-                  VALUES('${event_name}',
-                  CONVERT('${event_start}',DATETIME),
-                  CONVERT('${event_finish}',DATETIME),
-                  ${event_st},
-                  ${event_ob},
-                  ${event_organizer || null},
-                  '${event_desc}',
-                  ${event_doctor || null},
-                  '${event_full_desc}',
-                  ${price || null}, 
-                  ${price_sport || null}, 
-                  ${price_tourist || null}, 
-                  ${sport_prepayment || null}, 
-                  NULL, NULL, NULL)`,
+        `INSERT INTO eventalp (timezone, event_name, event_start, event_finish, event_st, event_ob,
+          event_organizer, event_desc, event_doctor, event_full_desc, price, price_sport,
+          price_tourist, sport_prepayment, price_desc, price_sport_desc, price_tourist_desc)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL)`,
+        [req.body.timezone ?? "Europe/Moscow", event_name, event_start, event_finish,
+          event_st, event_ob, event_organizer || null, event_desc, event_doctor || null,
+          event_full_desc, price || null, price_sport || null, price_tourist || null, sport_prepayment || null],
         (error, result) => {
           if (error) {
             console.log(error);
@@ -330,6 +331,7 @@ const eventListRouter = (app, passport) => {
     "/eventList/:id",
     passport.authenticate("jwt", { session: false }),
     checkAdminAccess(),
+    validateTimezone,
     (req, res) => {
       const id = req.params.id;
       const {
@@ -358,6 +360,7 @@ const eventListRouter = (app, passport) => {
         .join(", ");
       pool.query(
         `UPDATE eventalp SET 
+        timezone=COALESCE(?, timezone),
         event_name=?,
         event_start=?,
         event_finish=?,
@@ -376,7 +379,7 @@ const eventListRouter = (app, passport) => {
         background_color=?,
         sport_prepayment=?,
         updated_date=CURRENT_TIMESTAMP WHERE id=${id}`,
-        [event_name, event_start, event_finish, event_desc, event_full_desc, price || null, price_sport || null, price_tourist || null, price_desc || null, price_sport_desc || null, price_tourist_desc || null, background_color || null, sport_prepayment || null],
+        [req.body.timezone ?? null, event_name, event_start, event_finish, event_desc, event_full_desc, price || null, price_sport || null, price_tourist || null, price_desc || null, price_sport_desc || null, price_tourist_desc || null, background_color || null, sport_prepayment || null],
         (error, result) => {
           if (error) {
             console.log(error);

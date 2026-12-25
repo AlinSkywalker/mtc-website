@@ -1,3 +1,4 @@
+import { CommunicationJournal } from '../../components/communication/CommunicationJournal'
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EventProtocolTab } from '../../components/eventTabs/EventProtocolTab'
@@ -30,6 +31,7 @@ const departmentTabs = [
   ['', 'Список'],
   ['depMembersView', 'Состав'],
   ['plans', 'Планы'],
+  ['journal', 'Журнал связи'],
 ] as const
 
 export function EventCard({ guest, event, levels }: CardData & { levels?: string[] }) {
@@ -75,6 +77,7 @@ export function EventCard({ guest, event, levels }: CardData & { levels?: string
       case 'members':
         return <Members key={event.id} event={event} />
       case 'department':
+        if (subtab === 'journal') return <CommunicationJournal key={event.id} event={event} />
         return distribution ? (
           canDistribute ? (
             <Distribution eventId={event.id} />
